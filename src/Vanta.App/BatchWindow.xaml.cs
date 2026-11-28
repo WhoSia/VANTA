@@ -250,7 +250,7 @@ public partial class BatchWindow:Window
         var ready=rows.Where(r=>r.State=="Ready"&&r.Plan is not null).ToArray();
         string? problem=HardwareProblem(backend,BatchResidentBox.IsChecked==true,BatchHardwareFastBox.IsChecked==true,ready);
         BatchHardwareStartButton.IsEnabled=idle&&tools is not null&&problem is null;
-        BatchHardwareStatus.Text=idle?(problem??T("Use the GPU batch button here. The bottom start button uses CPU. Size settings stay the same; no automatic CPU fallback or CPU time estimate.","이 영역의 GPU 일괄 시험 버튼을 누르세요. 하단 시작 버튼은 CPU를 사용합니다. 용량 설정은 유지하며 CPU 자동 전환 및 CPU 예상 시간 적용은 하지 않습니다.")):T("Settings locked during processing.","작업 중 설정 변경 불가.");
+        BatchHardwareStatus.Text=idle?(problem??T("GPU batch chooses a compatible path per video before encoding. Same selected GPU; the bottom start button uses CPU. No CPU-only fallback or CPU time estimate.","GPU 일괄 압축은 영상마다 호환되는 경로를 먼저 확인합니다. 선택한 GPU는 유지되며 하단 시작 버튼은 CPU를 사용합니다. CPU 전용 자동 전환 및 CPU 예상 시간 적용은 하지 않습니다.")):T("Settings locked during processing.","작업 중 설정 변경 불가.");
     }
     private void SetBusy(bool busy)
     {
@@ -436,9 +436,9 @@ public partial class BatchWindow:Window
     private async void OnStart(object sender,RoutedEventArgs e)=>await StartAsync();
     private async void OnHardwareStart(object sender,RoutedEventArgs e)
     {
-        if(BatchHardwareBox.SelectedItem is string backend)await StartAsync(backend,BatchResidentBox.IsChecked==true,BatchHardwareFastBox.IsChecked==true,BatchOverlapBox.IsChecked==true);
+        if(BatchHardwareBox.SelectedItem is string backend)await StartAsync(backend,BatchResidentBox.IsChecked==true,BatchHardwareFastBox.IsChecked==true,BatchOverlapBox.IsChecked==true,autoResident:BatchResidentBox.IsChecked!=true);
     }
-    internal async Task StartAsync(string? backend=null,bool resident=false,bool fast=false,bool overlap=false)
+    internal async Task StartAsync(string? backend=null,bool resident=false,bool fast=false,bool overlap=false,bool autoResident=false)
     {
         if(current is not null||tools is null)return;
         var ready=rows.Where(r=>r.State=="Ready"&&r.Plan is not null).ToArray();
@@ -450,7 +450,7 @@ public partial class BatchWindow:Window
         try{effectiveThreads=ThreadBudget.PerJob(totalThreads,parallel);}catch(ArgumentException ex){Summary.Text=ex.Message;return;}
         var jobs=ready.Select(r=>new BatchJob(r.Input,r.Output,r.Plan!,r.Stamp)).ToArray();
         using var cts=new CancellationTokenSource();current=cts;
-        foreach(var r in ready){r.DeviceRequest=backend is null?null:backend+(resident?" · resident":"")+(fast?(backend.EndsWith("_qsv",StringComparison.Ordinal)?" · veryfast":" · p1"):" · default");r.State="Queued";r.Detail="";r.Report=null;r.Eta=new EncodingEta(r.Media?.Seconds);r.Remaining=null;r.Rate=null;r.Verification=null;r.AdmittedAt=null;r.Refresh();}
+        foreach(var r in ready){r.DeviceRequest=backend is null?null:backend+(resident?" · resident":autoResident?" · auto path":"")+(fast?(backend.EndsWith("_qsv",StringComparison.Ordinal)?" · veryfast":" · p1"):" · default");r.State="Queued";r.Detail="";r.Report=null;r.Eta=new EncodingEta(r.Media?.Seconds);r.Remaining=null;r.Rate=null;r.Verification=null;r.AdmittedAt=null;r.Refresh();}
         lastBatchElapsed=null;
         activeRun=ready;activeParallel=parallel;activeThreads=effectiveThreads;activeHardware=backend is not null;
         activeToolKey=ToolScope(parallel);
@@ -476,7 +476,7 @@ public partial class BatchWindow:Window
             }
             var progress=new UiProgress(x=>Dispatcher.Invoke(()=>{ApplyUpdate(x);UpdateSummary();RefreshBatchProgress();}));
             var terminal=backend is null?await BatchEncoder.RunAsync(tools,jobs,parallel,progress,cts.Token,totalEncoderThreads:totalThreads)
-                :await BatchEncoder.RunHardwareTrialAsync(tools,jobs,backend,progress,cts.Token,overlap,resident,fast);
+                :await BatchEncoder.RunHardwareTrialAsync(tools,jobs,backend,progress,cts.Token,overlap,resident,fast,autoResident);
             foreach(var result in terminal)ApplyUpdate(result);
         }
         catch(OperationCanceledException){}

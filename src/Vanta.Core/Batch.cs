@@ -35,16 +35,18 @@ public static class BatchEncoder
         =>RunCoreAsync(tools,jobs,2,progress,ct,totalEncoderThreads,false,true);
     // Explicit device trial only: preserve each job's codec family, height and rate.
     // Reject mixed families up front, rather than partially publishing a mismatched queue.
-    public static Task<IReadOnlyList<BatchUpdate>> RunHardwareTrialAsync(Toolchain tools,IReadOnlyList<BatchJob> jobs,string backend,IProgress<BatchUpdate> progress,CancellationToken ct=default,bool overlap=false,bool resident=false,bool fast=false)
+    public static Task<IReadOnlyList<BatchUpdate>> RunHardwareTrialAsync(Toolchain tools,IReadOnlyList<BatchJob> jobs,string backend,IProgress<BatchUpdate> progress,CancellationToken ct=default,bool overlap=false,bool resident=false,bool fast=false,bool autoResident=false)
     {
         string family=HardwareEncoderPolicy.SoftwareFamily(backend);
         if(jobs.Any(j=>j.Plan.Codec!=family))throw new ArgumentException("All ready jobs must match the selected hardware codec.");
-        return RunPipelineResearchAsync(tools,jobs,progress,ct,overlap,backend:backend,resident:resident,fast:fast);
+        return RunPipelineResearchAsync(tools,jobs,progress,ct,overlap,backend:backend,resident:resident,fast:fast,autoResident:autoResident);
     }
     // Explicit research only. At most two in-flight jobs, one encoder (including
     // device qualification) and one verifier. No automatic backend fallback.
-    internal static Task<IReadOnlyList<BatchUpdate>> RunPipelineResearchAsync(Toolchain tools,IReadOnlyList<BatchJob> jobs,IProgress<BatchUpdate> progress,CancellationToken ct,bool overlap,int? threads=null,string? backend=null,bool resident=false,bool fast=false)
+    internal static Task<IReadOnlyList<BatchUpdate>> RunPipelineResearchAsync(Toolchain tools,IReadOnlyList<BatchJob> jobs,IProgress<BatchUpdate> progress,CancellationToken ct,bool overlap,int? threads=null,string? backend=null,bool resident=false,bool fast=false,bool autoResident=false,bool combinedValidation=false)
     {
+        if(autoResident&&resident)throw new ArgumentException("Choose automatic or required resident mode, not both.");
+        if(combinedValidation&&backend is not null)throw new ArgumentException("Combined pipeline factorial requires CPU encoding.");
         if(backend is not null)
         {
             _=HardwareEncoderPolicy.SoftwareFamily(backend);
@@ -52,10 +54,10 @@ public static class BatchEncoder
             if(resident)HardwareEncoderPolicy.ValidateResident(backend);
             if(threads.HasValue)throw new ArgumentException("Device trials require automatic threads.");
         }
-        else if(resident||fast)throw new ArgumentException("Device options require an explicit backend.");
-        return RunCoreAsync(tools,jobs,overlap?2:1,progress,ct,threads,false,overlap,overlap,backend,resident,fast);
+        else if(resident||fast||autoResident)throw new ArgumentException("Device options require an explicit backend.");
+        return RunCoreAsync(tools,jobs,overlap?2:1,progress,ct,threads,false,overlap,overlap,backend,resident,fast,autoResident,combinedValidation);
     }
-    private static async Task<IReadOnlyList<BatchUpdate>> RunCoreAsync(Toolchain tools,IReadOnlyList<BatchJob> jobs,int parallelism,IProgress<BatchUpdate> progress,CancellationToken ct,int? totalEncoderThreads,bool adaptive,bool serializeValidation=false,bool stagePipeline=false,string? backend=null,bool resident=false,bool fast=false)
+    private static async Task<IReadOnlyList<BatchUpdate>> RunCoreAsync(Toolchain tools,IReadOnlyList<BatchJob> jobs,int parallelism,IProgress<BatchUpdate> progress,CancellationToken ct,int? totalEncoderThreads,bool adaptive,bool serializeValidation=false,bool stagePipeline=false,string? backend=null,bool resident=false,bool fast=false,bool autoResident=false,bool combinedValidation=false)
     {
         if(parallelism is <1 or >2)throw new ArgumentOutOfRangeException(nameof(parallelism));
         var jobThreads=ThreadBudget.PerJob(totalEncoderThreads,stagePipeline?1:parallelism);
@@ -95,12 +97,12 @@ public static class BatchEncoder
                         if(x.Stage!="Complete")Notify(new BatchUpdate(i,x.Stage,x.Fraction){Verification=x.Verification});
                     });
                     if(backend is not null)
-                        report=await Encoder.EncodeHardwareTrialCoreAsync(tools,j.Input,j.Output,j.Plan,backend,token,forwarded,j.ExpectedSource,resident,fast,null,encoderGate,validationGate);
+                        report=await Encoder.EncodeHardwareTrialCoreAsync(tools,j.Input,j.Output,j.Plan,backend,token,forwarded,j.ExpectedSource,resident,fast,null,encoderGate,validationGate,autoResident);
                     else
                     {
                         if(encoderGate is not null)Notify(new(i,"Waiting for encoder",null));
                         using var encodeLease=await ValidationLease.EnterAsync(encoderGate,token);
-                        report=await Encoder.EncodeResearchAsync(tools.Ffmpeg,tools.Ffprobe,j.Input,j.Output,j.Plan,token,forwarded,encoderThreads:lease?.Count??jobThreads,expectedSource:j.ExpectedSource,validationGate:validationGate,encodeLease:encodeLease);
+                        report=await Encoder.EncodeResearchAsync(tools.Ffmpeg,tools.Ffprobe,j.Input,j.Output,j.Plan,token,forwarded,encoderThreads:lease?.Count??jobThreads,expectedSource:j.ExpectedSource,validationGate:validationGate,encodeLease:encodeLease,singleDecodeValidation:combinedValidation,interleavedAudioValidation:combinedValidation);
                     }
                 }
                 catch(OperationCanceledException) when(token.IsCancellationRequested){Finish(new(i,"Canceled",null));return;}
