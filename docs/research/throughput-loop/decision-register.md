@@ -168,3 +168,19 @@ Windows CI 46123747961 success, artifact 15254448602 (314721 bytes, SHA256 8ea37
 | MOTION_SEARCH / texture /  / subme1 / superfast /  | 0/2 | -6.72% | -6.85% to -6.60% |
 
 Only 3 of 18 fixed-rate groups meet both matched repetitions and 15% median reduction (AVC fast and veryfast motion-1080p60, AVC veryfast high-rate-1080p120). Mixed input fails the matching gate across all fixed-rate presets tested; retain default quality policy. Motion-search comparisons must stay anchored separately; faster versus veryfast is not faster versus superfast. Need held-out natural inputs and symmetric/one-sided quality analysis before adoption. Batch auto-resident and balanced 2x2 factorial 56ae269 now main; pending exact CI. No release change.
+
+
+## Independent local 810p low-rate motion-search counterexample (2026-11-30)
+
+12 actual encodes, two 1440x810 30fps 2s silent synthetic fixtures (mixed gray/motion and seeded noise), two reversed-order repetitions, H264 1791kbps 4 threads, FFmpeg 7.1.5 Linux 4 CPU quota. Timed encode + independent output decoded clock + strict decode; SSIM and SHA outside. Exact decoded clocks and counts 60/60; source bytes unchanged; all outputs decoded. Not full C# or natural corpus, no audio, no GPU. Recomputed symmetric and directional gates (size <= +5%, mean >= -.001, worst >= -.005).
+
+| Fixture | Anchor | Candidate | Matched | Directional | Median reduction | Mean SSIM delta |
+|---|---|---|---:|---:|---:|---:|
+| mixed | base | subme1 | 2/2 | 2/2 | 17.24% | -0.0001295 |
+| mixed | base | superfast | 2/2 | 2/2 | 25.71% | -0.0002167 |
+| mixed | superfast | subme1 | 2/2 | 2/2 | -11.25% | 0.0000872 |
+| noise | base | subme1 | 0/2 | 0/2 | 21.61% | -0.0011605 |
+| noise | base | superfast | 0/2 | 0/2 | 23.20% | -0.0011964 |
+| noise | superfast | subme1 | 2/2 | 2/2 | -2.00% | 0.0000359 |
+
+Noise counterexample rejects both subme1 and superfast against veryfast even with directional gate; both reduce time but lose >.001 mean SSIM at same rate. Mixed subme1 passes 15% median screen but slower than plain superfast; no unique speed advantage. Do not promote a global motion-search default. Prioritize content-conditioned policy with held-out natural evidence, and charge sample-selection overhead to total time. Persist raw rows and recipe; no app code or default change.

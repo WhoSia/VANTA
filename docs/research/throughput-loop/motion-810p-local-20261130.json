@@ -1,0 +1,385 @@
+{
+  "environment": {
+    "ffmpeg": "7.1.5-0+deb13u1",
+    "cpuQuota": "400000 100000",
+    "threads": 4,
+    "platform": "Linux",
+    "scope": "Actual FFmpeg proxy, not C# or GPU; silent, synthetic, short, no audio or publication validation."
+  },
+  "sourceRecipe": "testsrc2=s=1440x810:r=30:d=2 -> fixture filter -> libx264 ultrafast CRF18 threads4 yuv420p",
+  "fixtures": [
+    {
+      "id": "mixed",
+      "filter": "drawbox=x=0:y=0:w=iw:h=ih:color=gray:t=fill:enable=between(t\\,0.5\\,1.5)",
+      "sha": "6506237d45b4fd2366bb4cdb5811bc764938e93ff6d8f3827eea5d0280e93fef",
+      "bytes": 1514527
+    },
+    {
+      "id": "noise",
+      "filter": "noise=alls=12:allf=t+u:all_seed=11",
+      "sha": "ab086a314eb2afa7f64f08e2bc9cbd2336a23e6a1a097d8bde774853023977e1",
+      "bytes": 19307569
+    }
+  ],
+  "recipe": "ffmpeg -v error -xerror -nostdin -i source -map 0:v:0 -an -c:v libx264 -preset veryfast|superfast [-x264-params me=dia:subme=1] -b:v 1791000 -threads 4 -pix_fmt yuv420p -fps_mode passthrough output; baseline veryfast, subme1 veryfast with explicit params, superfast plain. ffprobe best_effort_timestamp_time for decoded output, strict ffmpeg null decode in timed interval; source clock and source SHA outside; SSIM filter complex threads2 and per-frame stats, mean and min of two nonoverlapping 30-frame windows outside interval. 60 frames each exact clock at printed precision, source SHA unchanged, strict decode successful. Raw times rounded to ns; derived pair reductions recomputed.",
+  "trials": [
+    {
+      "id": "mixed",
+      "rep": 0,
+      "mode": "base",
+      "encode": 0.371752693,
+      "total": 0.749360661,
+      "bytes": 472930,
+      "mean": 0.9962289333333333,
+      "worstSecond": 0.9932717666666666,
+      "sha": "bbabbdf27297ca45d6731f60eed70b1d671ec3bd80ad7c5cbab72abb911a473e",
+      "frames": 60
+    },
+    {
+      "id": "mixed",
+      "rep": 0,
+      "mode": "subme1",
+      "encode": 0.26682048,
+      "total": 0.539709775,
+      "bytes": 457655,
+      "mean": 0.9960994,
+      "worstSecond": 0.9932675666666666,
+      "sha": "185bb3acac3d4167ee18e201a11845bffc3ee616016ecb81eec96735154bfc18",
+      "frames": 60
+    },
+    {
+      "id": "mixed",
+      "rep": 0,
+      "mode": "superfast",
+      "encode": 0.224193615,
+      "total": 0.49091712,
+      "bytes": 472962,
+      "mean": 0.9960122,
+      "worstSecond": 0.9931387333333334,
+      "sha": "0b320c30104055657a11d92d622024007210339abcd9afdb4a37bc06008dfcf2",
+      "frames": 60
+    },
+    {
+      "id": "mixed",
+      "rep": 1,
+      "mode": "superfast",
+      "encode": 0.219682209,
+      "total": 0.527113508,
+      "bytes": 472962,
+      "mean": 0.9960122,
+      "worstSecond": 0.9931387333333334,
+      "sha": "0b320c30104055657a11d92d622024007210339abcd9afdb4a37bc06008dfcf2",
+      "frames": 60
+    },
+    {
+      "id": "mixed",
+      "rep": 1,
+      "mode": "subme1",
+      "encode": 0.29516177,
+      "total": 0.593350387,
+      "bytes": 457655,
+      "mean": 0.9960994,
+      "worstSecond": 0.9932675666666666,
+      "sha": "185bb3acac3d4167ee18e201a11845bffc3ee616016ecb81eec96735154bfc18",
+      "frames": 60
+    },
+    {
+      "id": "mixed",
+      "rep": 1,
+      "mode": "base",
+      "encode": 0.359964651,
+      "total": 0.63457764,
+      "bytes": 472930,
+      "mean": 0.9962289333333333,
+      "worstSecond": 0.9932717666666666,
+      "sha": "bbabbdf27297ca45d6731f60eed70b1d671ec3bd80ad7c5cbab72abb911a473e",
+      "frames": 60
+    },
+    {
+      "id": "noise",
+      "rep": 0,
+      "mode": "base",
+      "encode": 0.572889703,
+      "total": 0.864284122,
+      "bytes": 434771,
+      "mean": 0.86134,
+      "worstSecond": 0.8610825,
+      "sha": "ce73eb192747ecb8a144a795ccf2207019edaf82da26bd68e882f5cbd3a66a3c",
+      "frames": 60
+    },
+    {
+      "id": "noise",
+      "rep": 0,
+      "mode": "subme1",
+      "encode": 0.40192747,
+      "total": 0.714776433,
+      "bytes": 436730,
+      "mean": 0.8601794833333334,
+      "worstSecond": 0.8599374666666667,
+      "sha": "4357d1040820d26cf520045c96e0efaa73795fa9e83545a25b2aa1dc963ab53d",
+      "frames": 60
+    },
+    {
+      "id": "noise",
+      "rep": 0,
+      "mode": "superfast",
+      "encode": 0.388851113,
+      "total": 0.67682457,
+      "bytes": 448824,
+      "mean": 0.8601436333333333,
+      "worstSecond": 0.8596541,
+      "sha": "b97beacfb789207a55858ec24a9d974f2f1b2868ae7937e3865b9d6b0275fb1e",
+      "frames": 60
+    },
+    {
+      "id": "noise",
+      "rep": 1,
+      "mode": "superfast",
+      "encode": 0.430091144,
+      "total": 0.756624441,
+      "bytes": 448824,
+      "mean": 0.8601436333333333,
+      "worstSecond": 0.8596541,
+      "sha": "b97beacfb789207a55858ec24a9d974f2f1b2868ae7937e3865b9d6b0275fb1e",
+      "frames": 60
+    },
+    {
+      "id": "noise",
+      "rep": 1,
+      "mode": "subme1",
+      "encode": 0.455375383,
+      "total": 0.74452323,
+      "bytes": 436730,
+      "mean": 0.8601794833333334,
+      "worstSecond": 0.8599374666666667,
+      "sha": "4357d1040820d26cf520045c96e0efaa73795fa9e83545a25b2aa1dc963ab53d",
+      "frames": 60
+    },
+    {
+      "id": "noise",
+      "rep": 1,
+      "mode": "base",
+      "encode": 0.692233188,
+      "total": 1.005064814,
+      "bytes": 434771,
+      "mean": 0.86134,
+      "worstSecond": 0.8610825,
+      "sha": "ce73eb192747ecb8a144a795ccf2207019edaf82da26bd68e882f5cbd3a66a3c",
+      "frames": 60
+    }
+  ],
+  "pairs": [
+    {
+      "id": "mixed",
+      "rep": 0,
+      "anchor": "base",
+      "candidate": "subme1",
+      "timeReduction": 0.27977300772664937,
+      "byteDelta": -0.032298648848666844,
+      "meanDelta": -0.0001295333333333204,
+      "worstDelta": -0.0000042000000000097515,
+      "matched": true,
+      "directional": true
+    },
+    {
+      "id": "mixed",
+      "rep": 0,
+      "anchor": "base",
+      "candidate": "superfast",
+      "timeReduction": 0.3448853862372687,
+      "byteDelta": 0.00006766329055030162,
+      "meanDelta": -0.00021673333333327438,
+      "worstDelta": -0.0001330333333332545,
+      "matched": true,
+      "directional": true
+    },
+    {
+      "id": "mixed",
+      "rep": 0,
+      "anchor": "superfast",
+      "candidate": "subme1",
+      "timeReduction": -0.09939081977829578,
+      "byteDelta": -0.03236412227620822,
+      "meanDelta": 0.00008719999999995398,
+      "worstDelta": 0.00012883333333324476,
+      "matched": true,
+      "directional": true
+    },
+    {
+      "id": "mixed",
+      "rep": 1,
+      "anchor": "base",
+      "candidate": "subme1",
+      "timeReduction": 0.06496802030402471,
+      "byteDelta": -0.032298648848666844,
+      "meanDelta": -0.0001295333333333204,
+      "worstDelta": -0.0000042000000000097515,
+      "matched": true,
+      "directional": true
+    },
+    {
+      "id": "mixed",
+      "rep": 1,
+      "anchor": "base",
+      "candidate": "superfast",
+      "timeReduction": 0.16934749229424473,
+      "byteDelta": 0.00006766329055030162,
+      "meanDelta": -0.00021673333333327438,
+      "worstDelta": -0.0001330333333332545,
+      "matched": true,
+      "directional": true
+    },
+    {
+      "id": "mixed",
+      "rep": 1,
+      "anchor": "superfast",
+      "candidate": "subme1",
+      "timeReduction": -0.12565961219874477,
+      "byteDelta": -0.03236412227620822,
+      "meanDelta": 0.00008719999999995398,
+      "worstDelta": 0.00012883333333324476,
+      "matched": true,
+      "directional": true
+    },
+    {
+      "id": "noise",
+      "rep": 0,
+      "anchor": "base",
+      "candidate": "subme1",
+      "timeReduction": 0.17298442166683703,
+      "byteDelta": 0.004505820305402253,
+      "meanDelta": -0.0011605166666666111,
+      "worstDelta": -0.0011450333333332674,
+      "matched": false,
+      "directional": false
+    },
+    {
+      "id": "noise",
+      "rep": 0,
+      "anchor": "base",
+      "candidate": "superfast",
+      "timeReduction": 0.21689574901157338,
+      "byteDelta": 0.03232276301777248,
+      "meanDelta": -0.0011963666666666706,
+      "worstDelta": -0.0014283999999999963,
+      "matched": false,
+      "directional": false
+    },
+    {
+      "id": "noise",
+      "rep": 0,
+      "anchor": "superfast",
+      "candidate": "subme1",
+      "timeReduction": -0.05607341205122052,
+      "byteDelta": -0.026945974368572045,
+      "meanDelta": 0.000035850000000059445,
+      "worstDelta": 0.00028336666666672894,
+      "matched": true,
+      "directional": true
+    },
+    {
+      "id": "noise",
+      "rep": 1,
+      "anchor": "base",
+      "candidate": "subme1",
+      "timeReduction": 0.2592286391591857,
+      "byteDelta": 0.004505820305402253,
+      "meanDelta": -0.0011605166666666111,
+      "worstDelta": -0.0011450333333332674,
+      "matched": false,
+      "directional": false
+    },
+    {
+      "id": "noise",
+      "rep": 1,
+      "anchor": "base",
+      "candidate": "superfast",
+      "timeReduction": 0.24718840968200484,
+      "byteDelta": 0.03232276301777248,
+      "meanDelta": -0.0011963666666666706,
+      "worstDelta": -0.0014283999999999963,
+      "matched": false,
+      "directional": false
+    },
+    {
+      "id": "noise",
+      "rep": 1,
+      "anchor": "superfast",
+      "candidate": "subme1",
+      "timeReduction": 0.015993682392821396,
+      "byteDelta": -0.026945974368572045,
+      "meanDelta": 0.000035850000000059445,
+      "worstDelta": 0.00028336666666672894,
+      "matched": true,
+      "directional": true
+    }
+  ],
+  "groups": [
+    {
+      "id": "mixed",
+      "anchor": "base",
+      "candidate": "subme1",
+      "median": 0.17237051401533704,
+      "matched": 2,
+      "directional": 2,
+      "byteDelta": -0.032298648848666844,
+      "meanDelta": -0.0001295333333333204,
+      "worstDelta": -0.0000042000000000097515
+    },
+    {
+      "id": "mixed",
+      "anchor": "base",
+      "candidate": "superfast",
+      "median": 0.2571164392657567,
+      "matched": 2,
+      "directional": 2,
+      "byteDelta": 0.00006766329055030162,
+      "meanDelta": -0.00021673333333327438,
+      "worstDelta": -0.0001330333333332545
+    },
+    {
+      "id": "mixed",
+      "anchor": "superfast",
+      "candidate": "subme1",
+      "median": -0.11252521598852028,
+      "matched": 2,
+      "directional": 2,
+      "byteDelta": -0.03236412227620822,
+      "meanDelta": 0.00008719999999995398,
+      "worstDelta": 0.00012883333333324476
+    },
+    {
+      "id": "noise",
+      "anchor": "base",
+      "candidate": "subme1",
+      "median": 0.21610653041301137,
+      "matched": 0,
+      "directional": 0,
+      "byteDelta": 0.004505820305402253,
+      "meanDelta": -0.0011605166666666111,
+      "worstDelta": -0.0011450333333332674
+    },
+    {
+      "id": "noise",
+      "anchor": "base",
+      "candidate": "superfast",
+      "median": 0.2320420793467891,
+      "matched": 0,
+      "directional": 0,
+      "byteDelta": 0.03232276301777248,
+      "meanDelta": -0.0011963666666666706,
+      "worstDelta": -0.0014283999999999963
+    },
+    {
+      "id": "noise",
+      "anchor": "superfast",
+      "candidate": "subme1",
+      "median": -0.02003986482919956,
+      "matched": 2,
+      "directional": 2,
+      "byteDelta": -0.026945974368572045,
+      "meanDelta": 0.000035850000000059445,
+      "worstDelta": 0.00028336666666672894
+    }
+  ]
+}
