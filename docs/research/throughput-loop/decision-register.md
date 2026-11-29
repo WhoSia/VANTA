@@ -128,3 +128,43 @@ VFR first candidate is slower (0.211430 vs 0.163398 s). Absolute median differen
 Batch UI explicitly chooses GPU device, then by default uses bounded per-item resident qualification; incompatible/refused prefix chooses same GPU with CPU decode, not CPU-only, while explicit required resident, fast preset and overlap controls are placed in collapsed research area. Existing public API defaults remain unchanged. Preserve job codec/height/rate, all preflight queue family gates, full validation and no-overwrite. New auto+explicit conflict and mismatched queue refusal controls. No actual GPU evidence.
 
 Extend CPU-only synthetic stage pipeline from 3 baseline pairs to balanced four-cell rotation (four blocks; 32 actual encodes if all complete). Same 810p 30fps AVC/AAC inputs, requested four encoder threads, exact SHA equality across all four cells, independent source/output clock, audio payload/decoded identity and source SHA checks. Factors: serial vs overlap and baseline vs combined single-decode + interleaved AAC validation. Report per-cell wall time, per-job report, stage events, paired reductions and additive interaction in seconds T11-T10-T01+T00; negative indicates extra combined savings beyond additive model. Four blocks each order position balanced, not independent source population. 15% median gate screen only; no production default or version change. Candidate requires exact Windows CI and stage-pipeline CI; no results yet. Combined research path intentionally requires AAC fixtures with supported track counts, not a general batch mode.
+
+
+## Exact a498b0d completion and fixed-rate frontier reanalysis (2026-11-30)
+
+Windows CI 46123747961 success, artifact 15254448602 (314721 bytes, SHA256 8ea373aecc1939b80bcabc6ece03c17997c078a78dd3ce8107a882394d6f0d9a). Synthetic throughput 46123748003 job 140913657502 success; 42 preset and 24 motion-search encodes, 136 parsed log rows retained including all rejected comparisons. No new physical GPU evidence. Pair grouping keeps distinct anchors; two repetitions per group, median equals arithmetic mean. No population confidence claims.
+
+| Lane / fixture / candidate / anchor | Matched | Median total reduction | Range |
+|---|---:|---:|---:|
+| FRONTIER / motion-1080p60 / libx264 / fast /  / 10000 | 2/2 | 53.86% | 49.45% to 58.28% |
+| FRONTIER / motion-1080p60 / libx264 / veryfast /  / 10000 | 2/2 | 61.97% | 55.91% to 68.03% |
+| FRONTIER / motion-1080p60 / libx264 / superfast /  / 10000 | 0/2 | 75.29% | 71.42% to 79.17% |
+| FRONTIER / motion-1080p60 / libx265 / fast /  / 10000 | 0/2 | 28.84% | 17.54% to 40.15% |
+| FRONTIER / motion-1080p60 / libx265 / veryfast /  / 10000 | 0/2 | 39.69% | 30.81% to 48.57% |
+| FRONTIER / motion-1080p60 / libx265 / superfast /  / 10000 | 0/2 | 50.10% | 42.66% to 57.54% |
+| FRONTIER / mixed-1080p30 / libx264 / fast /  / 10000 | 0/2 | 38.81% | 36.29% to 41.32% |
+| FRONTIER / mixed-1080p30 / libx264 / veryfast /  / 10000 | 0/2 | 51.13% | 50.07% to 52.19% |
+| FRONTIER / mixed-1080p30 / libx264 / superfast /  / 10000 | 0/2 | 61.80% | 59.73% to 63.87% |
+| FRONTIER / mixed-1080p30 / libx265 / fast /  / 10000 | 0/2 | 19.89% | 15.52% to 24.26% |
+| FRONTIER / mixed-1080p30 / libx265 / veryfast /  / 10000 | 0/2 | 28.29% | 24.28% to 32.30% |
+| FRONTIER / mixed-1080p30 / libx265 / superfast /  / 10000 | 0/2 | 39.67% | 36.28% to 43.07% |
+| FRONTIER / high-rate-1080p120 / libx264 / fast /  / 10000 | 0/2 | 41.60% | 40.99% to 42.20% |
+| FRONTIER / high-rate-1080p120 / libx264 / veryfast /  / 10000 | 2/2 | 53.96% | 53.46% to 54.45% |
+| FRONTIER / high-rate-1080p120 / libx264 / superfast /  / 10000 | 0/2 | 68.17% | 67.92% to 68.43% |
+| FRONTIER / high-rate-1080p120 / libx265 / fast /  / 10000 | 0/2 | 11.40% | 10.71% to 12.10% |
+| FRONTIER / high-rate-1080p120 / libx265 / veryfast /  / 10000 | 0/2 | 27.14% | 26.37% to 27.90% |
+| FRONTIER / high-rate-1080p120 / libx265 / superfast /  / 10000 | 0/2 | 35.66% | 33.18% to 38.14% |
+| MOTION_SEARCH / motion /  / diamond / base /  | 2/2 | 4.40% | 3.79% to 5.02% |
+| MOTION_SEARCH / motion /  / subme1 / base /  | 2/2 | 28.17% | 27.88% to 28.45% |
+| MOTION_SEARCH / motion /  / diamond / superfast /  | 0/2 | -38.74% | -39.53% to -37.95% |
+| MOTION_SEARCH / motion /  / subme1 / superfast /  | 2/2 | -4.25% | -5.11% to -3.40% |
+| MOTION_SEARCH / mixed /  / diamond / base /  | 2/2 | 3.40% | 2.47% to 4.32% |
+| MOTION_SEARCH / mixed /  / subme1 / base /  | 2/2 | 15.60% | 14.30% to 16.91% |
+| MOTION_SEARCH / mixed /  / diamond / superfast /  | 2/2 | -21.12% | -21.38% to -20.85% |
+| MOTION_SEARCH / mixed /  / subme1 / superfast /  | 0/2 | -5.81% | -6.67% to -4.95% |
+| MOTION_SEARCH / texture /  / diamond / base /  | 2/2 | 4.01% | 3.72% to 4.30% |
+| MOTION_SEARCH / texture /  / subme1 / base /  | 2/2 | 32.17% | 31.90% to 32.44% |
+| MOTION_SEARCH / texture /  / diamond / superfast /  | 0/2 | -51.04% | -52.28% to -49.81% |
+| MOTION_SEARCH / texture /  / subme1 / superfast /  | 0/2 | -6.72% | -6.85% to -6.60% |
+
+Only 3 of 18 fixed-rate groups meet both matched repetitions and 15% median reduction (AVC fast and veryfast motion-1080p60, AVC veryfast high-rate-1080p120). Mixed input fails the matching gate across all fixed-rate presets tested; retain default quality policy. Motion-search comparisons must stay anchored separately; faster versus veryfast is not faster versus superfast. Need held-out natural inputs and symmetric/one-sided quality analysis before adoption. Batch auto-resident and balanced 2x2 factorial 56ae269 now main; pending exact CI. No release change.
