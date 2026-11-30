@@ -47,17 +47,20 @@ internal static class QueuePolicyScreen
             var hashes=sources.Select(Hash).ToArray();var stamps=sources.Select(SourceStamp.Capture).ToArray();
             var version=await ProcessRunner.RunAsync(tools.Ffmpeg,["-version"],ct);
             Row(new{kind="environment",commit=Environment.GetEnvironmentVariable("GITHUB_SHA"),ffmpeg=version.Output.Split('\n')[0],ffmpegSha=Hash(tools.Ffmpeg),ffprobeSha=Hash(tools.Ffprobe),logicalProcessors=Environment.ProcessorCount,totalRequestedThreads=4,scope="mixed synthetic queue, not natural-media acceptance"});
-            string[] modes=["default-two","serial","combined-pipeline"];
+            bool focused=Environment.GetEnvironmentVariable("VANTA_QUEUE_POLICY_FOCUS")=="parallel-combined";
+            string[] modes=focused?["default-two","combined-two"]:["default-two","serial","combined-pipeline"];
+            int repeats=focused?4:3;
             var reductions=new List<double>();int eligible=0;
             var qualityCache=new Dictionary<(int,string),(int Frames,double Mean,double Worst)>();
-            for(int rep=0;rep<3;rep++)
+            for(int rep=0;rep<repeats;rep++)
             {
                 var observations=new Dictionary<string,(double Seconds,Observation[] Jobs)>();
-                foreach(var mode in modes.Skip(rep).Concat(modes.Take(rep)))
+                foreach(var mode in modes.Skip(rep%modes.Length).Concat(modes.Take(rep%modes.Length)))
                 {
                     BatchJob[] jobs=sources.Select((s,i)=>new BatchJob(s,Path.Combine(root,$"{rep}-{mode}-{i}.mp4"),plans[i],stamps[i])).ToArray();
                     var sw=Stopwatch.StartNew();
                     var terminal=mode=="default-two"?await BatchEncoder.RunAsync(tools,jobs,2,new Progress(),ct,4)
+                        :mode=="combined-two"?await BatchEncoder.RunParallelCombinedResearchAsync(tools,jobs,new Progress(),ct,4)
                         :await BatchEncoder.RunPipelineResearchAsync(tools,jobs,new Progress(),ct,mode=="combined-pipeline",4,combinedValidation:mode=="combined-pipeline");
                     var seconds=sw.Elapsed.TotalSeconds;
                     Check(terminal.Count==jobs.Length&&terminal.All(x=>x.Stage=="Complete"&&x.Report is not null),"Queue failed: "+string.Join(" | ",terminal.Select(x=>x.Detail)));
@@ -65,7 +68,7 @@ internal static class QueuePolicyScreen
                     for(int i=0;i<jobs.Length;i++)
                     {
                         var f=fixtures[i];var report=terminal[i].Report!;
-                        Check(report.RequestedEncoderThreads==(mode=="default-two"?2:4)&&report.SingleDecodeValidation==(mode=="combined-pipeline"),"Unexpected execution policy");
+                        Check(report.RequestedEncoderThreads==(mode is "default-two" or "combined-two"?2:4)&&report.SingleDecodeValidation==(mode is "combined-pipeline" or "combined-two"),"Unexpected execution policy");
                         await SingleDecodeScreen.ReferenceAsync(tools,jobs[i].Input,jobs[i].Output,f.Tracks,ct);
                         if(f.Tracks>0)await Encoder.ValidateAudioAsync(tools.Ffmpeg,jobs[i].Input,jobs[i].Output,ct);
                         var sha=Hash(jobs[i].Output);bool cached=qualityCache.TryGetValue((i,sha),out var q);
@@ -78,7 +81,17 @@ internal static class QueuePolicyScreen
                     Check(sources.Select(Hash).SequenceEqual(hashes),"Source changed");
                     observations.Add(mode,(seconds,result));Row(new{kind="trial",rep,mode,seconds});
                 }
-                var a=observations["default-two"];var s=observations["serial"];var b=observations["combined-pipeline"];
+                var a=observations["default-two"];
+                if(focused)
+                {
+                    var candidate=observations["combined-two"];
+                    bool exact=a.Jobs.Select(x=>x.Sha).SequenceEqual(candidate.Jobs.Select(x=>x.Sha));
+                    Check(exact,"Combined verification changed same-thread output bytes");
+                    double reduction=1-candidate.Seconds/a.Seconds;reductions.Add(reduction);eligible++;
+                    Row(new{kind="pair",rep,mode="parallel-combined",exact,defaultSeconds=a.Seconds,combinedSeconds=candidate.Seconds,reductionAgainstDefault=reduction});
+                    continue;
+                }
+                var s=observations["serial"];var b=observations["combined-pipeline"];
                 bool exactSerial=s.Jobs.Select(x=>x.Sha).SequenceEqual(b.Jobs.Select(x=>x.Sha));
                 Check(exactSerial,"Same-thread validation/scheduling changed output");
                 bool matched=true,directional=true;
@@ -92,8 +105,8 @@ internal static class QueuePolicyScreen
                 double gain=1-b.Seconds/a.Seconds;reductions.Add(gain);if(directional)eligible++;
                 Row(new{kind="pair",rep,matched,directional,exactSerial,defaultSeconds=a.Seconds,serialSeconds=s.Seconds,combinedSeconds=b.Seconds,reductionAgainstDefault=gain,reductionAgainstSerial=1-b.Seconds/s.Seconds});
             }
-            double median=reductions.Order().ElementAt(1);
-            Row(new{kind="summary",pairs=3,directionalEligible=eligible,median,min=reductions.Min(),max=reductions.Max(),screeningGate=eligible==3&&median>=.15,scope="synthetic queue only; no automatic promotion"});
+            var ordered=reductions.Order().ToArray();double median=(ordered[(ordered.Length-1)/2]+ordered[ordered.Length/2])/2;
+            Row(new{kind="summary",mode=focused?"parallel-combined":"full-comparator",pairs=repeats,directionalEligible=eligible,median,min=reductions.Min(),max=reductions.Max(),screeningGate=eligible==repeats&&median>=.15,scope="synthetic queue only; no automatic promotion"});
             Check(!Directory.EnumerateFileSystemEntries(root,".vanta-*").Any(),"Temporary output leak");
         }
         finally{Directory.Delete(root,true);}

@@ -29,6 +29,10 @@ public static class BatchEncoder
 {
     public static Task<IReadOnlyList<BatchUpdate>> RunAsync(Toolchain tools,IReadOnlyList<BatchJob> jobs,int parallelism,IProgress<BatchUpdate> progress,CancellationToken ct=default,int? totalEncoderThreads=null)
         =>RunCoreAsync(tools,jobs,parallelism,progress,ct,totalEncoderThreads,false);
+    // Same admission and thread requests as the production two-worker policy;
+    // only the verifier changes. Research-only until paired evidence supports it.
+    internal static Task<IReadOnlyList<BatchUpdate>> RunParallelCombinedResearchAsync(Toolchain tools,IReadOnlyList<BatchJob> jobs,IProgress<BatchUpdate> progress,CancellationToken ct,int totalEncoderThreads)
+        =>RunCoreAsync(tools,jobs,2,progress,ct,totalEncoderThreads,false,combinedValidation:true);
     internal static Task<IReadOnlyList<BatchUpdate>> RunAdaptiveResearchAsync(Toolchain tools,IReadOnlyList<BatchJob> jobs,int parallelism,IProgress<BatchUpdate> progress,int totalEncoderThreads,CancellationToken ct)
         =>RunCoreAsync(tools,jobs,parallelism,progress,ct,totalEncoderThreads,true);
     internal static Task<IReadOnlyList<BatchUpdate>> RunGatedResearchAsync(Toolchain tools,IReadOnlyList<BatchJob> jobs,IProgress<BatchUpdate> progress,int totalEncoderThreads,CancellationToken ct)
