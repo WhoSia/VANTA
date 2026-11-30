@@ -85,7 +85,7 @@ internal static class QueuePolicyScreen
                 if(focused)
                 {
                     var candidate=observations["combined-two"];var repeat=observations["default-repeat"];
-                    bool exact=true,matched=true,directional=true,unresolved=false;
+                    bool exact=true,focusedMatched=true,focusedDirectional=true,unresolved=false;
                     for(int i=0;i<a.Jobs.Length;i++)
                     {
                         var x=a.Jobs[i];var y=repeat.Jobs[i];var z=candidate.Jobs[i];
@@ -97,16 +97,16 @@ internal static class QueuePolicyScreen
                         bool unknown=aaExact&&!abExact;unresolved|=unknown;
                         bool Match(Observation anchor,Observation output)=>Math.Abs((double)output.Bytes/anchor.Bytes-1)<=.05&&Math.Abs(output.Mean-anchor.Mean)<=.001&&Math.Abs(output.Worst-anchor.Worst)<=.005;
                         bool Directional(Observation anchor,Observation output)=>(double)output.Bytes/anchor.Bytes-1<=.05&&output.Mean-anchor.Mean>=-.001&&output.Worst-anchor.Worst>=-.005;
-                        matched&=Match(x,y)&&Match(x,z)&&Match(y,z);
-                        directional&=Directional(x,z)&&Directional(y,z);
+                        focusedMatched&=Match(x,y)&&Match(x,z)&&Match(y,z);
+                        focusedDirectional&=Directional(x,z)&&Directional(y,z);
                         Row(new{kind="comparison",rep,index=i,fixtures[i].Id,aaExact,abExact,repeatCandidateExact=bbExact,unresolved=unknown,baselineByteDelta=(double)y.Bytes/x.Bytes-1,candidateByteDelta=(double)z.Bytes/x.Bytes-1,baselineMeanDelta=y.Mean-x.Mean,candidateMeanDelta=z.Mean-x.Mean,baselineWorstDelta=y.Worst-x.Worst,candidateWorstDelta=z.Worst-x.Worst});
                     }
                     double baseline=(a.Seconds+repeat.Seconds)/2;
                     double reduction=1-candidate.Seconds/baseline;reductions.Add(reduction);
                     if(exact)exactPairs++;
                     if(unresolved)unresolvedPairs++;
-                    if(matched&&directional&&!unresolved)eligible++;
-                    Row(new{kind="pair",rep,mode="parallel-combined",exact,matched,directional,unresolved,defaultSeconds=a.Seconds,repeatSeconds=repeat.Seconds,combinedSeconds=candidate.Seconds,reductionAgainstDefault=reduction,baselineSpread=Math.Abs(a.Seconds-repeat.Seconds)/baseline});
+                    if(focusedMatched&&focusedDirectional&&!unresolved)eligible++;
+                    Row(new{kind="pair",rep,mode="parallel-combined",exact,matched=focusedMatched,directional=focusedDirectional,unresolved,defaultSeconds=a.Seconds,repeatSeconds=repeat.Seconds,combinedSeconds=candidate.Seconds,reductionAgainstDefault=reduction,baselineSpread=Math.Abs(a.Seconds-repeat.Seconds)/baseline});
                     continue;
                 }
                 var s=observations["serial"];var b=observations["combined-pipeline"];

@@ -66,5 +66,8 @@
       "sha": "dcdc16f35d6ff8a510ebf73ba526747faab931f5555f35beb5531472fb109532",
       "sourceSha": "e53b97251004397c4e9b7b4d162009994d489cbd67ef2f30e956a9c96fd19c62"
     }
-  ]
+  ],
+  "status": "unverified-transcription",
+  "usableForDecision": false,
+  "reason": "Original execution transcript not available to this audit. Retain as unverified historical record; do not use for performance or determinism conclusions."
 }

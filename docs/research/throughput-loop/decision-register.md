@@ -226,3 +226,8 @@ Windows CI 46390010972 success, artifact 15364585186 318360 bytes SHA256 9e82fac
 ## Local A/A smoke follow-up
 
 After the initial streaming limitation, ordinary synchronous container execution completed six real FFmpeg encodes. Linux FFmpeg 7.1.5, two concurrent H264 veryfast 6 Mbps jobs, two requested threads each, two silent 2s fixtures (810p30 gray/motion, 1080p60 motion), three repeated identical baseline queues. Both fixtures had identical SHA across all three repetitions and strict decode succeeded. Encoding-only wall times in raw file; not complete C# queue or same Windows fixture duration. No evidence of baseline variability in this limited proxy, so Windows mismatch remains unresolved. Do not relax exact promotion gate. Raw recipe and rounded time rows preserved.
+
+
+## 2026-11-30 compilation correction and evidence audit
+
+Exact bf984d8 Windows CI 46392580730 and stage pipeline 46392580617 failed compilation of QueuePolicyScreen.cs line 88, CS0136 for matched/directional. Desktop build/core/WPF/real media passed; no A/A/B encodes executed and no new package. Rename focused-block locals while retaining JSON field names and both gates. No runtime change. Previous local-aa-20261130.json is marked unverified-transcription: original execution transcript not available to this audit; do not rely on those numerical results until independently rerun. 94f2e97 remains verified product build. No default promotion.
