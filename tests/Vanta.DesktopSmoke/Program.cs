@@ -17,6 +17,9 @@ internal static class DesktopSmoke
         var main=new MainWindow(false);
         Check(!Get<Button>(main,"EncodeButton").IsEnabled,"No encode before source");
         Check(Get<Button>(main,"GuidedGpuButton").Visibility==Visibility.Collapsed&&main.GuidedBackend() is null,"No untested shortcut");
+        var mockReport=new EncodeReport(TimeSpan.Zero,TimeSpan.Zero,TimeSpan.Zero,TimeSpan.Zero,TimeSpan.Zero,TimeSpan.Zero,TimeSpan.Zero,TimeSpan.Zero,1,2){HardwareEncoder="h264_qsv",ResidentQualification="Timed out",HardwareQualification=TimeSpan.FromSeconds(5)};
+        Check(UiLanguage.HardwarePath(false,mockReport).Contains("CPU decode + GPU encode")&&UiLanguage.HardwarePath(true,mockReport).Contains("시간 초과"),"Actual GPU route and reason are localized");
+        Check(UiLanguage.HardwarePath(false,mockReport with{GpuResident=true,ResidentQualification="Sample passed"}).Contains("GPU decode + encode"),"Resident result label");
         Check(Get<TextBlock>(main,"GpuChoiceGuide").Text.Contains("Open a video"),"GPU guidance starts with source selection");
         Check(!Get<Expander>(main,"AdvancedOptions").IsExpanded&&!Get<Expander>(main,"HardwareOptions").IsExpanded&&!Get<Expander>(main,"ResearchOptions").IsExpanded,"Advanced and research paths are initially collapsed");
         Check(!Get<Button>(main,"ResetPlanButton").IsEnabled,"No reset before source");

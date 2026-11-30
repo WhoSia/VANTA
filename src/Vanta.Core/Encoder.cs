@@ -36,24 +36,13 @@ public static class Encoder
         if(diagnostic.State!="Sample passed")
             throw new NotSupportedException(backend+" hardware qualification failed: "+diagnostic.State+" — "+diagnostic.Detail);
         stamp.RequireUnchanged(input);
-        string? residentCheck=null;
-        if(autoResident)
-        {
-            progress?.Report(new("Checking GPU path",null));
-            residentCheck=await ResidentQualification.CheckAsync(tools,input,applied,backend,stamp,fastHardware,ct);
-            ct.ThrowIfCancellationRequested();stamp.RequireUnchanged(input);
-            gpuResident=residentCheck=="Sample passed";
-            // Only choose between two GPU paths before full encoding begins.
-            // A failed full encode never retries or switches devices.
-            progress?.Report(new(gpuResident?"GPU resident selected":"GPU encoder selected",null));
-        }
         var qualification=clock.Elapsed;
         var report=await EncodeResearchAsync(tools.Ffmpeg,tools.Ffprobe,input,output,applied,ct,progress,
-            expectedSource:stamp,researchHardwareEncoder:backend,gpuResident:gpuResident,fastHardware:fastHardware,qsvAsyncDepth:qsvAsyncDepth,validationGate:validationGate,encodeLease:encoderLease);
-        return report with {HardwareQualification=qualification,ResidentQualification=residentCheck,Preparation=report.Preparation+qualification,Total=report.Total+qualification};
+            expectedSource:stamp,researchHardwareEncoder:backend,gpuResident:gpuResident,fastHardware:fastHardware,qsvAsyncDepth:qsvAsyncDepth,validationGate:validationGate,encodeLease:encoderLease,autoResident:autoResident);
+        return report with {HardwareQualification=qualification+report.HardwareQualification,Preparation=report.Preparation+qualification,Total=report.Total+qualification};
     }
     // Internal test entrypoint; public callers retain the existing two-part and serial-hash defaults.
-    internal static async Task<EncodeReport> EncodeResearchAsync(string ffmpeg,string ffprobe,string input,string output,Plan plan,CancellationToken ct=default,IProgress<EncodeProgress>? progress=null,bool experimentalSplit=false,int? encoderThreads=null,SourceStamp? expectedSource=null,int splitSegments=2,int splitWorkers=2,bool parallelAudioHash=false,bool keyframeAligned=false,int? researchCrf=null,bool longestFirst=false,bool fusedAudioValidation=false,string? researchHardwareEncoder=null,bool parallelDecodeValidation=false,bool singleDecodeValidation=false,bool interleavedAudioValidation=false,SemaphoreSlim? validationGate=null,SourceClockSnapshot? sourceClockSnapshot=null,bool tenBitSdr=false,bool extendedAudioResearch=false,MotionSearchMode motionSearch=MotionSearchMode.Default,bool interleavedFallback=false,bool gpuResident=false,bool fastHardware=false,int? qsvAsyncDepth=null,ValidationLease? encodeLease=null)
+    internal static async Task<EncodeReport> EncodeResearchAsync(string ffmpeg,string ffprobe,string input,string output,Plan plan,CancellationToken ct=default,IProgress<EncodeProgress>? progress=null,bool experimentalSplit=false,int? encoderThreads=null,SourceStamp? expectedSource=null,int splitSegments=2,int splitWorkers=2,bool parallelAudioHash=false,bool keyframeAligned=false,int? researchCrf=null,bool longestFirst=false,bool fusedAudioValidation=false,string? researchHardwareEncoder=null,bool parallelDecodeValidation=false,bool singleDecodeValidation=false,bool interleavedAudioValidation=false,SemaphoreSlim? validationGate=null,SourceClockSnapshot? sourceClockSnapshot=null,bool tenBitSdr=false,bool extendedAudioResearch=false,MotionSearchMode motionSearch=MotionSearchMode.Default,bool interleavedFallback=false,bool gpuResident=false,bool fastHardware=false,int? qsvAsyncDepth=null,ValidationLease? encodeLease=null,bool autoResident=false)
     {
         var clock=Stopwatch.StartNew();
         var mark=TimeSpan.Zero;
@@ -62,6 +51,7 @@ public static class Encoder
             var now=clock.Elapsed;var elapsed=now-mark;mark=now;return elapsed;
         }
         ct.ThrowIfCancellationRequested();
+        if(autoResident&&(researchHardwareEncoder is null||gpuResident||qsvAsyncDepth.HasValue))throw new ArgumentException("Automatic GPU path requires an explicit backend without a forced resident path or depth.");
         if(!Enum.IsDefined(motionSearch))throw new ArgumentOutOfRangeException(nameof(motionSearch));
         if(motionSearch!=MotionSearchMode.Default&&(plan.Codec!="libx264"||plan.Preset!="veryfast"||experimentalSplit||researchCrf.HasValue||researchHardwareEncoder is not null||tenBitSdr||parallelDecodeValidation||singleDecodeValidation||fusedAudioValidation||parallelAudioHash||interleavedAudioValidation||extendedAudioResearch))
             throw new ArgumentException("Motion search research requires ordinary continuous H.264 veryfast ABR and baseline validation.");
@@ -98,6 +88,19 @@ public static class Encoder
         if(extendedAudio&&experimentalSplit)throw new NotSupportedException("Extended audio copy requires continuous encoding.");
         if(interleavedAudioValidation&&(source.AudioTracks is <1 or >32))throw new NotSupportedException("Combined packet research requires 1–32 audio tracks.");
         PlanRules.Validate(plan,source);
+        string? residentCheck=null;TimeSpan residentQualification=TimeSpan.Zero;
+        if(autoResident)
+        {
+            var probeClock=Stopwatch.StartNew();
+            progress?.Report(new("Checking GPU path",null));
+            // The source is already inspected and leased. Reuse the exact metadata,
+            // rather than starting another probe and reopening the source.
+            residentCheck=await ResidentQualification.CheckPreparedAsync(ffmpeg,ffprobe,input,details,plan,researchHardwareEncoder!,stamp,fastHardware,ct);
+            ct.ThrowIfCancellationRequested();stamp.RequireUnchanged(input);
+            gpuResident=residentCheck=="Sample passed";
+            residentQualification=probeClock.Elapsed;
+            progress?.Report(new(gpuResident?"GPU resident selected":"GPU encoder selected",null));
+        }
         var dir=Path.GetDirectoryName(output)!;
         // ABR estimate only; CRF research has no bitrate-derived size contract.
         using var reservation=researchCrf.HasValue?null:ScratchBudget.Shared.Reserve(dir,plan.EstimateBytes(source),experimentalSplit);
@@ -215,7 +218,7 @@ public static class Encoder
             stamp.RequireUnchanged(input);
             File.Move(temp,output,false);
             var publication=Lap();
-            var report=new EncodeReport(preparation,encoding,outputProbe,timeline,audioHash,decode,publication,mark,bytes,source.Bytes){ConcurrentTimelineDecode=overlap,SingleDecodeValidation=singleDecodeValidation,RequestedEncoderThreads=encoderThreads,InterleavedAudioPeakPending=audioPending,InterleavedAudioFallbackUsed=interleavedFallback&&audioPending is null,ValidationAdmissionWait=admissionWait,AppliedPlan=plan,HardwareEncoder=researchHardwareEncoder,GpuResident=gpuResident,HardwarePreset=researchHardwareEncoder is string device?HardwareEncoderPolicy.FastPreset(device,fastHardware):null,QsvAsyncDepth=qsvAsyncDepth};
+            var report=new EncodeReport(preparation,encoding,outputProbe,timeline,audioHash,decode,publication,mark,bytes,source.Bytes){ConcurrentTimelineDecode=overlap,SingleDecodeValidation=singleDecodeValidation,RequestedEncoderThreads=encoderThreads,InterleavedAudioPeakPending=audioPending,InterleavedAudioFallbackUsed=interleavedFallback&&audioPending is null,ValidationAdmissionWait=admissionWait,AppliedPlan=plan,HardwareEncoder=researchHardwareEncoder,GpuResident=gpuResident,HardwarePreset=researchHardwareEncoder is string device?HardwareEncoderPolicy.FastPreset(device,fastHardware):null,QsvAsyncDepth=qsvAsyncDepth,ResidentQualification=residentCheck,HardwareQualification=residentQualification};
             // Publication is the commit point. A completion observer cannot turn
             // an already-published verified output into a failed encode.
             try { progress?.Report(new("Complete",1)); }

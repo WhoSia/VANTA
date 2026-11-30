@@ -9,7 +9,8 @@ internal static class ResidentQualification
         details.Supported&&details.PixelFormat=="yuv420p"&&(details.Info.Codec is "h264" or "hevc")&&
         (!backend.EndsWith("_amf",StringComparison.Ordinal)||(OperatingSystem.IsWindows()&&plan.Height==details.Info.Height));
 
-    internal static async Task<string> CheckAsync(Toolchain tools,string input,Plan plan,string backend,SourceStamp stamp,bool fast,CancellationToken ct)
+    // Caller must hold its source lease and pass the metadata from that lease.
+    internal static async Task<string> CheckPreparedAsync(string ffmpeg,string ffprobe,string input,MediaDetails details,Plan plan,string backend,SourceStamp stamp,bool fast,CancellationToken ct)
     {
         ct.ThrowIfCancellationRequested();
         using var limit=CancellationTokenSource.CreateLinkedTokenSource(ct);
@@ -17,9 +18,7 @@ internal static class ResidentQualification
         string dir=Path.Combine(Path.GetTempPath(),"VANTA-resident-check-"+Guid.NewGuid().ToString("N"));
         try
         {
-            using var sourceLease=new FileStream(input,FileMode.Open,FileAccess.Read,FileShare.Read);
             stamp.RequireUnchanged(input);
-            var details=await Probe.InspectAsync(tools.Ffprobe,input,limit.Token);
             if(!Eligible(details,plan,backend))return "Not eligible";
             PlanRules.Validate(plan,details.Info);
             Directory.CreateDirectory(dir);
@@ -30,10 +29,10 @@ internal static class ResidentQualification
             args.AddRange(HardwareEncoderPolicy.Arguments(backend,plan,true,fast));
             args.AddRange(HardwareEncoderPolicy.ResidentFilter(plan,backend,details.Info.Height));
             args.Add(sample);
-            var result=await ProcessRunner.RunAsync(tools.Ffmpeg,args,limit.Token);
+            var result=await ProcessRunner.RunAsync(ffmpeg,args,limit.Token);
             stamp.RequireUnchanged(input);
             if(result.ExitCode!=0||!string.IsNullOrWhiteSpace(result.Error)||!File.Exists(sample))return "Sample refused";
-            bool passed=await VerifySampleAsync(tools,sample,plan,limit.Token);
+            bool passed=await VerifySampleAsync(new Toolchain(ffmpeg,ffprobe,Array.Empty<string>()),sample,plan,limit.Token);
             stamp.RequireUnchanged(input);
             return passed?"Sample passed":"Sample refused";
         }
@@ -54,6 +53,8 @@ internal static class ResidentQualification
         }
         catch(JsonException){return false;}
         catch(KeyNotFoundException){return false;}
+        catch(InvalidOperationException){return false;}
+        catch(FormatException){return false;}
         var decode=await ProcessRunner.RunAsync(tools.Ffmpeg,["-v","error","-xerror","-nostdin","-i",path,"-map","0:v:0","-f","null","-"],ct);
         return decode.ExitCode==0&&string.IsNullOrWhiteSpace(decode.Error);
     }

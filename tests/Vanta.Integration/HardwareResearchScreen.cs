@@ -61,6 +61,17 @@ internal static class HardwareResearchScreen
         Check(!await ResidentQualification.VerifySampleAsync(tools,shortSample,plan with{Height=plan.Height+2},ct),"Sample verifier rejects wrong dimensions");
         Check(!await ResidentQualification.VerifySampleAsync(tools,shortSample,plan with{Codec="libx265"},ct),"Sample verifier rejects wrong codec");
         File.Delete(shortSample);
+        var details=await Probe.InspectAsync(tools.Ffprobe,source,ct);
+        using(var sourceLease=new FileStream(source,FileMode.Open,FileAccess.Read,FileShare.Read))
+        {
+            var stamp=SourceStamp.Capture(source);
+            // Incompatible prepared metadata must return before touching FFmpeg.
+            var state=await ResidentQualification.CheckPreparedAsync("nonexistent-ffmpeg","nonexistent-ffprobe",source,details with{Info=details.Info with{Codec="vp9"}},plan,"h264_qsv",stamp,false,ct);
+            Check(state=="Not eligible","Prepared incompatible metadata skips sample processes");
+            using var stopped=new CancellationTokenSource();stopped.Cancel();bool canceled=false;
+            try{await ResidentQualification.CheckPreparedAsync(tools.Ffmpeg,tools.Ffprobe,source,details,plan,"h264_qsv",stamp,false,stopped.Token);}catch(OperationCanceledException){canceled=true;}
+            Check(canceled,"Prepared sample honors caller cancellation");
+        }
         bool conflict=false;
         try{await Encoder.EncodeHardwareTrialAsync(tools,source,bad,plan,"h264_nvenc",ct,gpuResident:true,autoResident:true);}catch(ArgumentException){conflict=true;}
         Check(conflict&&!File.Exists(bad),"Auto and explicit resident modes are mutually exclusive");

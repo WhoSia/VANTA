@@ -151,6 +151,20 @@ internal static class UiLanguage
         box.ItemsSource=Vanta.Core.PlanRules.Presets.Select(key=>new PresetChoice(key,Preset(korean,key))).ToArray();
         box.SelectedValue=selected;
     }
+    internal static string HardwarePath(bool korean,Vanta.Core.EncodeReport report)
+    {
+        if(report.HardwareEncoder is not string backend)return "";
+        var route=report.GpuResident?Text(korean,"GPU decode + encode","GPU 디코딩·인코딩"):Text(korean,"CPU decode + GPU encode","CPU 디코딩·GPU 인코딩");
+        var qualification=report.ResidentQualification switch
+        {
+            "Sample passed"=>Text(korean,"full GPU check passed","GPU 연속 검사 통과"),
+            "Sample refused"=>Text(korean,"full GPU sample refused","GPU 연속 검사 미통과"),
+            "Timed out"=>Text(korean,"full GPU check timed out","GPU 연속 검사 시간 초과"),
+            "Not eligible"=>Text(korean,"full GPU path incompatible","GPU 연속 처리 호환 불가"),
+            _=>""
+        };
+        return DeviceName(backend)+" · "+route+" · "+(report.HardwarePreset??Text(korean,"device defaults","장치 기본 설정"))+(qualification==""?"":" · "+qualification)+Text(korean,$" · checks {report.HardwareQualification.TotalSeconds:F1}s",$" · 검사 {report.HardwareQualification.TotalSeconds:F1}초");
+    }
     public static string Stage(bool korean,string stage)
     {
         if(!korean)return stage;
