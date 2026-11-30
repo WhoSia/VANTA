@@ -1,0 +1,70 @@
+{
+  "environment": "Linux FFmpeg 7.1.5, local container, no dotnet/GPU",
+  "scope": "encoding-only times; strict null decode outside timing; silent 2s fixtures; no C# validation or full timeline oracle",
+  "fixtures": [
+    {
+      "id": "mixed",
+      "source": "testsrc2=s=1440x810:r=30:d=2",
+      "filter": "drawbox=x=0:y=0:w=iw:h=ih:color=gray:t=fill:enable=between(t\\,0.5\\,1.5)"
+    },
+    {
+      "id": "motion",
+      "source": "testsrc2=s=1920x1080:r=60:d=2"
+    }
+  ],
+  "sourceEncoding": "libx264 ultrafast CRF18 threads4 yuv420p",
+  "outputArgs": "-map 0:V:0 -c:v libx264 -preset veryfast -b:v 6000000 -fps_mode passthrough -threads 2 -map 0:a? -c:a copy -tag:v avc1 -movflags +faststart",
+  "repeats": 3,
+  "concurrentJobs": 2,
+  "strictDecodeAll": true,
+  "rows": [
+    {
+      "rep": 0,
+      "id": "mixed",
+      "seconds": 0.528118377,
+      "bytes": 1093542,
+      "sha": "7baf1fb0fbff4ff235d79b9bc16b1a43023cc18998fcb8cee26eec4b91d30b59",
+      "sourceSha": "6506237d45b4fd2366bb4cdb5811bc764938e93ff6d8f3827eea5d0280e93fef"
+    },
+    {
+      "rep": 0,
+      "id": "motion",
+      "seconds": 1.344022748,
+      "bytes": 1499132,
+      "sha": "dcdc16f35d6ff8a510ebf73ba526747faab931f5555f35beb5531472fb109532",
+      "sourceSha": "e53b97251004397c4e9b7b4d162009994d489cbd67ef2f30e956a9c96fd19c62"
+    },
+    {
+      "rep": 1,
+      "id": "mixed",
+      "seconds": 0.536339604,
+      "bytes": 1093542,
+      "sha": "7baf1fb0fbff4ff235d79b9bc16b1a43023cc18998fcb8cee26eec4b91d30b59",
+      "sourceSha": "6506237d45b4fd2366bb4cdb5811bc764938e93ff6d8f3827eea5d0280e93fef"
+    },
+    {
+      "rep": 1,
+      "id": "motion",
+      "seconds": 1.304499735,
+      "bytes": 1499132,
+      "sha": "dcdc16f35d6ff8a510ebf73ba526747faab931f5555f35beb5531472fb109532",
+      "sourceSha": "e53b97251004397c4e9b7b4d162009994d489cbd67ef2f30e956a9c96fd19c62"
+    },
+    {
+      "rep": 2,
+      "id": "mixed",
+      "seconds": 0.637949837,
+      "bytes": 1093542,
+      "sha": "7baf1fb0fbff4ff235d79b9bc16b1a43023cc18998fcb8cee26eec4b91d30b59",
+      "sourceSha": "6506237d45b4fd2366bb4cdb5811bc764938e93ff6d8f3827eea5d0280e93fef"
+    },
+    {
+      "rep": 2,
+      "id": "motion",
+      "seconds": 1.488062895,
+      "bytes": 1499132,
+      "sha": "dcdc16f35d6ff8a510ebf73ba526747faab931f5555f35beb5531472fb109532",
+      "sourceSha": "e53b97251004397c4e9b7b4d162009994d489cbd67ef2f30e956a9c96fd19c62"
+    }
+  ]
+}
