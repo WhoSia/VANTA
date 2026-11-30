@@ -102,7 +102,7 @@ public static class BatchEncoder
                     {
                         if(encoderGate is not null)Notify(new(i,"Waiting for encoder",null));
                         using var encodeLease=await ValidationLease.EnterAsync(encoderGate,token);
-                        report=await Encoder.EncodeResearchAsync(tools.Ffmpeg,tools.Ffprobe,j.Input,j.Output,j.Plan,token,forwarded,encoderThreads:lease?.Count??jobThreads,expectedSource:j.ExpectedSource,validationGate:validationGate,encodeLease:encodeLease,singleDecodeValidation:combinedValidation,interleavedAudioValidation:combinedValidation);
+                        report=await Encoder.EncodeResearchAsync(tools.Ffmpeg,tools.Ffprobe,j.Input,j.Output,j.Plan,token,forwarded,encoderThreads:lease?.Count??jobThreads,expectedSource:j.ExpectedSource,validationGate:validationGate,encodeLease:encodeLease,autoCombinedValidation:combinedValidation);
                     }
                 }
                 catch(OperationCanceledException) when(token.IsCancellationRequested){Finish(new(i,"Canceled",null));return;}

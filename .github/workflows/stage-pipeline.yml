@@ -5,6 +5,7 @@ on:
     paths:
       - 'src/Vanta.Core/Batch.cs'
       - 'tests/Vanta.Integration/PipelineScreen.cs'
+      - 'tests/Vanta.Integration/QueuePolicyScreen.cs'
       - '.github/workflows/stage-pipeline.yml'
   workflow_dispatch:
 permissions:
@@ -12,7 +13,7 @@ permissions:
 jobs:
   pipeline:
     runs-on: windows-latest
-    timeout-minutes: 15
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
         with:
@@ -34,8 +35,12 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'FFprobe unavailable' }
       - name: Run pipeline comparison
         run: dotnet run --project tests/Vanta.Integration/Vanta.Integration.csproj -c Release -- --pipeline-screen stage-pipeline.jsonl
+      - name: Run realistic queue-policy comparator
+        run: dotnet run --project tests/Vanta.Integration/Vanta.Integration.csproj -c Release -- --queue-policy-screen queue-policy.jsonl
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: stage-pipeline
-          path: stage-pipeline.jsonl
+          path: |
+            stage-pipeline.jsonl
+            queue-policy.jsonl

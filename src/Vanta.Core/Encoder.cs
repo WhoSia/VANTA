@@ -42,7 +42,7 @@ public static class Encoder
         return report with {HardwareQualification=qualification+report.HardwareQualification,Preparation=report.Preparation+qualification,Total=report.Total+qualification};
     }
     // Internal test entrypoint; public callers retain the existing two-part and serial-hash defaults.
-    internal static async Task<EncodeReport> EncodeResearchAsync(string ffmpeg,string ffprobe,string input,string output,Plan plan,CancellationToken ct=default,IProgress<EncodeProgress>? progress=null,bool experimentalSplit=false,int? encoderThreads=null,SourceStamp? expectedSource=null,int splitSegments=2,int splitWorkers=2,bool parallelAudioHash=false,bool keyframeAligned=false,int? researchCrf=null,bool longestFirst=false,bool fusedAudioValidation=false,string? researchHardwareEncoder=null,bool parallelDecodeValidation=false,bool singleDecodeValidation=false,bool interleavedAudioValidation=false,SemaphoreSlim? validationGate=null,SourceClockSnapshot? sourceClockSnapshot=null,bool tenBitSdr=false,bool extendedAudioResearch=false,MotionSearchMode motionSearch=MotionSearchMode.Default,bool interleavedFallback=false,bool gpuResident=false,bool fastHardware=false,int? qsvAsyncDepth=null,ValidationLease? encodeLease=null,bool autoResident=false)
+    internal static async Task<EncodeReport> EncodeResearchAsync(string ffmpeg,string ffprobe,string input,string output,Plan plan,CancellationToken ct=default,IProgress<EncodeProgress>? progress=null,bool experimentalSplit=false,int? encoderThreads=null,SourceStamp? expectedSource=null,int splitSegments=2,int splitWorkers=2,bool parallelAudioHash=false,bool keyframeAligned=false,int? researchCrf=null,bool longestFirst=false,bool fusedAudioValidation=false,string? researchHardwareEncoder=null,bool parallelDecodeValidation=false,bool singleDecodeValidation=false,bool interleavedAudioValidation=false,SemaphoreSlim? validationGate=null,SourceClockSnapshot? sourceClockSnapshot=null,bool tenBitSdr=false,bool extendedAudioResearch=false,MotionSearchMode motionSearch=MotionSearchMode.Default,bool interleavedFallback=false,bool gpuResident=false,bool fastHardware=false,int? qsvAsyncDepth=null,ValidationLease? encodeLease=null,bool autoResident=false,bool autoCombinedValidation=false)
     {
         var clock=Stopwatch.StartNew();
         var mark=TimeSpan.Zero;
@@ -52,6 +52,7 @@ public static class Encoder
         }
         ct.ThrowIfCancellationRequested();
         if(autoResident&&(researchHardwareEncoder is null||gpuResident||qsvAsyncDepth.HasValue))throw new ArgumentException("Automatic GPU path requires an explicit backend without a forced resident path or depth.");
+        if(autoCombinedValidation&&(singleDecodeValidation||parallelDecodeValidation||fusedAudioValidation||parallelAudioHash||interleavedAudioValidation||interleavedFallback||experimentalSplit||researchHardwareEncoder is not null||tenBitSdr||extendedAudioResearch||motionSearch!=MotionSearchMode.Default))throw new ArgumentException("Automatic combined validation is isolated to ordinary CPU continuous research.");
         if(!Enum.IsDefined(motionSearch))throw new ArgumentOutOfRangeException(nameof(motionSearch));
         if(motionSearch!=MotionSearchMode.Default&&(plan.Codec!="libx264"||plan.Preset!="veryfast"||experimentalSplit||researchCrf.HasValue||researchHardwareEncoder is not null||tenBitSdr||parallelDecodeValidation||singleDecodeValidation||fusedAudioValidation||parallelAudioHash||interleavedAudioValidation||extendedAudioResearch))
             throw new ArgumentException("Motion search research requires ordinary continuous H.264 veryfast ABR and baseline validation.");
@@ -85,6 +86,14 @@ public static class Encoder
         if(tenBitSdr&&(details.PixelFormat!="yuv420p10le"||plan.Codec!="libx265"||experimentalSplit||researchHardwareEncoder is not null||plan.Height!=source.Height))
             throw new NotSupportedException("10-bit SDR research requires full-resolution continuous software HEVC.");
         bool extendedAudio=details.Audio.Any(a=>a.Codec!="aac");
+        if(autoCombinedValidation)
+        {
+            // The queue does not guess audio layout from a file name or UI plan.
+            // Select only after authoritative source metadata is inspected.
+            singleDecodeValidation=true;
+            interleavedAudioValidation=!extendedAudio&&source.AudioTracks is >=1 and <=32;
+            interleavedFallback=interleavedAudioValidation;
+        }
         if(extendedAudio&&experimentalSplit)throw new NotSupportedException("Extended audio copy requires continuous encoding.");
         if(interleavedAudioValidation&&(source.AudioTracks is <1 or >32))throw new NotSupportedException("Combined packet research requires 1–32 audio tracks.");
         PlanRules.Validate(plan,source);
