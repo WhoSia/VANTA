@@ -8,6 +8,15 @@ on:
       - 'tests/Vanta.Integration/QueuePolicyScreen.cs'
       - '.github/workflows/stage-pipeline.yml'
   workflow_dispatch:
+    inputs:
+      queue_focus:
+        description: Queue research lane
+        type: choice
+        options:
+          - immutable-verifier
+          - parallel-combined
+          - full-comparator
+        default: immutable-verifier
 permissions:
   contents: read
 jobs:
@@ -35,9 +44,9 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'FFprobe unavailable' }
       - name: Run pipeline comparison
         run: dotnet run --project tests/Vanta.Integration/Vanta.Integration.csproj -c Release -- --pipeline-screen stage-pipeline.jsonl
-      - name: Run focused same-thread queue-policy comparator with A/A control
+      - name: Run selected queue-policy evidence lane
         env:
-          VANTA_QUEUE_POLICY_FOCUS: parallel-combined
+          VANTA_QUEUE_POLICY_FOCUS: ${{ inputs.queue_focus || 'immutable-verifier' }}
         run: dotnet run --project tests/Vanta.Integration/Vanta.Integration.csproj -c Release -- --queue-policy-screen queue-policy.jsonl
       - uses: actions/upload-artifact@v4
         if: always()

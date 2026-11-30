@@ -47,7 +47,13 @@ internal static class QueuePolicyScreen
             var hashes=sources.Select(Hash).ToArray();var stamps=sources.Select(SourceStamp.Capture).ToArray();
             var version=await ProcessRunner.RunAsync(tools.Ffmpeg,["-version"],ct);
             Row(new{kind="environment",commit=Environment.GetEnvironmentVariable("GITHUB_SHA"),ffmpeg=version.Output.Split('\n')[0],ffmpegSha=Hash(tools.Ffmpeg),ffprobeSha=Hash(tools.Ffprobe),logicalProcessors=Environment.ProcessorCount,totalRequestedThreads=4,scope="mixed synthetic queue, not natural-media acceptance"});
-            bool focused=Environment.GetEnvironmentVariable("VANTA_QUEUE_POLICY_FOCUS")=="parallel-combined";
+            string? focus=Environment.GetEnvironmentVariable("VANTA_QUEUE_POLICY_FOCUS");
+            if(focus=="immutable-verifier")
+            {
+                await ReplayVerifiersAsync(tools,root,sources,plans,stamps,Row,ct);
+                return;
+            }
+            bool focused=focus=="parallel-combined";
             string[] modes=focused?["default-two","default-repeat","combined-two"]:["default-two","serial","combined-pipeline"];
             int repeats=3;
             var reductions=new List<double>();int eligible=0,exactPairs=0,unresolvedPairs=0;
@@ -128,5 +134,73 @@ internal static class QueuePolicyScreen
             Check(!Directory.EnumerateFileSystemEntries(root,".vanta-*").Any(),"Temporary output leak");
         }
         finally{Directory.Delete(root,true);}
+    }
+
+    // Hold exactly the same published bytes in every timed lane. No encoder
+    // runs during these comparisons, so rate-control nondeterminism cannot
+    // confound the verifier effect. This is NOT a whole-job speed estimate.
+    private static async Task ReplayVerifiersAsync(Toolchain tools,string root,string[] sources,Plan[] plans,SourceStamp[] stamps,Action<object> row,CancellationToken ct)
+    {
+        var jobs=sources.Select((src,i)=>new BatchJob(src,Path.Combine(root,$"replay-{i}.mp4"),plans[i],stamps[i])).ToArray();
+        var generated=await BatchEncoder.RunAsync(tools,jobs,1,new Progress(),ct,4);
+        Check(generated.All(x=>x.Stage=="Complete"),"Replay fixture encoding failed: "+string.Join(" | ",generated.Select(x=>x.Detail)));
+        var inputs=new MediaDetails[jobs.Length];var outputs=new MediaDetails[jobs.Length];
+        var sourceHashes=sources.Select(Hash).ToArray();var outputHashes=jobs.Select(x=>Hash(x.Output)).ToArray();
+        for(int i=0;i<jobs.Length;i++)
+        {
+            inputs[i]=await Probe.InspectAsync(tools.Ffprobe,jobs[i].Input,ct);
+            outputs[i]=await Probe.InspectAsync(tools.Ffprobe,jobs[i].Output,ct);
+            Check(inputs[i].Supported&&outputs[i].Supported,"Replay metadata unsupported");
+            await SingleDecodeScreen.ReferenceAsync(tools,jobs[i].Input,jobs[i].Output,inputs[i].Info.AudioTracks,ct);
+            if(inputs[i].Info.AudioTracks>0)await Encoder.ValidateAudioAsync(tools.Ffmpeg,jobs[i].Input,jobs[i].Output,ct);
+            row(new{kind="replay-fixture",index=i,sourceSha=sourceHashes[i],outputSha=outputHashes[i],tracks=inputs[i].Info.AudioTracks,outputBytes=new FileInfo(jobs[i].Output).Length});
+        }
+        var leases=new List<FileStream>();
+        try
+        {
+            foreach(var path in sources.Concat(jobs.Select(x=>x.Output)))leases.Add(new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.Read));
+            string[] modes=["baseline","single-decode","interleaved"];
+            var all=new List<(int Rep,string Mode,double Seconds)>();
+            for(int rep=0;rep<3;rep++)
+            {
+                foreach(var mode in modes.Skip(rep).Concat(modes.Take(rep)))
+                {
+                    var times=new double[jobs.Length];var pending=new int?[jobs.Length];var fallback=new bool[jobs.Length];
+                    var timer=Stopwatch.StartNew();
+                    await Parallel.ForEachAsync(Enumerable.Range(0,jobs.Length),new ParallelOptions{MaxDegreeOfParallelism=2,CancellationToken=ct},async(i,token)=>
+                    {
+                        var start=Stopwatch.StartNew();var j=jobs[i];int tracks=inputs[i].Info.AudioTracks;
+                        if(mode=="baseline")
+                        {
+                            await PacketTimeline.ValidateAsync(tools.Ffprobe,j.Input,j.Output,tracks,token);
+                            if(tracks>0)await Encoder.ValidateAudioAsync(tools.Ffmpeg,j.Input,j.Output,token);
+                            var decoded=await ProcessRunner.RunAsync(tools.Ffmpeg,["-v","error","-xerror","-nostdin","-i",j.Output,"-map","0:V:0","-map","0:a?","-f","null","-"],token);
+                            Check(decoded.ExitCode==0&&string.IsNullOrWhiteSpace(decoded.Error),"Replay strict decode failed");
+                        }
+                        else if(mode=="interleaved"&&tracks is >=1 and <=32&&inputs[i].Audio.All(x=>x.Codec=="aac"))
+                        {
+                            pending[i]=await PacketTimeline.ValidateSingleDecodeInterleavedWithFallbackAsync(tools.Ffmpeg,tools.Ffprobe,j.Input,j.Output,inputs[i].AudioStreamIndices,outputs[i].AudioStreamIndices,token);
+                            fallback[i]=pending[i] is null;
+                        }
+                        else
+                        {
+                            await PacketTimeline.ValidateSingleDecodeAsync(tools.Ffmpeg,tools.Ffprobe,j.Input,j.Output,tracks,token);
+                            if(tracks>0)await Encoder.ValidateAudioAsync(tools.Ffmpeg,j.Input,j.Output,token);
+                        }
+                        times[i]=start.Elapsed.TotalSeconds;
+                    });
+                    double seconds=timer.Elapsed.TotalSeconds;
+                    Check(sources.Select(Hash).SequenceEqual(sourceHashes)&&jobs.Select(x=>Hash(x.Output)).SequenceEqual(outputHashes),"Replay bytes changed");
+                    for(int i=0;i<jobs.Length;i++)row(new{kind="replay-job",rep,mode,index=i,seconds=times[i],outputSha=outputHashes[i],peakPending=pending[i],fallback=fallback[i]});
+                    all.Add((rep,mode,seconds));row(new{kind="replay-trial",rep,mode,seconds,exact=true});
+                }
+            }
+            foreach(string mode in modes.Skip(1))
+            {
+                var reductions=all.Where(x=>x.Mode==mode).Select(x=>1-x.Seconds/all.Single(a=>a.Rep==x.Rep&&a.Mode=="baseline").Seconds).Order().ToArray();
+                row(new{kind="replay-summary",mode,pairs=reductions.Length,median=reductions[1],min=reductions[0],max=reductions[^1],exact=true,stageGate=reductions[1]>=.15,scope="verification only; never sufficient for whole-job promotion"});
+            }
+        }
+        finally{foreach(var lease in leases)lease.Dispose();}
     }
 }
