@@ -48,9 +48,9 @@ internal static class QueuePolicyScreen
             var version=await ProcessRunner.RunAsync(tools.Ffmpeg,["-version"],ct);
             Row(new{kind="environment",commit=Environment.GetEnvironmentVariable("GITHUB_SHA"),ffmpeg=version.Output.Split('\n')[0],ffmpegSha=Hash(tools.Ffmpeg),ffprobeSha=Hash(tools.Ffprobe),logicalProcessors=Environment.ProcessorCount,totalRequestedThreads=4,scope="mixed synthetic queue, not natural-media acceptance"});
             bool focused=Environment.GetEnvironmentVariable("VANTA_QUEUE_POLICY_FOCUS")=="parallel-combined";
-            string[] modes=focused?["default-two","combined-two"]:["default-two","serial","combined-pipeline"];
-            int repeats=focused?4:3;
-            var reductions=new List<double>();int eligible=0;
+            string[] modes=focused?["default-two","default-repeat","combined-two"]:["default-two","serial","combined-pipeline"];
+            int repeats=3;
+            var reductions=new List<double>();int eligible=0,exactPairs=0,unresolvedPairs=0;
             var qualityCache=new Dictionary<(int,string),(int Frames,double Mean,double Worst)>();
             for(int rep=0;rep<repeats;rep++)
             {
@@ -59,7 +59,7 @@ internal static class QueuePolicyScreen
                 {
                     BatchJob[] jobs=sources.Select((s,i)=>new BatchJob(s,Path.Combine(root,$"{rep}-{mode}-{i}.mp4"),plans[i],stamps[i])).ToArray();
                     var sw=Stopwatch.StartNew();
-                    var terminal=mode=="default-two"?await BatchEncoder.RunAsync(tools,jobs,2,new Progress(),ct,4)
+                    var terminal=mode is "default-two" or "default-repeat"?await BatchEncoder.RunAsync(tools,jobs,2,new Progress(),ct,4)
                         :mode=="combined-two"?await BatchEncoder.RunParallelCombinedResearchAsync(tools,jobs,new Progress(),ct,4)
                         :await BatchEncoder.RunPipelineResearchAsync(tools,jobs,new Progress(),ct,mode=="combined-pipeline",4,combinedValidation:mode=="combined-pipeline");
                     var seconds=sw.Elapsed.TotalSeconds;
@@ -68,7 +68,7 @@ internal static class QueuePolicyScreen
                     for(int i=0;i<jobs.Length;i++)
                     {
                         var f=fixtures[i];var report=terminal[i].Report!;
-                        Check(report.RequestedEncoderThreads==(mode is "default-two" or "combined-two"?2:4)&&report.SingleDecodeValidation==(mode is "combined-pipeline" or "combined-two"),"Unexpected execution policy");
+                        Check(report.RequestedEncoderThreads==(mode is "default-two" or "default-repeat" or "combined-two"?2:4)&&report.SingleDecodeValidation==(mode is "combined-pipeline" or "combined-two"),"Unexpected execution policy");
                         await SingleDecodeScreen.ReferenceAsync(tools,jobs[i].Input,jobs[i].Output,f.Tracks,ct);
                         if(f.Tracks>0)await Encoder.ValidateAudioAsync(tools.Ffmpeg,jobs[i].Input,jobs[i].Output,ct);
                         var sha=Hash(jobs[i].Output);bool cached=qualityCache.TryGetValue((i,sha),out var q);
@@ -84,11 +84,29 @@ internal static class QueuePolicyScreen
                 var a=observations["default-two"];
                 if(focused)
                 {
-                    var candidate=observations["combined-two"];
-                    bool exact=a.Jobs.Select(x=>x.Sha).SequenceEqual(candidate.Jobs.Select(x=>x.Sha));
-                    Check(exact,"Combined verification changed same-thread output bytes");
-                    double reduction=1-candidate.Seconds/a.Seconds;reductions.Add(reduction);eligible++;
-                    Row(new{kind="pair",rep,mode="parallel-combined",exact,defaultSeconds=a.Seconds,combinedSeconds=candidate.Seconds,reductionAgainstDefault=reduction});
+                    var candidate=observations["combined-two"];var repeat=observations["default-repeat"];
+                    bool exact=true,matched=true,directional=true,unresolved=false;
+                    for(int i=0;i<a.Jobs.Length;i++)
+                    {
+                        var x=a.Jobs[i];var y=repeat.Jobs[i];var z=candidate.Jobs[i];
+                        bool aaExact=x.Sha==y.Sha,abExact=x.Sha==z.Sha,bbExact=y.Sha==z.Sha;
+                        exact&=abExact&&bbExact;
+                        // A stable A/A reference with a different B remains unresolved.
+                        // A variable baseline is evidence of nondeterminism, not proof
+                        // that a candidate mismatch was caused by that variability.
+                        bool unknown=aaExact&&!abExact;unresolved|=unknown;
+                        bool Match(Observation anchor,Observation output)=>Math.Abs((double)output.Bytes/anchor.Bytes-1)<=.05&&Math.Abs(output.Mean-anchor.Mean)<=.001&&Math.Abs(output.Worst-anchor.Worst)<=.005;
+                        bool Directional(Observation anchor,Observation output)=>(double)output.Bytes/anchor.Bytes-1<=.05&&output.Mean-anchor.Mean>=-.001&&output.Worst-anchor.Worst>=-.005;
+                        matched&=Match(x,y)&&Match(x,z)&&Match(y,z);
+                        directional&=Directional(x,z)&&Directional(y,z);
+                        Row(new{kind="comparison",rep,index=i,fixtures[i].Id,aaExact,abExact,repeatCandidateExact=bbExact,unresolved=unknown,baselineByteDelta=(double)y.Bytes/x.Bytes-1,candidateByteDelta=(double)z.Bytes/x.Bytes-1,baselineMeanDelta=y.Mean-x.Mean,candidateMeanDelta=z.Mean-x.Mean,baselineWorstDelta=y.Worst-x.Worst,candidateWorstDelta=z.Worst-x.Worst});
+                    }
+                    double baseline=(a.Seconds+repeat.Seconds)/2;
+                    double reduction=1-candidate.Seconds/baseline;reductions.Add(reduction);
+                    if(exact)exactPairs++;
+                    if(unresolved)unresolvedPairs++;
+                    if(matched&&directional&&!unresolved)eligible++;
+                    Row(new{kind="pair",rep,mode="parallel-combined",exact,matched,directional,unresolved,defaultSeconds=a.Seconds,repeatSeconds=repeat.Seconds,combinedSeconds=candidate.Seconds,reductionAgainstDefault=reduction,baselineSpread=Math.Abs(a.Seconds-repeat.Seconds)/baseline});
                     continue;
                 }
                 var s=observations["serial"];var b=observations["combined-pipeline"];
@@ -106,7 +124,7 @@ internal static class QueuePolicyScreen
                 Row(new{kind="pair",rep,matched,directional,exactSerial,defaultSeconds=a.Seconds,serialSeconds=s.Seconds,combinedSeconds=b.Seconds,reductionAgainstDefault=gain,reductionAgainstSerial=1-b.Seconds/s.Seconds});
             }
             var ordered=reductions.Order().ToArray();double median=(ordered[(ordered.Length-1)/2]+ordered[ordered.Length/2])/2;
-            Row(new{kind="summary",mode=focused?"parallel-combined":"full-comparator",pairs=repeats,directionalEligible=eligible,median,min=reductions.Min(),max=reductions.Max(),screeningGate=eligible==repeats&&median>=.15,scope="synthetic queue only; no automatic promotion"});
+            Row(new{kind="summary",mode=focused?"parallel-combined":"full-comparator",pairs=repeats,directionalEligible=eligible,median,min=reductions.Min(),max=reductions.Max(),exactPairs,unresolvedPairs,screeningGate=eligible==repeats&&median>=.15&&(!focused||exactPairs==repeats),matchedScreen=eligible==repeats&&median>=.15,scope="synthetic queue only; exact gate retained; no automatic promotion"});
             Check(!Directory.EnumerateFileSystemEntries(root,".vanta-*").Any(),"Temporary output leak");
         }
         finally{Directory.Delete(root,true);}

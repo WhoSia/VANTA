@@ -35,7 +35,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'FFprobe unavailable' }
       - name: Run pipeline comparison
         run: dotnet run --project tests/Vanta.Integration/Vanta.Integration.csproj -c Release -- --pipeline-screen stage-pipeline.jsonl
-      - name: Run focused same-thread queue-policy comparator
+      - name: Run focused same-thread queue-policy comparator with A/A control
         env:
           VANTA_QUEUE_POLICY_FOCUS: parallel-combined
         run: dotnet run --project tests/Vanta.Integration/Vanta.Integration.csproj -c Release -- --queue-policy-screen queue-policy.jsonl
