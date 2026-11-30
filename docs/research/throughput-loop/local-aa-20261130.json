@@ -67,7 +67,7 @@
       "sourceSha": "e53b97251004397c4e9b7b4d162009994d489cbd67ef2f30e956a9c96fd19c62"
     }
   ],
-  "status": "unverified-transcription",
-  "usableForDecision": false,
-  "reason": "Original execution transcript not available to this audit. Retain as unverified historical record; do not use for performance or determinism conclusions."
+  "status": "verified-local-output-and-record",
+  "usableForDecision": true,
+  "reason": "Recovered /tmp/vanta-aa/run.py, results.json and 8 MP4s from actual container; recomputed SHA256 for all 6 outputs and 2 sources, byte counts matched. Timing values match recorded results.json to rounding. This does not reproduce Windows mismatch or prove deterministic behavior universally."
 }

@@ -231,3 +231,8 @@ After the initial streaming limitation, ordinary synchronous container execution
 ## 2026-11-30 compilation correction and evidence audit
 
 Exact bf984d8 Windows CI 46392580730 and stage pipeline 46392580617 failed compilation of QueuePolicyScreen.cs line 88, CS0136 for matched/directional. Desktop build/core/WPF/real media passed; no A/A/B encodes executed and no new package. Rename focused-block locals while retaining JSON field names and both gates. No runtime change. Previous local-aa-20261130.json is marked unverified-transcription: original execution transcript not available to this audit; do not rely on those numerical results until independently rerun. 94f2e97 remains verified product build. No default promotion.
+
+
+## Local evidence recovered and decoder-thread screen
+
+Recovered /tmp/vanta-aa/run.py, results.json, six outputs and two source MP4s from actual container. All eight file SHA256 values, output byte sizes and recorded times match prior transcription to rounding; restore the limited local A/A evidence status. Separate actual 32 timed strict decoded-clock processes (16 two-worker queues, four rotated blocks) used those two 2s silent outputs, Linux FFmpeg7.1.5 cgroup 4 CPUs, automatic versus input decoder threads 1/2/4. All clocks/ordinals exact to reference and strict exit/stderr success. Median paired wall reductions -48.4072%, -12.7482%, +6.7804% respectively; 4-thread range -10.1128% to +16.3365%. No full-job or audio evidence. Reject fixed decoder thread cap as current default, preserve automatic. Results in decoder-thread-local-20261130.json. No new heavy CI triggered by this docs-only seal. Windows compile correction CI remains independent.

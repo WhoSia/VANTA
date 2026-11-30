@@ -1,0 +1,184 @@
+{
+  "environment": "FFmpeg 7.1.5-0+deb13u1 Linux, cgroup cpu.max 400000 100000",
+  "scope": "strict output decoded-clock validator only, silent 2s fixtures; no encoding, no independent source clock comparison timed; 16 queues, 32 timed process invocations, 2 additional untimed baseline clock references",
+  "recipe": [
+    "-v",
+    "error",
+    "-xerror",
+    "-nostdin",
+    "-copyts",
+    "[optional -threads N before -i]",
+    "-i",
+    "input",
+    "-map",
+    "0:V:0",
+    "-map",
+    "0:a?",
+    "-fps_mode",
+    "passthrough",
+    "-stats_enc_pre:v",
+    "pipe:1",
+    "-stats_enc_pre_fmt:v",
+    "{n} {ptsi} {tbi}",
+    "-f",
+    "null",
+    "-"
+  ],
+  "fixtures": [
+    {
+      "id": "0-mixed",
+      "frames": 60,
+      "fileSha": "7baf1fb0fbff4ff235d79b9bc16b1a43023cc18998fcb8cee26eec4b91d30b59",
+      "clockSha": "bb57f4c0194264665a6f91adee1367b031f49e830d8374f3175d7d9744f2e23a"
+    },
+    {
+      "id": "0-motion",
+      "frames": 120,
+      "fileSha": "dcdc16f35d6ff8a510ebf73ba526747faab931f5555f35beb5531472fb109532",
+      "clockSha": "21522fa272780dc5cda5d15f23d978cf0cb040812a173f4f4b531731ebab4196"
+    }
+  ],
+  "allTimedClocksMatch": true,
+  "allStrictDecodePass": true,
+  "rows": [
+    {
+      "rep": 0,
+      "decoderThreads": 0,
+      "wallSeconds": 0.397178285,
+      "mixedSeconds": 0.242376672,
+      "motionSeconds": 0.39058238
+    },
+    {
+      "rep": 0,
+      "decoderThreads": 1,
+      "wallSeconds": 0.503352679,
+      "mixedSeconds": 0.217852319,
+      "motionSeconds": 0.501262153
+    },
+    {
+      "rep": 0,
+      "decoderThreads": 2,
+      "wallSeconds": 0.383379957,
+      "mixedSeconds": 0.21719077,
+      "motionSeconds": 0.381310893
+    },
+    {
+      "rep": 0,
+      "decoderThreads": 4,
+      "wallSeconds": 0.332293179,
+      "mixedSeconds": 0.259683512,
+      "motionSeconds": 0.330405813
+    },
+    {
+      "rep": 1,
+      "decoderThreads": 1,
+      "wallSeconds": 0.467343217,
+      "mixedSeconds": 0.227809331,
+      "motionSeconds": 0.465375832
+    },
+    {
+      "rep": 1,
+      "decoderThreads": 2,
+      "wallSeconds": 0.374971551,
+      "mixedSeconds": 0.192818989,
+      "motionSeconds": 0.372494105
+    },
+    {
+      "rep": 1,
+      "decoderThreads": 4,
+      "wallSeconds": 0.349552093,
+      "mixedSeconds": 0.225632569,
+      "motionSeconds": 0.347659589
+    },
+    {
+      "rep": 1,
+      "decoderThreads": 0,
+      "wallSeconds": 0.385311784,
+      "mixedSeconds": 0.290252648,
+      "motionSeconds": 0.383556507
+    },
+    {
+      "rep": 2,
+      "decoderThreads": 2,
+      "wallSeconds": 0.36688732,
+      "mixedSeconds": 0.205780965,
+      "motionSeconds": 0.365322119
+    },
+    {
+      "rep": 2,
+      "decoderThreads": 4,
+      "wallSeconds": 0.315173856,
+      "mixedSeconds": 0.229373575,
+      "motionSeconds": 0.313467356
+    },
+    {
+      "rep": 2,
+      "decoderThreads": 0,
+      "wallSeconds": 0.286228086,
+      "mixedSeconds": 0.197196864,
+      "motionSeconds": 0.284497941
+    },
+    {
+      "rep": 2,
+      "decoderThreads": 1,
+      "wallSeconds": 0.492325692,
+      "mixedSeconds": 0.243296492,
+      "motionSeconds": 0.490355669
+    },
+    {
+      "rep": 3,
+      "decoderThreads": 4,
+      "wallSeconds": 0.280737525,
+      "mixedSeconds": 0.189887478,
+      "motionSeconds": 0.27888188
+    },
+    {
+      "rep": 3,
+      "decoderThreads": 0,
+      "wallSeconds": 0.293290808,
+      "mixedSeconds": 0.22843084,
+      "motionSeconds": 0.291451764
+    },
+    {
+      "rep": 3,
+      "decoderThreads": 1,
+      "wallSeconds": 0.498835265,
+      "mixedSeconds": 0.272962767,
+      "motionSeconds": 0.496820155
+    },
+    {
+      "rep": 3,
+      "decoderThreads": 2,
+      "wallSeconds": 0.381322557,
+      "mixedSeconds": 0.181804723,
+      "motionSeconds": 0.379224551
+    }
+  ],
+  "summary": [
+    {
+      "threads": 0,
+      "medianReduction": 0,
+      "min": 0,
+      "max": 0
+    },
+    {
+      "threads": 1,
+      "medianReduction": -0.48407154461470125,
+      "min": -0.7200467601908249,
+      "max": -0.21289624767878768
+    },
+    {
+      "threads": 2,
+      "medianReduction": -0.1274822706486945,
+      "min": -0.3001517490446164,
+      "max": 0.034740892241899135
+    },
+    {
+      "threads": 4,
+      "medianReduction": 0.06780432220069132,
+      "min": -0.101128335812388,
+      "max": 0.16336519001792982
+    }
+  ],
+  "decision": "Reject fixed 1/2 threads, defer 4 threads (below 15% even in partial stage, negative replicate). No default change."
+}
