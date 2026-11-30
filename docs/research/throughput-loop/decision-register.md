@@ -201,3 +201,8 @@ Existing 22.60% joint result compared only with serial baseline. Extend separate
 ## Exact 248182c completion (2026-11-30)
 
 Windows CI 46384016893 success, artifact 15358939925, 315446 bytes, SHA256 d29d9e0d6574dea692da1f86a78b938ee5c54d0ca4427f0baf0e5e146eb07816. Synthetic frontier 46384016883 job 141729726954 success; 42 preset + 24 motion-search encodes, 136 log rows retained. Same fixed-rate synthetic cohort, not independent source population. No proof of GPU throughput. Exact heterogeneous queue candidate 3f8d1e4 advanced main after both predecessor runs completed. No version change or automatic production policy promotion.
+
+
+## Batch GPU guided action candidate
+
+Ordinary single-window passed advisory diagnostics now transfer to batch on matching FFmpeg/FFprobe path pair. If absent, batch starts independent bounded automatic discovery after queue analysis; CPU/settings remain available, cancel/join before new add or encode, closing cancels and keeps window during cleanup. Advisory only, real selected GPU qualification still mandatory for every job. Bottom shortcut only for exactly one tested backend compatible with every ready plan and Auto threads, no automatic ranking, codec change or CPU-only fallback. Manual device path remains independent. Pending/selected GPU progress states count as running. Deterministic injected UI tests cover pending CPU availability, unique match, multiple matches, minimum window layout and running lock; no actual physical GPU claim. Source-specific resident qualification remains per-item. Candidate held until active CI settles.

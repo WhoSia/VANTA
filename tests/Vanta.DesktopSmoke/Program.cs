@@ -77,6 +77,7 @@ internal static class DesktopSmoke
         Check(Get<ListBox>(main,"Plans").ItemTemplate is not null,"Recommendation tiles expose separate fields");
         var batch=new BatchWindow();
         Check(!Get<Expander>(batch,"BatchAdvancedOptions").IsExpanded&&!Get<Expander>(batch,"BatchHardwareOptions").IsExpanded,"Batch advanced paths initially collapsed");
+        Check(Get<Button>(batch,"BatchGuidedGpuButton").Visibility==Visibility.Collapsed&&batch.GuidedBackend() is null,"Empty batch never recommends a GPU");
         Check(!Get<Button>(batch,"EditPlanButton").IsEnabled&&!Get<Button>(batch,"RemoveButton").IsEnabled&&!Get<Button>(batch,"OpenResultButton").IsEnabled&&!Get<Button>(batch,"StartButton").IsEnabled,"Empty queue disables row actions and encoding");
         Check(!Get<Button>(batch,"QueueFirstButton").IsEnabled&&!Get<Button>(batch,"QueueUpButton").IsEnabled&&!Get<Button>(batch,"QueueDownButton").IsEnabled&&!Get<DataGrid>(batch,"Queue").CanUserSortColumns,"Empty queue and display order guard");
         Check(Get<TextBlock>(batch,"SelectedVideoText").Text=="No video selected","Selection is explicit");
@@ -255,7 +256,8 @@ internal static class DesktopSmoke
             Check(Get<TextBlock>(main,"ResultSummary").Text.Contains("실제 절감률")&&(string)Get<Button>(main,"PlayResultButton").Content=="결과 재생","Persistent result localizes after unrelated status changes");
             var second=Path.Combine(root,"second source.mp4");File.Copy(source,second);
             var batchHistory=new TimingHistory();
-            var batch=new BatchWindow(korean:true,sessionHistory:batchHistory);
+            var gpuResult=new TaskCompletionSource<IReadOnlyList<EncoderDiagnostic>>(TaskCreationOptions.RunContinuationsAsynchronously);
+            var batch=new BatchWindow(korean:true,sessionHistory:batchHistory,automaticGpuCheck:true,diagnostic:(_,_,token)=>gpuResult.Task.WaitAsync(token));
             try
             {
                 Get<ComboBox>(batch,"SharedPresetBox").SelectedValue="veryfast";
@@ -268,6 +270,15 @@ internal static class DesktopSmoke
                 Check(Get<ComboBox>(batch,"RecommendationBox").SelectedItem?.ToString()=="H.264"&&Get<ComboBox>(batch,"SharedPresetBox").SelectedValue as string=="veryfast","Batch fast path selects AVC veryfast");
                 var gpuBox=Get<ComboBox>(batch,"BatchHardwareBox");
                 var gpuStart=Get<Button>(batch,"BatchHardwareStartButton");
+                var batchGuide=Get<Button>(batch,"BatchGuidedGpuButton");
+                Check(batch.AutoGpuPending&&Get<Button>(batch,"StartButton").IsEnabled&&batchGuide.Visibility==Visibility.Collapsed,"Pending automatic batch GPU check leaves CPU available");
+                gpuResult.SetResult(new[]{new EncoderDiagnostic("h264_qsv","Sample passed","injected"),new EncoderDiagnostic("hevc_qsv","Sample passed","injected"),new EncoderDiagnostic("hevc_nvenc","Sample passed","injected")});
+                await batch.AutoGpuCompletion;
+                Check(batch.GuidedBackend()=="h264_qsv"&&batchGuide.IsEnabled&&batchGuide.Visibility==Visibility.Visible,"Unique matching device yields guided batch action");
+                CheckLayout(batch,"Summary","BatchGuidedGpuButton",720,580);
+                Get<ComboBox>(batch,"RecommendationBox").SelectedIndex=0;
+                Check(batch.GuidedBackend() is null&&batchGuide.Visibility==Visibility.Collapsed,"Multiple matching devices have no arbitrary recommendation");
+                batchFast.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                 Check(!gpuStart.IsEnabled,"GPU batch requires explicit device");
                 gpuBox.SelectedItem="hevc_qsv";Check(!gpuStart.IsEnabled,"Mismatched family disables GPU batch");
                 await batch.StartAsync("hevc_qsv",true,true,true);
@@ -295,7 +306,7 @@ internal static class DesktopSmoke
                 Check(ReferenceEquals(orderGrid.Items[0],secondRow),"Move up changes submission order");
                 var batchRun=batch.StartAsync();
                 Check(!Get<Button>(batch,"QueueDownButton").IsEnabled,"Running queue cannot reorder");
-                Check(!batchFast.IsEnabled&&!Get<Button>(batch,"BatchHevcButton").IsEnabled&&!gpuStart.IsEnabled&&!gpuBox.IsEnabled,"Running batch disables shared fast paths and device selection");
+                Check(!batchGuide.IsEnabled&&!batchFast.IsEnabled&&!Get<Button>(batch,"BatchHevcButton").IsEnabled&&!gpuStart.IsEnabled&&!gpuBox.IsEnabled,"Running batch disables shared fast paths and device selection");
                 Get<Button>(batch,"QueueDownButton").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                 Check(ReferenceEquals(orderGrid.Items[0],secondRow),"Routed reorder event cannot bypass running guard");
                 Check(batchLanguage.IsEnabled&&!start.IsEnabled,"Language available during batch encode");
@@ -321,7 +332,7 @@ internal static class DesktopSmoke
                 Check(Get<TextBlock>(batch,"Summary").Text.Contains("완료 2")&&Get<TextBlock>(batch,"Summary").Text.Contains("취소 2")&&!Get<Button>(batch,"CancelButton").IsEnabled,"Cancel retains previous completed results and settles pending rows");
                 Check(!File.Exists(Path.Combine(root,"third source_vanta.mp4"))&&!File.Exists(Path.Combine(root,"fourth source_vanta.mp4"))&&!Directory.EnumerateFileSystemEntries(root,".vanta-*").Any(),"Canceled batch does not publish or leak staging files");
             }
-            finally{batch.Close();}
+            finally{await batch.StopAutoGpuAsync();batch.Close();}
             Check(batchHistory.Count==2,"Only successful batch jobs recorded, including short inputs");
             var reopened=new BatchWindow(korean:false,sessionHistory:batchHistory);
             try

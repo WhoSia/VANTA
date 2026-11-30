@@ -21,6 +21,15 @@ public partial class BatchWindow:Window
     private int? activeThreads;
     private string activeToolKey="";
     private string? destinationDirectory;
+    private readonly bool automaticGpuCheck;
+    private readonly Func<Toolchain,IReadOnlyCollection<string>,CancellationToken,Task<IReadOnlyList<EncoderDiagnostic>>> gpuCheck;
+    private string? gpuEvidenceKey;
+    private EncoderDiagnostic[] gpuEvidence=[];
+    private CancellationTokenSource? gpuCancellation;
+    private Task? gpuTask;
+    internal bool AutoGpuPending=>gpuCancellation is not null;
+    internal Task AutoGpuCompletion=>gpuTask??Task.CompletedTask;
+    private static string GpuKey(Toolchain t)=>t.Ffmpeg+"|"+t.Ffprobe;
     private static string PreferencesPath=>System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"VANTA","batch-defaults.json");
     private sealed class Row(string input,bool korean):INotifyPropertyChanged
     {
@@ -53,9 +62,11 @@ public partial class BatchWindow:Window
     internal bool IsKorean=>korean;
     private string T(string en,string ko)=>UiLanguage.Text(korean,en,ko);
     private sealed record ProfileChoice(string Key,string Label){public override string ToString()=>Label;}
-    public BatchWindow(string[]? paths=null,bool korean=false,TimingHistory? sessionHistory=null)
+    public BatchWindow(string[]? paths=null,bool korean=false,TimingHistory? sessionHistory=null,bool automaticGpuCheck=false,string? gpuEvidenceKey=null,IReadOnlyList<EncoderDiagnostic>? gpuEvidence=null,Func<Toolchain,IReadOnlyCollection<string>,CancellationToken,Task<IReadOnlyList<EncoderDiagnostic>>>? diagnostic=null)
     {
         initial=paths??[];this.korean=korean;batchHistory=sessionHistory??new TimingHistory();
+        this.automaticGpuCheck=automaticGpuCheck;this.gpuEvidenceKey=gpuEvidenceKey;this.gpuEvidence=gpuEvidence?.ToArray()??[];
+        gpuCheck=diagnostic??((t,c,ct)=>EncoderDiagnostics.CheckAsync(t,c,ct,quick:true));
         InitializeComponent();ApplyLanguageResources();
         batchTimer.Tick+=(_,_)=>RefreshBatchProgress();
         Queue.ItemsSource=rows;
@@ -126,7 +137,7 @@ public partial class BatchWindow:Window
     }
     private void OnClosing(object? sender,CancelEventArgs e)
     {
-        if(current is not null){e.Cancel=true;current.Cancel();Summary.Text=T("Canceling. Close after cleanup completes.","취소 중입니다. 정리가 끝난 후 닫아 주세요.");}
+        if(current is not null||AutoGpuPending){e.Cancel=true;current?.Cancel();gpuCancellation?.Cancel();Summary.Text=T("Canceling. Close after cleanup completes.","취소 중입니다. 정리가 끝난 후 닫아 주세요.");}
     }
     private void OnClear(object sender,RoutedEventArgs e){if(current is null){rows.Clear();UpdateSummary();}}
     private void OnRemove(object sender,RoutedEventArgs e){if(current is null&&Queue.SelectedItem is Row r){rows.Remove(r);UpdateSummary();}}
@@ -240,6 +251,48 @@ public partial class BatchWindow:Window
         if(resident&&ready.Any(r=>r.Media?.Codec is not ("h264" or "hevc")||(backend.EndsWith("_amf",StringComparison.Ordinal)&&r.Plan?.Height!=r.Media?.Height)))return T("Resident trials require AVC/HEVC input; AMD preserves original height.","연속 처리 시험은 AVC/HEVC 입력이 필요하며 AMD는 원본 해상도를 유지해야 합니다.");
         return null;
     }
+    private void BeginAutoGpu(Toolchain resolved)
+    {
+        if(!automaticGpuCheck||AutoGpuPending||gpuEvidenceKey==GpuKey(resolved))return;
+        var cts=new CancellationTokenSource();gpuCancellation=cts;
+        gpuTask=RunAutoGpuAsync(resolved,cts);
+        UpdateSelection();
+    }
+    private async Task RunAutoGpuAsync(Toolchain resolved,CancellationTokenSource cts)
+    {
+        try
+        {
+            var codecs=rows.Where(r=>r.State=="Ready").Select(r=>r.Plan?.Codec).Distinct().ToArray();
+            string? family=codecs.Length==1?codecs[0]=="libx264"?"h264_":codecs[0]=="libx265"?"hevc_":null:null;
+            var ordered=EncoderDiagnostics.HardwareCandidates.OrderByDescending(c=>family is not null&&c.StartsWith(family,StringComparison.Ordinal)).ToArray();
+            var results=await gpuCheck(resolved,ordered,cts.Token);
+            cts.Token.ThrowIfCancellationRequested();
+            if(ReferenceEquals(gpuCancellation,cts)&&ReferenceEquals(tools,resolved)&&current is null)
+            {gpuEvidenceKey=GpuKey(resolved);gpuEvidence=results.ToArray();}
+        }
+        catch(OperationCanceledException){}
+        catch(Exception){/* advisory only: manual device selection remains available */}
+        finally
+        {
+            if(ReferenceEquals(gpuCancellation,cts)){gpuCancellation=null;cts.Dispose();UpdateSelection();}
+        }
+    }
+    internal async Task StopAutoGpuAsync()
+    {
+        gpuCancellation?.Cancel();
+        await AutoGpuCompletion;
+    }
+    internal string? GuidedBackend()
+    {
+        if(current is not null||tools is null||gpuEvidenceKey!=GpuKey(tools))return null;
+        var ready=rows.Where(r=>r.State=="Ready"&&r.Plan is not null).ToArray();
+        var choices=gpuEvidence.Where(r=>r.State=="Sample passed"&&HardwareProblem(r.Encoder,false,false,ready) is null).Select(r=>r.Encoder).Distinct().ToArray();
+        return choices.Length==1?choices[0]:null;
+    }
+    private async void OnGuidedGpu(object sender,RoutedEventArgs e)
+    {
+        if(GuidedBackend() is string backend)await StartAsync(backend,autoResident:true);
+    }
     private void RefreshHardwareControls(bool idle)
     {
         string? backend=BatchHardwareBox.SelectedItem as string;
@@ -250,7 +303,12 @@ public partial class BatchWindow:Window
         var ready=rows.Where(r=>r.State=="Ready"&&r.Plan is not null).ToArray();
         string? problem=HardwareProblem(backend,BatchResidentBox.IsChecked==true,BatchHardwareFastBox.IsChecked==true,ready);
         BatchHardwareStartButton.IsEnabled=idle&&tools is not null&&problem is null;
-        BatchHardwareStatus.Text=idle?(problem??T("GPU batch chooses a compatible path per video before encoding. Same selected GPU; the bottom start button uses CPU. No CPU-only fallback or CPU time estimate.","GPU 일괄 압축은 영상마다 호환되는 경로를 먼저 확인합니다. 선택한 GPU는 유지되며 하단 시작 버튼은 CPU를 사용합니다. CPU 전용 자동 전환 및 CPU 예상 시간 적용은 하지 않습니다.")):T("Settings locked during processing.","작업 중 설정 변경 불가.");
+        string? guided=GuidedBackend();
+        BatchGuidedGpuButton.IsEnabled=guided is not null;
+        BatchGuidedGpuButton.Visibility=guided is null?Visibility.Collapsed:Visibility.Visible;
+        BatchGuidedGpuButton.Content=guided is null?"":T($"Compress {ready.Length} with {UiLanguage.DeviceName(guided)}",$"{UiLanguage.DeviceName(guided)}로 영상 {ready.Length}개 압축");
+        BatchGuidedGpuButton.ToolTip=T("Passed short check; actual speed and size unknown. Full GPU path checked per video.","짧은 검사 통과 · 실제 속도와 용량 미측정 · 영상별 GPU 연속 처리 확인");
+        BatchHardwareStatus.Text=idle?(AutoGpuPending&&backend is null?T("Checking GPU availability; CPU batch is available now.","GPU 사용 가능 여부 확인 중 · CPU 일괄 압축은 시작할 수 있습니다."):problem??T("GPU batch chooses a compatible path per video before encoding. Same selected GPU; the bottom start button uses CPU. No CPU-only fallback or CPU time estimate.","GPU 일괄 압축은 영상마다 호환되는 경로를 먼저 확인합니다. 선택한 GPU는 유지되며 하단 시작 버튼은 CPU를 사용합니다. CPU 전용 자동 전환 및 CPU 예상 시간 적용은 하지 않습니다.")):T("Settings locked during processing.","작업 중 설정 변경 불가.");
     }
     private void SetBusy(bool busy)
     {
@@ -323,7 +381,7 @@ public partial class BatchWindow:Window
         StartButton.Content=current is not null?T("Processing…","작업 중…"):ready>0?T($"Start CPU compression · {ready} video(s)",$"CPU로 영상 {ready}개 압축 시작"):T("Start CPU batch compression","CPU 일괄 압축 시작");
         var pending=rows.Where(r=>r.State=="Ready"&&r.Plan is not null&&r.Media is not null).ToArray();
         double inputBytes=pending.Sum(r=>(double)r.Media!.Bytes), budget=pending.Sum(r=>r.Plan!.EstimateBytes(r.Media!));
-        int running=rows.Count(r=>r.State.StartsWith("Encoding")||r.State is "Preparing" or "Validating" or "Waiting for encoder" or "Waiting for validation" or "Qualifying hardware"), queued=rows.Count(r=>r.State=="Queued"), analyzing=rows.Count(r=>r.State=="Analyzing");
+        int running=rows.Count(r=>r.State.StartsWith("Encoding")||r.State is "Preparing" or "Validating" or "Waiting for encoder" or "Waiting for validation" or "Qualifying hardware" or "Checking GPU path" or "GPU resident selected" or "GPU encoder selected"), queued=rows.Count(r=>r.State=="Queued"), analyzing=rows.Count(r=>r.State=="Analyzing");
         int complete=rows.Count(r=>r.State=="Complete"), failed=rows.Count(r=>r.State=="Failed"), canceled=rows.Count(r=>r.State=="Canceled"), skipped=rows.Count(r=>r.State=="Skipped");
         Summary.Text=T($"{rows.Count} videos · {ready} ready · {complete} complete · {running} running · {queued} queued · {analyzing} analyzing · {failed} failed · {canceled} canceled · {skipped} skipped",$"영상 {rows.Count}개 · 준비 {ready} · 완료 {complete} · 진행 {running} · 대기 {queued} · 분석 {analyzing} · 실패 {failed} · 취소 {canceled} · 건너뜀 {skipped}");
         if(pending.Length>0)Summary.Text+=T($" | Ready: {inputBytes/1e6:F1} MB → {budget/1e6:F1} MB bitrate budget (not guaranteed)",$" | 대기: {inputBytes/1e6:F1} MB → {budget/1e6:F1} MB 용량 예산 (보장 없음)");
@@ -407,6 +465,7 @@ public partial class BatchWindow:Window
         using var cts=new CancellationTokenSource();current=cts;SetBusy(true);
         try
         {
+            await StopAutoGpuAsync();cts.Token.ThrowIfCancellationRequested();
             tools=await Toolchain.DiscoverAsync(cts.Token);
             foreach(var raw in paths)
             {
@@ -431,6 +490,7 @@ public partial class BatchWindow:Window
         catch(OperationCanceledException){}
         catch(Exception ex){MessageBox.Show(this,ex.Message,"VANTA");}
         finally{current=null;Replan();SetBusy(false);}
+        if(!cts.IsCancellationRequested&&tools is Toolchain resolved&&rows.Any(r=>r.State=="Ready"))BeginAutoGpu(resolved);
     }
     private void OnCancel(object sender,RoutedEventArgs e)=>current?.Cancel();
     private async void OnStart(object sender,RoutedEventArgs e)=>await StartAsync();
@@ -458,6 +518,8 @@ public partial class BatchWindow:Window
         SetBusy(true);RefreshBatchProgress();
         try
         {
+            await StopAutoGpuAsync();
+            // RunAsync handles pre-cancel and returns terminal results for every queued row.
             // Synchronous dispatch preserves order and prevents stale callbacks after completion.
             void ApplyUpdate(BatchUpdate x)
             {

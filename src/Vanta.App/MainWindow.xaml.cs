@@ -227,7 +227,7 @@ public partial class MainWindow : Window
         encoding=true;
         try{await StopAutoGpuAsync();}finally{encoding=false;RefreshEstimate();}
         if(current is not null)return;
-        var batch=new BatchWindow(paths,korean,batchSessionHistory){Owner=this};
+        var batch=new BatchWindow(paths,korean,batchSessionHistory,automaticGpuCheck:true,gpuEvidenceKey:lastGpuToolchain,gpuEvidence:sessionGpuEvidence){Owner=this};
         batch.ShowDialog();
         LanguageBox.SelectedIndex=batch.IsKorean?1:0;
     }
