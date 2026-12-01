@@ -9,3 +9,8 @@ Test plan: existing full Windows, real desktop workflows, integration and negati
 ## Exact-source audit
 
 Compared 405660b with 7d754da through GitHub exact revisions. All six structural comparisons pass (see verification-boundary-audit.json). This establishes preserved source statements and transaction boundaries, not runtime equivalence or compilation. Encoder.cs line count 261 -> 170; extracted verifier 104 lines. Total code grows from policy and tests; line count not a SOLID score. New CI 46683759888 running, synthetic throughput 46683759647 pending at observation. Previous a2454b9 CI 46681967563 passes; retain its package until refactor is verified. Next address the legacy boolean request adapter and explicit immutable policy construction, then consider a small injected verification executor only if a test requires substitution. Do not claim complete DIP or LSP verification before runtime negative tests.
+
+
+## 2026-12-02 verified architecture milestone
+
+Exact 7d754da Windows CI 46683759888 success; artifact 15507932280, 323189 bytes, SHA256 c7bd48283b5bb4a9b25201100b6937e3cb1dd26a9c5f587785ecb90c8fbc6ce5. Full desktop/core/real media/integration/package tests pass, including policy boundary controls. Synthetic encoder throughput a2454b9 and 7d754da both passed, 66 encodes each and 136 rows each. Same five matched >=15% groups in both; 7d754da AVC fast motion 47.49%, veryfast motion 58.58%, veryfast120 53.28%, subme1 motion 30.18%, texture 32.01%. Not a paired before/after architecture performance experiment; no speed improvement attributed to refactor. Public motion transfer still rejects universal custom mode. Default, version, physical GPU and owner gates unchanged.

@@ -198,3 +198,8 @@ Windows 46678941648 success; artifact 15504757872, 320178 bytes SHA256 ca1cf67a2
 ## 2026-12-02 architecture checkpoint
 
 Exact a2454b9 Windows CI 46681967563 success; artifact 15507406344 320177 bytes SHA256 4daaac75d08c4ce834d6ddc0133d6670d76e146d881a729c72f17ee8e5fab939. Public motion transfer 46681967576 all four shards success, 36 encodes; no custom mode promotion. 7d754da extracts metadata-dependent policy and staged-output verifier, keeps legacy preflight and publication. Six exact-source structural comparisons passed, CI 46683759888 in progress. No version/default change. Owner/physical GPU and representative performance gates open.
+
+
+## 2026-12-02 verified architecture milestone
+
+Exact 7d754da Windows CI 46683759888 success; artifact 15507932280, 323189 bytes, SHA256 c7bd48283b5bb4a9b25201100b6937e3cb1dd26a9c5f587785ecb90c8fbc6ce5. Full desktop/core/real media/integration/package tests pass, including policy boundary controls. Synthetic encoder throughput a2454b9 and 7d754da both passed, 66 encodes each and 136 rows each. Same five matched >=15% groups in both; 7d754da AVC fast motion 47.49%, veryfast motion 58.58%, veryfast120 53.28%, subme1 motion 30.18%, texture 32.01%. Not a paired before/after architecture performance experiment; no speed improvement attributed to refactor. Public motion transfer still rejects universal custom mode. Default, version, physical GPU and owner gates unchanged.
