@@ -279,3 +279,13 @@ Slow-motion drops shard remains in progress at observation. No aggregate gate or
 ## Completed fd370eb product-preview evidence
 
 Windows 46678941648 success; artifact 15504757872, 320178 bytes SHA256 ca1cf67a29dfc1221eb1ae7239e5c46cc115bab4d70fa5eab51ab0eeabb9d673. Public 46678941881 all four shards succeeded (40 encodes, 20/20 exact and matched, 0/4 strict speed gates). Medians animation 5.2184%, waterfall 4.4536%, screen 6.8009%, drops 4.4132% (drops job 142754566098, 19 rows). These are previously observed short normalized public derivatives, not unseen natural footage. Synthetic 46678941758 job 142754565286 success, 57 rows, 30 uninstrumented plus two traced encodes; 15/15 exact and matched; medians NTSC 720p two audio 20.2838%, mixed HEVC 10.7809%, silent 4K 19.9210%, 2/3 matched speed gates. Keep explicit opt-in; reject universal promotion. Public and synthetic cohorts not pooled. Physical GPU and owner acceptance open. No version change.
+
+
+## Public whole-job time attribution
+
+Recomputed from all 20 measured pairs at fd370eb, no new encodes. Decompose each paired total reduction exactly into validation, encoding, and residual contributions divided by baseline total. Medians are separate marginal summaries and do not necessarily add. Observed encoding variation is not a causal gain of changing verification; use paired decomposition only to diagnose where wall time differs. Source cohort is short and previously observed. New motion screen predeclared in 0917f4f, implementation 34ae9fc, workflow a2454b9. No promotion.
+
+animation-bbb: baseline validation share 29.25%; validation-stage reduction 19.61%; whole-job median 5.22%; observed validation contribution 5.76 percentage points; encoding -0.50 pp; residual 0.16 pp.
+waterfall-portrait: baseline validation share 29.61%; validation-stage reduction 15.44%; whole-job median 4.45%; observed validation contribution 4.53 percentage points; encoding 0.22 pp; residual 0.00 pp.
+screen-recording: baseline validation share 19.61%; validation-stage reduction 29.56%; whole-job median 6.80%; observed validation contribution 5.84 percentage points; encoding 1.43 pp; residual 0.03 pp.
+slow-motion-drops: baseline validation share 18.14%; validation-stage reduction 27.08%; whole-job median 4.41%; observed validation contribution 4.88 percentage points; encoding -0.38 pp; residual 0.01 pp.
