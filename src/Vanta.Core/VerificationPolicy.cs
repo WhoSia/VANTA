@@ -1,26 +1,37 @@
 namespace Vanta.Core;
 
-// A resolved policy has one video verification route. Audio options belong to
-// that route, not to the UI, queue, or file publication transaction.
 internal enum VerificationRoute { Serial, Parallel, SingleDecode, Interleaved }
-internal sealed record VerificationPolicy(VerificationRoute Route,bool FusedAudio,bool ParallelAudioHash,bool InterleavedFallback,bool ExtendedAudio)
+
+// A resolved policy cannot be fabricated by callers or mutated with 'with'.
+// Metadata-dependent choices live here; execution receives one route.
+internal sealed class VerificationPolicy
 {
+    internal VerificationRoute Route {get;}
+    internal bool FusedAudio=>AudioHash==SerialAudioHash.Fused;
+    internal bool ParallelAudioHash=>AudioHash==SerialAudioHash.Parallel;
+    internal bool InterleavedFallback {get;}
+    internal bool ExtendedAudio {get;}
+    private SerialAudioHash AudioHash {get;}
     internal bool SingleDecode=>Route is VerificationRoute.SingleDecode or VerificationRoute.Interleaved;
     internal bool Interleaved=>Route==VerificationRoute.Interleaved;
     internal bool ParallelDecode=>Route==VerificationRoute.Parallel;
 
-    // Resolve after authoritative probe. Legacy research-call validation still
-    // runs before opening the source; this function owns metadata-dependent selection.
-    internal static VerificationPolicy Resolve(bool automatic,bool singleDecode,bool parallelDecode,bool interleaved,bool fallback,bool fusedAudio,bool parallelAudioHash,bool extendedAudio,int audioTracks)
+    private VerificationPolicy(VerificationRoute route,SerialAudioHash audioHash,bool fallback,bool extendedAudio)
+    {Route=route;AudioHash=audioHash;InterleavedFallback=fallback;ExtendedAudio=extendedAudio;}
+
+    internal static VerificationPolicy Resolve(VerificationRequest request,bool extendedAudio,int audioTracks)
     {
-        if(automatic)
+        bool autoInterleaved=request.Route==RequestedVerification.Automatic&&!extendedAudio&&audioTracks is >=1 and <=32;
+        var route=request.Route switch
         {
-            singleDecode=true;
-            interleaved=!extendedAudio&&audioTracks is >=1 and <=32;
-            fallback=interleaved;
-        }
-        if(interleaved&&(audioTracks is <1 or >32))throw new NotSupportedException("Combined packet research requires 1–32 audio tracks.");
-        var route=interleaved?VerificationRoute.Interleaved:singleDecode?VerificationRoute.SingleDecode:parallelDecode?VerificationRoute.Parallel:VerificationRoute.Serial;
-        return new(route,fusedAudio,parallelAudioHash,fallback,extendedAudio);
+            RequestedVerification.Serial=>VerificationRoute.Serial,
+            RequestedVerification.Parallel=>VerificationRoute.Parallel,
+            RequestedVerification.SingleDecode=>VerificationRoute.SingleDecode,
+            RequestedVerification.Interleaved=>VerificationRoute.Interleaved,
+            RequestedVerification.Automatic=>autoInterleaved?VerificationRoute.Interleaved:VerificationRoute.SingleDecode,
+            _=>throw new ArgumentOutOfRangeException(nameof(request))
+        };
+        if(route==VerificationRoute.Interleaved&&(audioTracks is <1 or >32))throw new NotSupportedException("Combined packet research requires 1–32 audio tracks.");
+        return new(route,request.AudioHash,autoInterleaved||request.AllowInterleavedFallback,extendedAudio);
     }
 }

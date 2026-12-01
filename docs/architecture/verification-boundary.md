@@ -14,3 +14,8 @@ Compared 405660b with 7d754da through GitHub exact revisions. All six structural
 ## 2026-12-02 verified architecture milestone
 
 Exact 7d754da Windows CI 46683759888 success; artifact 15507932280, 323189 bytes, SHA256 c7bd48283b5bb4a9b25201100b6937e3cb1dd26a9c5f587785ecb90c8fbc6ce5. Full desktop/core/real media/integration/package tests pass, including policy boundary controls. Synthetic encoder throughput a2454b9 and 7d754da both passed, 66 encodes each and 136 rows each. Same five matched >=15% groups in both; 7d754da AVC fast motion 47.49%, veryfast motion 58.58%, veryfast120 53.28%, subme1 motion 30.18%, texture 32.01%. Not a paired before/after architecture performance experiment; no speed improvement attributed to refactor. Public motion transfer still rejects universal custom mode. Default, version, physical GPU and owner gates unchanged.
+
+
+## Typed request boundary
+
+Replace the verifier's boolean input surface with immutable VerificationRequest and exclusive RequestedVerification / SerialAudioHash enums. Private constructors prevent arbitrary resolved-policy construction. Legacy flag adapter preserves old rejection order and messages after cross-domain auto/motion guards; old public/research signatures remain compatible. The executor consumes only resolved policy. Test 512 legacy flag combinations using an independent route-family oracle, four invalid typed requests, and existing 20 metadata/route controls. No encoding argument, verification algorithm or file transaction changes. The remaining encoder-specific option flags and direct FFmpeg dependency are deferred; avoid artificial abstraction. Exact CI pending.

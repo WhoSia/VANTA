@@ -56,12 +56,7 @@ public static class Encoder
         if(!Enum.IsDefined(motionSearch))throw new ArgumentOutOfRangeException(nameof(motionSearch));
         if(motionSearch!=MotionSearchMode.Default&&(plan.Codec!="libx264"||plan.Preset!="veryfast"||experimentalSplit||researchCrf.HasValue||researchHardwareEncoder is not null||tenBitSdr||parallelDecodeValidation||singleDecodeValidation||fusedAudioValidation||parallelAudioHash||interleavedAudioValidation||extendedAudioResearch))
             throw new ArgumentException("Motion search research requires ordinary continuous H.264 veryfast ABR and baseline validation.");
-        if(sourceClockSnapshot is not null&&!singleDecodeValidation)throw new ArgumentException("Source clock research requires single-decode validation.");
-        if(interleavedFallback&&!interleavedAudioValidation)throw new ArgumentException("Interleaved fallback requires interleaved validation.");
-        if(interleavedAudioValidation&&!singleDecodeValidation)throw new ArgumentException("Interleaved audio research requires single-decode validation.");
-        if(singleDecodeValidation&&(parallelDecodeValidation||fusedAudioValidation||parallelAudioHash||experimentalSplit||researchHardwareEncoder is not null))throw new ArgumentException("Single-decode research requires the independent continuous CPU validation baseline.");
-        if(fusedAudioValidation&&parallelAudioHash)throw new ArgumentException("Choose one research audio validation path.");
-        if(parallelDecodeValidation&&(experimentalSplit||fusedAudioValidation||parallelAudioHash||researchHardwareEncoder is not null))throw new ArgumentException("Parallel decode research requires the independent continuous CPU validation baseline.");
+        var verificationRequest=VerificationRequest.FromLegacy(autoCombinedValidation,singleDecodeValidation,parallelDecodeValidation,interleavedAudioValidation,interleavedFallback,fusedAudioValidation,parallelAudioHash,experimentalSplit||researchHardwareEncoder is not null,sourceClockSnapshot is not null);
         HardwareEncoderPolicy.ValidateAsyncDepth(researchHardwareEncoder,gpuResident,qsvAsyncDepth);
         if(gpuResident)HardwareEncoderPolicy.ValidateResident(researchHardwareEncoder??"");
         if(fastHardware)HardwareEncoderPolicy.ValidateFast(researchHardwareEncoder??"",true);
@@ -87,7 +82,7 @@ public static class Encoder
             throw new NotSupportedException("10-bit SDR research requires full-resolution continuous software HEVC.");
         bool extendedAudio=details.Audio.Any(a=>a.Codec!="aac");
         if(extendedAudio&&experimentalSplit)throw new NotSupportedException("Extended audio copy requires continuous encoding.");
-        var verification=VerificationPolicy.Resolve(autoCombinedValidation,singleDecodeValidation,parallelDecodeValidation,interleavedAudioValidation,interleavedFallback,fusedAudioValidation,parallelAudioHash,extendedAudio,source.AudioTracks);
+        var verification=VerificationPolicy.Resolve(verificationRequest,extendedAudio,source.AudioTracks);
         PlanRules.Validate(plan,source);
         string? residentCheck=null;TimeSpan residentQualification=TimeSpan.Zero;
         if(autoResident)
