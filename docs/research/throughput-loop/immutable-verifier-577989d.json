@@ -1,0 +1,4028 @@
+{
+  "commit": "577989d5b1e5d11ad253259774a226c3ddc9b8aa",
+  "run": 46583897879,
+  "job": 142424941237,
+  "rows": [
+    {
+      "lane": "PIPELINE",
+      "kind": "environment",
+      "version": "ffmpeg version 9.1-essentials_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers\r",
+      "logicalProcessors": 4,
+      "sourceSha": [
+        "30195CF0FA284A00846F91C2D79A66FCC089E5CCD8C07CF24B941463005D5210",
+        "7AB737B7C79974268C5FBC742E73177880D66B1E50AA3D04DD60B7CF892D32D8"
+      ],
+      "threads": 4,
+      "frames": 180
+    },
+    {
+      "lane": "PIPELINE",
+      "kind": "job",
+      "rep": 0,
+      "overlap": false,
+      "combined": false,
+      "index": 0,
+      "sha": "A296DA89308212BBD231C4E94C327A77BF569501027CE92A89DB8AA45692DEDC",
+      "report": {
+        "Preparation": "00:00:00.1406814",
+        "Encoding": "00:00:01.4683343",
+        "OutputProbe": "00:00:00.0845387",
+        "TimelineCheck": "00:00:00.6916686",
+        "AudioHashCheck": "00:00:00.1605280",
+        "FullDecode": "00:00:00.2356711",
+        "Publication": "00:00:00.0005029",
+        "Total": "00:00:02.7819250",
+        "OutputBytes": 1524874,
+        "InputBytes": 1858162,
+        "ConcurrentTimelineDecode": null,
+        "SingleDecodeValidation": false,
+        "RequestedEncoderThreads": 4,
+        "AppliedPlan": {
+          "Name": "Pipeline screen",
+          "Codec": "libx264",
+          "Height": 810,
+          "VideoBitsPerSecond": 1791000,
+          "AudioBitsPerSecond": 0,
+          "Preset": "veryfast",
+          "TwoPass": false,
+          "CopyAudio": true
+        },
+        "HardwareEncoder": null,
+        "GpuResident": false,
+        "HardwarePreset": null,
+        "QsvAsyncDepth": null,
+        "HardwareQualification": "00:00:00",
+        "ResidentQualification": null,
+        "InterleavedAudioPeakPending": null,
+        "InterleavedAudioFallbackUsed": false,
+        "ValidationAdmissionWait": "00:00:00",
+        "Validation": "00:00:01.1724064"
+      }
+    },
+    {
+      "lane": "PIPELINE",
+      "kind": "job",
+      "rep": 0,
+      "overlap": false,
+      "combined": false,
+      "index": 1,
+      "sha": "A35A4E7FCF3239463394441804C2C3B0E5E4E00BD555C869D967CE683E4CB7B9",
+      "report": {
+        "Preparation": "00:00:00.0743511",
+        "Encoding": "00:00:01.4597406",
+        "OutputProbe": "00:00:00.0729124",
+        "TimelineCheck": "00:00:00.5874630",
+        "AudioHashCheck": "00:00:00.1577148",
+        "FullDecode": "00:00:00.2378058",
+        "Publication": "00:00:00.0004625",
+        "Total": "00:00:02.5904502",
+        "OutputBytes": 1449563,
+        "InputBytes": 1781764,
+        "ConcurrentTimelineDecode": null,
+        "SingleDecodeValidation": false,
+        "RequestedEncoderThreads": 4,
+        "AppliedPlan": {
+          "Name": "Pipeline screen",
+          "Codec": "libx264",
+          "Height": 810,
+          "VideoBitsPerSecond": 1791000,
+          "AudioBitsPerSecond": 0,
+          "Preset": "veryfast",
+          "TwoPass": false,
+          "CopyAudio": true
+        },
+        "HardwareEncoder": null,
+        "GpuResident": false,
+        "HardwarePreset": null,
+        "QsvAsyncDepth": null,
+        "HardwareQualification": "00:00:00",
+        "ResidentQualification": null,
+        "InterleavedAudioPeakPending": null,
+        "InterleavedAudioFallbackUsed": false,
+        "ValidationAdmissionWait": "00:00:00",
+        "Validation": "00:00:01.0558960"
+      }
+    },
+    {
+      "lane": "PIPELINE",
+      "kind": "trial",
+      "rep": 0,
+      "overlap": false,
+      "combined": false,
+      "seconds": 5.415222,
+      "events": [
+        {
+          "Index": 0,
+          "Stage": "Preparing",
+          "Seconds": 0.0216716
+        },
+        {
+          "Index": 0,
+          "Stage": "Encoding",
+          "Seconds": 0.1697333
+        },
+        {
+          "Index": 0,
+          "Stage": "Encoding",
+          "Seconds": 0.7537504
+        },
+        {
+          "Index": 0,
+          "Stage": "Encoding",
+          "Seconds": 1.2581801
+        },
+        {
+          "Index": 0,
+          "Stage": "Encoding",
+          "Seconds": 1.6213374
+        },
+        {
+          "Index": 0,
+          "Stage": "Validating",
+          "Seconds": 1.6376095
+        },
+        {
+          "Index": 0,
+          "Stage": "Validating",
+          "Seconds": 1.7218903
+        },
+        {
+          "Index": 0,
+          "Stage": "Validating",
+          "Seconds": 2.4135615
+        },
+        {
+          "Index": 0,
+          "Stage": "Validating",
+          "Seconds": 2.5740874
+        },
+        {
+          "Index": 0,
+          "Stage": "Validating",
+          "Seconds": 2.8097592
+        },
+        {
+          "Index": 0,
+          "Stage": "Complete",
+          "Seconds": 2.8231897
+        },
+        {
+          "Index": 1,
+          "Stage": "Preparing",
+          "Seconds": 2.8236307
+        },
+        {
+          "Index": 1,
+          "Stage": "Encoding",
+          "Seconds": 2.8979957
+        },
+        {
+          "Index": 1,
+          "Stage": "Encoding",
+          "Seconds": 3.4791273
+        },
+        {
+          "Index": 1,
+          "Stage": "Encoding",
+          "Seconds": 3.9805311
+        },
+        {
+          "Index": 1,
+          "Stage": "Encoding",
+          "Seconds": 4.3438354
+        },
+        {
+          "Index": 1,
+          "Stage": "Validating",
+          "Seconds": 4.3577386
+        },
+        {
+          "Index": 1,
+          "Stage": "Validating",
+          "Seconds": 4.4306432
+        },
+        {
+          "Index": 1,
+          "Stage": "Validating",
+          "Seconds": 5.0181087
+        },
+        {
+          "Index": 1,
+          "Stage": "Validating",
+          "Seconds": 5.1758221
+        },
+        {
+          "Index": 1,
+          "Stage": "Validating",
+          "Seconds": 5.4136284
+        },
+        {
+          "Index": 1,
+          "Stage": "Complete",
+          "Seconds": 5.414168
+        }
+      ]
+    },
+    {
+      "lane": "PIPELINE",
+      "kind": "job",
+      "rep": 0,
+      "overlap": true,
+      "combined": false,
+      "index": 0,
+      "sha": "A296DA89308212BBD231C4E94C327A77BF569501027CE92A89DB8AA45692DEDC",
+      "report": {
+        "Preparation": "00:00:00.0856404",
+        "Encoding": "00:00:01.7740262",
+        "OutputProbe": "00:00:00.0725325",
+        "TimelineCheck": "00:00:00.5493891",
+        "AudioHashCheck": "00:00:00.1596806",
+        "FullDecode": "00:00:00.2349013",
+        "Publication": "00:00:00.0004145",
+        "Total": "00:00:02.8765950",
+        "OutputBytes": 1524874,
+        "InputBytes": 1858162,
+        "ConcurrentTimelineDecode": null,
+        "SingleDecodeValidation": false,
+        "RequestedEncoderThreads": 4,
+        "AppliedPlan": {
+          "Name": "Pipeline screen",
+          "Codec": "libx264",
+          "Height": 810,
+          "VideoBitsPerSecond": 1791000,
+          "AudioBitsPerSecond": 0,
+          "Preset": "veryfast",
+          "TwoPass": false,
+          "CopyAudio": true
+        },
+        "HardwareEncoder": null,
+        "GpuResident": false,
+        "HardwarePreset": null,
+        "QsvAsyncDepth": null,
+        "HardwareQualification": "00:00:00",
+        "ResidentQualification": null,
+        "InterleavedAudioPeakPending": null,
+        "InterleavedAudioFallbackUsed": false,
+        "ValidationAdmissionWait": "00:00:00.0000104",
+        "Validation": "00:00:01.0165035"
+      }
+    },
+    {
+      "lane": "PIPELINE",
+      "kind": "job",
+      "rep": 0,
+      "overlap": true,
+      "combined": false,
+      "index": 1,
+      "sha": "A35A4E7FCF3239463394441804C2C3B0E5E4E00BD555C869D967CE683E4CB7B9",
+      "report": {
+        "Preparation": "00:00:00.0760747",
+        "Encoding": "00:00:01.4672042",
+        "OutputProbe": "00:00:00.0857379",
+        "TimelineCheck": "00:00:01.0161099",
+        "AudioHashCheck": "00:00:00.2347172",
+        "FullDecode": "00:00:00.3123107",
+        "Publication": "00:00:00.0006699",
+        "Total": "00:00:03.1930679",
+        "OutputBytes": 1449563,
+        "InputBytes": 1781764,
+        "ConcurrentTimelineDecode": null,
+        "SingleDecodeValidation": false,
+        "RequestedEncoderThreads": 4,
+        "AppliedPlan": {
+          "Name": "Pipeline screen",
+          "Codec": "libx264",
+          "Height": 810,
+          "VideoBitsPerSecond": 1791000,
+          "AudioBitsPerSecond": 0,
+          "Preset": "veryfast",
+          "TwoPass": false,
+          "CopyAudio": true
+        },
+        "HardwareEncoder": null,
+        "GpuResident": false,
+        "HardwarePreset": null,
+        "QsvAsyncDepth": null,
+        "HardwareQualification": "00:00:00",
+        "ResidentQualification": null,
+        "InterleavedAudioPeakPending": null,
+        "InterleavedAudioFallbackUsed": false,
+        "ValidationAdmissionWait": "00:00:00.0002434",
+        "Validation": "00:00:01.6488757"
+      }
+    },
+    {
+      "lane": "PIPELINE",
+      "kind": "trial",
+      "rep": 0,
+      "overlap": true,
+      "combined": false,
+      "seconds": 4.4212834,
+      "events": [
+        {
+          "Index": 1,
+          "Stage": "Preparing",
+          "Seconds": 0.000148
+        },
+        {
+          "Index": 0,
+          "Stage": "Preparing",
+          "Seconds": 0.0001481
+        },
+        {
+          "Index": 1,
+          "Stage": "Waiting for encoder",
+          "Seconds": 0.000149
+        },
+        {
+          "Index": 0,
+          "Stage": "Waiting for encoder",
+          "Seconds": 0.000149
+        },
+        {
+          "Index": 1,
+          "Stage": "Encoding",
+          "Seconds": 0.076332
+        },
+        {
+          "Index": 1,
+          "Stage": "Encoding",
+          "Seconds": 0.6451613
+        },
+        {
+          "Index": 1,
+          "Stage": "Encoding",
+          "Seconds": 1.1475374
+        },
+        {
+          "Index": 1,
+          "Stage": "Encoding",
+          "Seconds": 1.5275571
+        },
+        {
+          "Index": 1,
+          "Stage": "Waiting for validation",
+          "Seconds": 1.5435377
+        },
+        {
+          "Index": 1,
+          "Stage": "Validating",
+          "Seconds": 1.5437786
+        },
+        {
+          "Index": 1,
+          "Stage": "Validating",
+          "Seconds": 1.6295156
+        },
+        {
+          "Index": 0,
+          "Stage": "Encoding",
+          "Seconds": 1.63018
+        },
+        {
+          "Index": 0,
+          "Stage": "Encoding",
+          "Seconds": 2.2287708
+        },
+        {
+          "Index": 1,
+          "Stage": "Validating",
+          "Seconds": 2.6456437
+        },
+        {
+          "Index": 0,
+          "Stage": "Encoding",
+          "Seconds": 2.7507007
+        },
+        {
+          "Index": 1,
+          "Stage": "Validating",
+          "Seconds": 2.8803444
+        },
+        {
+          "Index": 1,
+          "Stage": "Validating",
+          "Seconds": 3.1926739
+        },
+        {
+          "Index": 1,
+          "Stage": "Complete",
+          "Seconds": 3.193443
+        },
+        {
+          "Index": 0,
+          "Stage": "Encoding",
+          "Seconds": 3.2674463
+        },
+        {
+          "Index": 0,
+          "Stage": "Encoding",
+          "Seconds": 3.3899043
+        },
+        {
+          "Index": 0,
+          "Stage": "Waiting for validation",
+          "Seconds": 3.4042065
+        },
+        {
+          "Index": 0,
+          "Stage": "Validating",
+          "Seconds": 3.4042134
+        },
+        {
+          "Index": 0,
+          "Stage": "Validating",
+          "Seconds": 3.4767485
+        },
+        {
+          "Index": 0,
+          "Stage": "Validating",
+          "Seconds": 4.02614
+        },
+        {
+          "Index": 0,
+          "Stage": "Validating",
+          "Seconds": 4.1858201
+        },
+        {
+          "Index": 0,
+          "Stage": "Validating",
+          "Seconds": 4.4207218
+        },
+        {
+          "Index": 0,
+          "Stage": "Complete",
+          "Seconds": 4.4212152
+        }
+      ]
+    },
+    {
+      "lane": "PIPELINE",
+      "kind": "job",
+      "rep": 0,
+      "overlap": true,
+      "combined": true,
+      "index": 0,
+      "sha": "A296DA89308212BBD231C4E94C327A77BF569501027CE92A89DB8AA45692DEDC",
+      "report": {
+        "Preparation": "00:00:00.0858781",
+        "Encoding": "00:00:01.2854618",
+        "OutputProbe": "00:00:00.0923357",
+        "TimelineCheck": "00:00:01.0420603",
+        "AudioHashCheck": "00:00:00",
+        "FullDecode": "00:00:00",
+        "Publication": "00:00:00.0005094",
+        "Total": "00:00:02.5063537",
+        "OutputBytes": 1524874,
+        "InputBytes": 1858162,
+        "ConcurrentTimelineDecode": null,
+        "SingleDecodeValidation": true,
+        "RequestedEncoderThreads": 4,
+        "AppliedPlan": {
+          "Name": "Pipeline screen",
+          "Codec": "libx264",
+          "Height": 810,
+          "VideoBitsPerSecond": 1791000,
+          "AudioBitsPerSecond": 0,
+          "Preset": "veryfast",
+          "TwoPass": false,
+          "CopyAudio": true
+        },
+        "HardwareEncoder": null,
+        "GpuResident": false,
+        "HardwarePreset": null,
+        "QsvAsyncDepth": null,
+        "HardwareQualification": "00:00:00",
+        "ResidentQualification": null,
+        "InterleavedAudioPeakPending": 1,
+        "InterleavedAudioFallbackUsed": false,
+        "ValidationAdmissionWait": "00:00:00.0001084",
+        "Validation": "00:00:01.1343960"
+      }
+    },
+    {
+      "lane": "PIPELINE",
+      "kind": "job",
+      "rep": 0,
+      "overlap": true,
+      "combined": true,
+      "index": 1,
+      "sha": "A35A4E7FCF3239463394441804C2C3B0E5E4E00BD555C869D967CE683E4CB7B9",
+      "report": {
+        "Preparation": "00:00:00.0929915",
+        "Encoding": "00:00:01.7784828",
+        "OutputProbe": "00:00:00.0722986",
+        "TimelineCheck": "00:00:00.6964827",
+        "AudioHashCheck": "00:00:00",
+        "FullDecode": "00:00:00",
+        "Publication": "00:00:00.0005397",
+        "Total": "00:00:02.6408082",
+        "OutputBytes": 1449563,
+        "InputBytes": 1781764,
+        "ConcurrentTimelineDecode": null,
+        "SingleDecodeValidation": true,
+        "RequestedEncoderThreads": 4,
+        "AppliedPlan": {
+          "Name": "Pipeline screen",
+          "Codec": "libx264",
+          "Height": 810,
+          "VideoBitsPerSecond": 1791000,
+          "AudioBitsPerSecond": 0,
+          "Preset": "veryfast",
+          "TwoPass": false,
+          "CopyAudio": true
+        },
+        "HardwareEncoder": null,
+        "GpuResident": false,
+        "HardwarePreset": null,
+        "QsvAsyncDepth": null,
+        "HardwareQualification": "00:00:00",
+        "ResidentQualification": null,
+        "InterleavedAudioPeakPending": 1,
+        "InterleavedAudioFallbackUsed": false,
+        "ValidationAdmissionWait": "00:00:00.0000129",
+        "Validation": "00:00:00.7687813"
+      }
+    },
+    {
+      "lane": "PIPELINE",
+      "kind": "trial",
+      "rep": 0,
+      "overlap": true,
+      "combined": true,
+      "seconds": 4.0125213,
+      "events": [
+        {
+          "Index": 0,
+          "Stage": "Preparing",
+          "Seconds": 0.0000544
+        },
+        {
+          "Index": 0,
+          "Stage": "Waiting for encoder",
+          "Seconds": 0.0000564
+        },
+        {
+          "Index": 1,
+          "Stage": "Preparing",
+          "Seconds": 0.0000943
+        },
+        {
+          "Index": 1,
+          "Stage": "Waiting for encoder",
+          "Seconds": 0.0000952
+        },
+        {
+          "Index": 0,
+          "Stage": "Encoding",
+          "Seconds": 0.0859467
+        },
+        {
+          "Index": 0,
+          "Stage": "Encoding",
+          "Seconds": 0.6561071
+        },
+        {
+          "Index": 0,
+          "Stage": "Encoding",
+          "Seconds": 1.1579976
+        },
+        {
+          "Index": 0,
+          "Stage": "Encoding",
+          "Seconds": 1.3569199
+        },
+        {
+          "Index": 0,
+          "Stage": "Waiting for validation",
+          "Seconds": 1.3714237
+        },
+        {
+          "Index": 0,
+          "Stage": "Validating",
+          "Seconds": 1.3715101
+        },
+        {
+          "Index": 0,
+          "Stage": "Validating",
+          "Seconds": 1.4638492
+        },
+        {
+          "Index": 1,
+          "Stage": "Encoding",
+          "Seconds": 1.4645934
+        },
+        {
+          "Index": 1,
+          "Stage": "Encoding",
+          "Seconds": 2.05592
+        },
+        {
+          "Index": 0,
+          "Stage": "Validating",
+          "Seconds": 2.5059145
+        },
+        {
+          "Index": 0,
+          "Stage": "Complete",
+          "Seconds": 2.5065348
+        },
+        {
+          "Index": 1,
+          "Stage": "Encoding",
+          "Seconds": 2.5625494
+        },
+        {
+          "Index": 1,
+          "Stage": "Encoding",
+          "Seconds": 3.0642948
+        },
+        {
+          "Index": 1,
+          "Stage": "Encoding",
+          "Seconds": 3.2280985
+        },
+        {
+          "Index": 1,
+          "Stage": "Waiting for validation",
+          "Seconds": 3.2430733
+        },
+        {
+          "Index": 1,
+          "Stage": "Validating",
+          "Seconds": 3.2430801
+        },
+        {
+          "Index": 1,
+          "Stage": "Validating",
+          "Seconds": 3.3153806
+        },
+        {
+          "Index": 1,
+          "Stage": "Validating",
+          "Seconds": 4.0118658
+        },
+        {
+          "Index": 1,
+          "Stage": "Complete",
+          "Seconds": 4.0124883
+        }
+      ]
+    },
+    {
+      "lane": "PIPELINE",
+      "kind": "job",
+      "rep": 0,
+      "overlap": false,
+      "combined": true,
+      "index": 0,
+      "sha": "A296DA89308212BBD231C4E94C327A77BF569501027CE92A89DB8AA45692DEDC",
+      "report": {
+        "Preparation": "00:00:00.0742214",
+        "Encoding": "00:00:01.3021117",
+        "OutputProbe": "00:00:00.0746612",
+        "TimelineCheck": "00:00:00.6711272",
+        "AudioHashCheck": "00:00:00",
+        "FullDecode": "00:00:00",
+        "Publication": "00:00:00.0005584",
+        "Total": "00:00:02.1226799",
+        "OutputBytes": 1524874,
+        "InputBytes": 1858162,
+        "ConcurrentTimelineDecode": null,
+        "SingleDecodeValidation": true,
+        "RequestedEncoderThreads": 4,
+        "AppliedPlan": {
+          "Name": "Pipeline screen",
+          "Codec": "libx264",
+          "Height": 810,
+          "VideoBitsPerSecond": 1791000,
+          "AudioBitsPerSecond": 0,
+          "Preset": "veryfast",
+          "TwoPass": false,
+          "CopyAudio": true
+        },
+        "HardwareEncoder": null,
+        "GpuResident": false,
+        "HardwarePreset": null,
+        "QsvAsyncDepth": null,
+        "HardwareQualification": "00:00:00",
+        "ResidentQualification": null,
+        "InterleavedAudioPeakPending": 1,
+        "InterleavedAudioFallbackUsed": false,
+        "ValidationAdmissionWait": "00:00:00",
+        "Validation": "00:00:00.7457884"
+      }
+    },
+    {
+      "lane": "PIPELINE",
+      "kind": "job",
+      "rep": 0,
+      "overlap": false,
+      "combined": true,
+      "index": 1,
+      "sha": "A35A4E7FCF3239463394441804C2C3B0E5E4E00BD555C869D967CE683E4CB7B9",
+      "report": {
+        "Preparation": "00:00:00.0728462",
+        "Encoding": "00:00:01.4855518",
+        "OutputProbe": "00:00:00.0798186",
+        "TimelineCheck": "00:00:00.6959492",
+        "AudioHashCheck": "00:00:00",
+        "FullDecode": "00:00:00",
+        "Publication": "00:00:00.0005289",
+        "Total": "00:00:02.3346947",
+        "OutputBytes": 1449563,
+        "InputBytes": 1781764,
+        "ConcurrentTimelineDecode": null,
+        "SingleDecodeValidation": true,
+        "RequestedEncoderThreads": 4,
+        "AppliedPlan": {
+          "Name": "Pipeline screen",
+          "Codec": "libx264",
+          "Height": 810,
+          "VideoBitsPerSecond": 1791000,
+          "AudioBitsPerSecond": 0,
+          "Preset": "veryfast",
+          "TwoPass": false,
+          "CopyAudio": true
+        },
+        "HardwareEncoder": null,
+        "GpuResident": false,
+        "HardwarePreset": null,
+        "QsvAsyncDepth": null,
+        "HardwareQualification": "00:00:00",
+        "ResidentQualification": null,
+        "InterleavedAudioPeakPending": 1,
+        "InterleavedAudioFallbackUsed": false,
+        "ValidationAdmissionWait": "00:00:00",
+        "Validation": "00:00:00.7757678"
+      }
+    },
+    {
+      "lane": "PIPELINE",
+      "kind": "trial",
+      "rep": 0,
+      "overlap": false,
+      "combined": true,
+      "seconds": 4.4577819,
+      "events": [
+        {
+          "Index": 0,
+          "Stage": "Preparing",
+          "Seconds": 0.0000592
+        },
+        {
+          "Index": 0,
+          "Stage": "Encoding",
+          "Seconds": 0.0742901
+        },
+        {
+          "Index": 0,
+          "Stage": "Encoding",
+          "Seconds": 0.6549448
+        },
+        {
+          "Index": 0,
+          "Stage": "Encoding",
+          "Seconds": 1.162514
+        },
+        {
+          "Index": 0,
+          "Stage": "Encoding",
+          "Seconds": 1.3620756
+        },
+        {
+          "Index": 0,
+          "Stage": "Validating",
+          "Seconds": 1.376403
+        },
+        {
+          "Index": 0,
+          "Stage": "Validating",
+          "Seconds": 1.4510601
+        },
+        {
+          "Index": 0,
+          "Stage": "Validating",
+          "Seconds": 2.1221896
+        },
+        {
+          "Index": 0,
+          "Stage": "Complete",
+          "Seconds": 2.1228345
+        },
+        {
+          "Index": 1,
+          "Stage": "Preparing",
+          "Seconds": 2.122845
+        },
+        {
+          "Index": 1,
+          "Stage": "Encoding",
+          "Seconds": 2.1957037
+        },
+        {
+          "Index": 1,
+          "Stage": "Encoding",
+          "Seconds": 2.7634806
+        },
+        {
+          "Index": 1,
+          "Stage": "Encoding",
+          "Seconds": 3.2701128
+        },
+        {
+          "Index": 1,
+          "Stage": "Encoding",
+          "Seconds": 3.6670533
+        },
+        {
+          "Index": 1,
+          "Stage": "Validating",
+          "Seconds": 3.6812542
+        },
+        {
+          "Index": 1,
+          "Stage": "Validating",
+          "Seconds": 3.7610692
+        },
+        {
+          "Index": 1,
+          "Stage": "Validating",
+          "Seconds": 4.4570393
+        },
+        {
+          "Index": 1,
+          "Stage": "Complete",
+          "Seconds": 4.4577583
+        }
+      ]
+    },
+    {
+      "lane": "PIPELINE",
+      "kind": "pair",
+      "rep": 0,
+      "combined": false,
+      "exact": true,
+      "reduction": 0.183545309869106
+    },
+    {
+      "lane": "PIPELINE",
+      "kind": "pair",
+      "rep": 0,
+      "combined": true,
+      "exact": true,
+      "reduction": 0.0998838906856343
+    },
+    {
+      "lane": "PIPELINE",
+      "kind": "factorial",
+      "rep": 0,
+      "exact": true,
+      "baseline": 5.415222,
+      "overlap": 4.4212834,
+      "combined": 4.4577819,
+      "both": 4.0125213,
+      "overlapReduction": 0.183545309869106,
+      "combinedReduction": 0.17680532764861723,
+      "bothReduction": 0.25902921431475934,
+      "interactionSeconds": 0.5486780000000007
+    },
+    {
+      "lane": "PIPELINE",
+      "kind": "job",
+      "rep": 1,
+      "overlap": true,
+      "combined": false,
+      "index": 0,
+      "sha": "A296DA89308212BBD231C4E94C327A77BF569501027CE92A89DB8AA45692DEDC",
+      "report": {
+        "Preparation": "00:00:00.0808308",
+        "Encoding": "00:00:01.3364513",
+        "OutputProbe": "00:00:00.0877201",
+        "TimelineCheck": "00:00:00.9537506",
+        "AudioHashCheck": "00:00:00.2378841",
+        "FullDecode": "00:00:00.3176631",
+        "Publication": "00:00:00.0006769",
+        "Total": "00:00:03.0150063",
+        "OutputBytes": 1524874,
+        "InputBytes": 1858162,
+        "ConcurrentTimelineDecode": null,
+        "SingleDecodeValidation": false,
+        "RequestedEncoderThreads": 4,
+        "AppliedPlan": {
+          "Name": "Pipeline screen",
+          "Codec": "libx264",
+          "Height": 810,
+          "VideoBitsPerSecond": 1791000,
+          "AudioBitsPerSecond": 0,
+          "Preset": "veryfast",
+          "TwoPass": false,
+          "CopyAudio": true
+        },
+        "HardwareEncoder": null,
+        "GpuResident": false,
+        "HardwarePreset": null,
+        "QsvAsyncDepth": null,
+        "HardwareQualification": "00:00:00",
+        "ResidentQualification": null,
+        "InterleavedAudioPeakPending": null,
+        "InterleavedAudioFallbackUsed": false,
+        "ValidationAdmissionWait": "00:00:00.0000294",
+        "Validation": "00:00:01.5970179"
+      }
+    },
+    {
+      "lane": "PIPELINE",
+      "kind": "job",
+      "rep": 1,
+      "overlap": true,
+      "combined": false,
+      "index": 1,
+      "sha": "A35A4E7FCF3239463394441804C2C3B0E5E4E00BD555C869D967CE683E4CB7B9",
+      "report": {
+        "Preparation": "00:00:00.0880056",
+        "Encoding": "00:00:01.9487085",
+        "OutputProbe": "00:00:00.0744265",
+        "TimelineCheck": "00:00:00.6009537",
+        "AudioHashCheck": "00:00:00.1573916",
+        "FullDecode": "00:00:00.2371198",
+        "Publication": "00:00:00.0005479",
+        "Total": "00:00:03.1071606",
+        "OutputBytes": 1449563,
+        "InputBytes": 1781764,
+        "ConcurrentTimelineDecode": null,
+        "SingleDecodeValidation": false,
+        "RequestedEncoderThreads": 4,
+        "AppliedPlan": {
+          "Name": "Pipeline screen",
+          "Codec": "libx264",
+          "Height": 810,
+          "VideoBitsPerSecond": 1791000,
+          "AudioBitsPerSecond": 0,
+          "Preset": "veryfast",
+          "TwoPass": false,
+          "CopyAudio": true
+        },
+        "HardwareEncoder": null,
+        "GpuResident": false,
+        "HardwarePreset": null,
+        "QsvAsyncDepth": null,
+        "HardwareQualification": "00:00:00",
+        "ResidentQualification": null,
+        "InterleavedAudioPeakPending": null,
+        "InterleavedAudioFallbackUsed": false,
+        "ValidationAdmissionWait": "00:00:00.0000070",
+        "Validation": "00:00:01.0698916"
+      }
+    },
+    {
+      "lane": "PIPELINE",
+      "kind": "trial",
+      "rep": 1,
+      "overlap": true,
+      "combined": false,
+      "seconds": 4.5248299,
+      "events": [
+        {
+          "Index": 0,
+          "Stage": "Preparing",
+          "Seconds": 0.000082
+        },
+        {
+          "Index": 0,
+          "Stage": "Waiting for encoder",
+          "Seconds": 0.0000827
+        },
+        {
+          "Index": 1,
+          "Stage": "Preparing",
+          "Seconds": 0.0000992
+        },
+        {
+          "Index": 1,
+          "Stage": "Waiting for encoder",
+          "Seconds": 0.0000996
+        },
+        {
+          "Index": 0,
+          "Stage": "Encoding",
+          "Seconds": 0.0809263
+        },
+        {
+          "Index": 0,
+          "Stage": "Encoding",
+          "Seconds": 0.6527299
+        },
+        {
+          "Index": 0,
+          "Stage": "Encoding",
+          "Seconds": 1.159731
+        },
+        {
+          "Index": 0,
+          "Stage": "Encoding",
+          "Seconds": 1.4025351
+        },
+        {
+          "Index": 0,
+          "Stage": "Waiting for validation",
+          "Seconds": 1.4173732
+        },
+        {
+          "Index": 0,
+          "Stage": "Validating",
+          "Seconds": 1.4174218
+        },
+        {
+          "Index": 0,
+          "Stage": "Validating",
+          "Seconds": 1.5051218
+        },
+        {
+          "Index": 1,
+          "Stage": "Encoding",
+          "Seconds": 1.5055618
+        },
+        {
+          "Index": 1,
+          "Stage": "Encoding",
+          "Seconds": 2.1066
+        },
+        {
+          "Index": 0,
+          "Stage": "Validating",
+          "Seconds": 2.4588732
+        },
+        {
+          "Index": 1,
+          "Stage": "Encoding",
+          "Seconds": 2.6201231
+        },
+        {
+          "Index": 0,
+          "Stage": "Validating",
+          "Seconds": 2.6967566
+        },
+        {
+          "Index": 0,
+          "Stage": "Validating",
+          "Seconds": 3.0144199
+        },
+        {
+          "Index": 0,
+          "Stage": "Complete",
+          "Seconds": 3.0151988
+        },
+        {
+          "Index": 1,
+          "Stage": "Encoding",
+          "Seconds": 3.1217121
+        },
+        {
+          "Index": 1,
+          "Stage": "Encoding",
+          "Seconds": 3.4393962
+        },
+        {
+          "Index": 1,
+          "Stage": "Waiting for validation",
+          "Seconds": 3.4542673
+        },
+        {
+          "Index": 1,
+          "Stage": "Validating",
+          "Seconds": 3.4542743
+        },
+        {
+          "Index": 1,
+          "Stage": "Validating",
+          "Seconds": 3.5287021
+        },
+        {
+          "Index": 1,
+          "Stage": "Validating",
+          "Seconds": 4.1296555
+        },
+        {
+          "Index": 1,
+          "Stage": "Validating",
+          "Seconds": 4.2870472
+        },
+        {
+          "Index": 1,
+          "Stage": "Validating",
+          "Seconds": 4.5241671
+        },
+        {
+          "Index": 1,
+          "Stage": "Complete",
+          "Seconds": 4.5248063
+        }
+      ]
+    },
+    {
+      "lane": "PIPELINE",
+      "kind": "job",
+      "rep": 1,
+      "overlap": true,
+      "combined": true,
+      "index": 0,
+      "sha": "A296DA89308212BBD231C4E94C327A77BF569501027CE92A89DB8AA45692DEDC",
+      "report": {
+        "Preparation": "00:00:00.0741269",
+        "Encoding": "00:00:01.2823346",
+        "OutputProbe": "00:00:00.0884371",
+        "TimelineCheck": "00:00:00.9888040",
+        "AudioHashCheck": "00:00:00",
+        "FullDecode": "00:00:00",
+        "Publication": "00:00:00.0005882",
+        "Total": "00:00:02.4343163",
+        "OutputBytes": 1524874,
+        "InputBytes": 1858162,
+        "ConcurrentTimelineDecode": null,
+        "SingleDecodeValidation": true,
+        "RequestedEncoderThreads": 4,
+        "AppliedPlan": {
+          "Name": "Pipeline screen",
+          "Codec": "libx264",
+          "Height": 810,
+          "VideoBitsPerSecond": 1791000,
+          "AudioBitsPerSecond": 0,
+          "Preset": "veryfast",
+          "TwoPass": false,
+          "CopyAudio": true
+        },
+        "HardwareEncoder": null,
+        "GpuResident": false,
+        "HardwarePreset": null,
+        "QsvAsyncDepth": null,
+        "HardwareQualification": "00:00:00",
+        "ResidentQualification": null,
+        "InterleavedAudioPeakPending": 1,
+        "InterleavedAudioFallbackUsed": false,
+        "ValidationAdmissionWait": "00:00:00.0000255",
+        "Validation": "00:00:01.0772411"
+      }
+    },
+    {
+      "lane": "PIPELINE",
+      "kind": "job",
+      "rep": 1,
+      "overlap": true,
+      "combined": true,
+      "index": 1,
+      "sha": "A35A4E7FCF3239463394441804C2C3B0E5E4E00BD555C869D967CE683E4CB7B9",
+      "report": {
+        "Preparation": "00:00:00.0885367",
+        "Encoding": "00:00:01.7663445",
+        "OutputProbe": "00:00:00.0724127",
+        "TimelineCheck": "00:00:00.6729593",
+        "AudioHashCheck": "00:00:00",
+        "FullDecode": "00:00:00",
+        "Publication": "00:00:00.0005094",
+        "Total": "00:00:02.6007695",
+        "OutputBytes": 1449563,
+        "InputBytes": 1781764,
+        "ConcurrentTimelineDecode": null,
+        "SingleDecodeValidation": true,
+        "RequestedEncoderThreads": 4,
+        "AppliedPlan": {
+          "Name": "Pipeline screen",
+          "Codec": "libx264",
+          "Height": 810,
+          "VideoBitsPerSecond": 1791000,
+          "AudioBitsPerSecond": 0,
+          "Preset": "veryfast",
+          "TwoPass": false,
+          "CopyAudio": true
+        },
+        "HardwareEncoder": null,
+        "GpuResident": false,
+        "HardwarePreset": null,
+        "QsvAsyncDepth": null,
+        "HardwareQualification": "00:00:00",
+        "ResidentQualification": null,
+        "InterleavedAudioPeakPending": 1,
+        "InterleavedAudioFallbackUsed": false,
+        "ValidationAdmissionWait": "00:00:00.0000069",
+        "Validation": "00:00:00.7453720"
+      }
+    },
+    {
+      "lane": "PIPELINE",
+      "kind": "trial",
+      "rep": 1,
+      "overlap": true,
+      "combined": true,
+      "seconds": 3.9574648,
+      "events": [
+        {
+          "Index": 0,
+          "Stage": "Preparing",
+          "Seconds": 0.0000485
+        },
+        {
+          "Index": 0,
+          "Stage": "Waiting for encoder",
+          "Seconds": 0.0000491
+        },
+        {
+          "Index": 1,
+          "Stage": "Preparing",
+          "Seconds": 0.0000566
+        },
+        {
+          "Index": 1,
+          "Stage": "Waiting for encoder",
+          "Seconds": 0.0000571
+        },
+        {
+          "Index": 0,
+          "Stage": "Encoding",
+          "Seconds": 0.0741847
+        },
+        {
+          "Index": 0,
+          "Stage": "Encoding",
+          "Seconds": 0.6508452
+        },
+        {
+          "Index": 0,
+          "Stage": "Encoding",
+          "Seconds": 1.158709
+        },
+        {
+          "Index": 0,
+          "Stage": "Encoding",
+          "Seconds": 1.3420317
+        },
+        {
+          "Index": 0,
+          "Stage": "Waiting for validation",
+          "Seconds": 1.3565154
+        },
+        {
+          "Index": 0,
+          "Stage": "Validating",
+          "Seconds": 1.3565424
+        },
+        {
+          "Index": 0,
+          "Stage": "Validating",
+          "Seconds": 1.4449793
+        },
+        {
+          "Index": 1,
+          "Stage": "Encoding",
+          "Seconds": 1.4451286
+        },
+        {
+          "Index": 1,
+          "Stage": "Encoding",
+          "Seconds": 2.0585442
+        },
+        {
+          "Index": 0,
+          "Stage": "Validating",
+          "Seconds": 2.4337837
+        },
+        {
+          "Index": 0,
+          "Stage": "Complete",
+          "Seconds": 2.434477
+        },
+        {
+          "Index": 1,
+          "Stage": "Encoding",
+          "Seconds": 2.5659381
+        },
+        {
+          "Index": 1,
+          "Stage": "Encoding",
+          "Seconds": 3.0671492
+        },
+        {
+          "Index": 1,
+          "Stage": "Encoding",
+          "Seconds": 3.1971272
+        },
+        {
+          "Index": 1,
+          "Stage": "Waiting for validation",
+          "Seconds": 3.2114696
+        },
+        {
+          "Index": 1,
+          "Stage": "Validating",
+          "Seconds": 3.2114773
+        },
+        {
+          "Index": 1,
+          "Stage": "Validating",
+          "Seconds": 3.2838897
+        },
+        {
+          "Index": 1,
+          "Stage": "Validating",
+          "Seconds": 3.9568499
+        },
+        {
+          "Index": 1,
+          "Stage": "Complete",
+          "Seconds": 3.957442
+        }
+      ]
+    },
+    {
+      "lane": "PIPELINE",
+      "kind": "job",
+      "rep": 1,
+      "overlap": false,
+      "combined": true,
+      "index": 0,
+      "sha": "A296DA89308212BBD231C4E94C327A77BF569501027CE92A89DB8AA45692DEDC",
+      "report": {
+        "Preparation": "00:00:00.0747823",
+        "Encoding": "00:00:01.2809690",
+        "OutputProbe": "00:00:00.0734794",
+        "TimelineCheck": "00:00:00.6870719",
+        "AudioHashCheck": "00:00:00",
+        "FullDecode": "00:00:00",
+        "Publication": "00:00:00.0005437",
+        "Total": "00:00:02.1168463",
+        "OutputBytes": 1524874,
+        "InputBytes": 1858162,
+        "ConcurrentTimelineDecode": null,
+        "SingleDecodeValidation": true,
+        "RequestedEncoderThreads": 4,
+        "AppliedPlan": {
+          "Name": "Pipeline screen",
+          "Codec": "libx264",
+          "Height": 810,
+          "VideoBitsPerSecond": 1791000,
+          "AudioBitsPerSecond": 0,
+          "Preset": "veryfast",
+          "TwoPass": false,
+          "CopyAudio": true
+        },
+        "HardwareEncoder": null,
+        "GpuResident": false,
+        "HardwarePreset": null,
+        "QsvAsyncDepth": null,
+        "HardwareQualification": "00:00:00",
+        "ResidentQualification": null,
+        "InterleavedAudioPeakPending": 1,
+        "InterleavedAudioFallbackUsed": false,
+        "ValidationAdmissionWait": "00:00:00",
+        "Validation": "00:00:00.7605513"
+      }
+    },
+    {
+      "lane": "PIPELINE",
+      "kind": "job",
+      "rep": 1,
+      "overlap": false,
+      "combined": true,
+      "index": 1,
+      "sha": "A35A4E7FCF3239463394441804C2C3B0E5E4E00BD555C869D967CE683E4CB7B9",
+      "report": {
+        "Preparation": "00:00:00.0822441",
+        "Encoding": "00:00:01.4301316",
+        "OutputProbe": "00:00:00.0734770",
+        "TimelineCheck": "00:00:00.6894826",
+        "AudioHashCheck": "00:00:00",
+        "FullDecode": "00:00:00",
+        "Publication": "00:00:00.0005933",
+        "Total": "00:00:02.2759286",
+        "OutputBytes": 1449563,
+        "InputBytes": 1781764,
+        "ConcurrentTimelineDecode": null,
+        "SingleDecodeValidation": true,
+        "RequestedEncoderThreads": 4,
+        "AppliedPlan": {
+          "Name": "Pipeline screen",
+          "Codec": "libx264",
+          "Height": 810,
+          "VideoBitsPerSecond": 1791000,
+          "AudioBitsPerSecond": 0,
+          "Preset": "veryfast",
+          "TwoPass": false,
+          "CopyAudio": true
+        },
+        "HardwareEncoder": null,
+        "GpuResident": false,
+        "HardwarePreset": null,
+        "QsvAsyncDepth": null,
+        "HardwareQualification": "00:00:00",
+        "ResidentQualification": null,
+        "InterleavedAudioPeakPending": 1,
+        "InterleavedAudioFallbackUsed": false,
+        "ValidationAdmissionWait": "00:00:00",
+        "Validation": "00:00:00.7629596"
+      }
+    },
+    {
+      "lane": "PIPELINE",
+      "kind": "trial",
+      "rep": 1,
+      "overlap": false,
+      "combined": true,
+      "seconds": 4.3930424,
+      "events": [
+        {
+          "Index": 0,
+          "Stage": "Preparing",
+          "Seconds": 0.0000531
+        },
+        {
+          "Index": 0,
+          "Stage": "Encoding",
+          "Seconds": 0.0748442
+        },
+        {
+          "Index": 0,
+          "Stage": "Encoding",
+          "Seconds": 0.645106
+        },
+        {
+          "Index": 0,
+          "Stage": "Encoding",
+          "Seconds": 1.1467005
+        },
+        {
+          "Index": 0,
+          "Stage": "Encoding",
+          "Seconds": 1.3412552
+        },
+        {
+          "Index": 0,
+          "Stage": "Validating",
+          "Seconds": 1.3558127
+        },
+        {
+          "Index": 0,
+          "Stage": "Validating",
+          "Seconds": 1.4292892
+        },
+        {
+          "Index": 0,
+          "Stage": "Validating",
+          "Seconds": 2.116362
+        },
+        {
+          "Index": 0,
+          "Stage": "Complete",
+          "Seconds": 2.1169936
+        },
+        {
+          "Index": 1,
+          "Stage": "Preparing",
+          "Seconds": 2.1170034
+        },
+        {
+          "Index": 1,
+          "Stage": "Encoding",
+          "Seconds": 2.1992552
+        },
+        {
+          "Index": 1,
+          "Stage": "Encoding",
+          "Seconds": 2.7685568
+        },
+        {
+          "Index": 1,
+          "Stage": "Encoding",
+          "Seconds": 3.2709691
+        },
+        {
+          "Index": 1,
+          "Stage": "Encoding",
+          "Seconds": 3.6152172
+        },
+        {
+          "Index": 1,
+          "Stage": "Validating",
+          "Seconds": 3.6294079
+        },
+        {
+          "Index": 1,
+          "Stage": "Validating",
+          "Seconds": 3.7028616
+        },
+        {
+          "Index": 1,
+          "Stage": "Validating",
+          "Seconds": 4.392345
+        },
+        {
+          "Index": 1,
+          "Stage": "Complete",
+          "Seconds": 4.3930195
+        }
+      ]
+    },
+    {
+      "lane": "PIPELINE",
+      "kind": "job",
+      "rep": 1,
+      "overlap": false,
+      "combined": false,
+      "index": 0,
+      "sha": "A296DA89308212BBD231C4E94C327A77BF569501027CE92A89DB8AA45692DEDC",
+      "report": {
+        "Preparation": "00:00:00.0747246",
+        "Encoding": "00:00:01.3108469",
+        "OutputProbe": "00:00:00.0762083",
+        "TimelineCheck": "00:00:00.5540337",
+        "AudioHashCheck": "00:00:00.1547063",
+        "FullDecode": "00:00:00.2390464",
+        "Publication": "00:00:00.0004560",
+        "Total": "00:00:02.4100222",
+        "OutputBytes": 1524874,
+        "InputBytes": 1858162,
+        "ConcurrentTimelineDecode": null,
+        "SingleDecodeValidation": false,
+        "RequestedEncoderThreads": 4,
+        "AppliedPlan": {
+          "Name": "Pipeline screen",
+          "Codec": "libx264",
+          "Height": 810,
+          "VideoBitsPerSecond": 1791000,
+          "AudioBitsPerSecond": 0,
+          "Preset": "veryfast",
+          "TwoPass": false,
+          "CopyAudio": true
+        },
+        "HardwareEncoder": null,
+        "GpuResident": false,
+        "HardwarePreset": null,
+        "QsvAsyncDepth": null,
+        "HardwareQualification": "00:00:00",
+        "ResidentQualification": null,
+        "InterleavedAudioPeakPending": null,
+        "InterleavedAudioFallbackUsed": false,
+        "ValidationAdmissionWait": "00:00:00",
+        "Validation": "00:00:01.0239947"
+      }
+    },
+    {
+      "lane": "PIPELINE",
+      "kind": "job",
+      "rep": 1,
+      "overlap": false,
+      "combined": false,
+      "index": 1,
+      "sha": "A35A4E7FCF3239463394441804C2C3B0E5E4E00BD555C869D967CE683E4CB7B9",
+      "report": {
+        "Preparation": "00:00:00.0773353",
+        "Encoding": "00:00:01.4573571",
+        "OutputProbe": "00:00:00.0725975",
+        "TimelineCheck": "00:00:00.5498789",
+        "AudioHashCheck": "00:00:00.1614774",
+        "FullDecode": "00:00:00.2363105",
+        "Publication": "00:00:00.0004254",
+        "Total": "00:00:02.5553821",
+        "OutputBytes": 1449563,
+        "InputBytes": 1781764,
+        "ConcurrentTimelineDecode": null,
+        "SingleDecodeValidation": false,
+        "RequestedEncoderThreads": 4,
+        "AppliedPlan": {
+          "Name": "Pipeline screen",
+          "Codec": "libx264",
+          "Height": 810,
+          "VideoBitsPerSecond": 1791000,
+          "AudioBitsPerSecond": 0,
+          "Preset": "veryfast",
+          "TwoPass": false,
+          "CopyAudio": true
+        },
+        "HardwareEncoder": null,
+        "GpuResident": false,
+        "HardwarePreset": null,
+        "QsvAsyncDepth": null,
+        "HardwareQualification": "00:00:00",
+        "ResidentQualification": null,
+        "InterleavedAudioPeakPending": null,
+        "InterleavedAudioFallbackUsed": false,
+        "ValidationAdmissionWait": "00:00:00",
+        "Validation": "00:00:01.0202643"
+      }
+    },
+    {
+      "lane": "PIPELINE",
+      "kind": "trial",
+      "rep": 1,
+      "overlap": false,
+      "combined": false,
+      "seconds": 4.9657167,
+      "events": [
+        {
+          "Index": 0,
+          "Stage": "Preparing",
+          "Seconds": 0.0000634
+        },
+        {
+          "Index": 0,
+          "Stage": "Encoding",
+          "Seconds": 0.0747964
+        },
+        {
+          "Index": 0,
+          "Stage": "Encoding",
+          "Seconds": 0.6498754
+        },
+        {
+          "Index": 0,
+          "Stage": "Encoding",
+          "Seconds": 1.1562083
+        },
+        {
+          "Index": 0,
+          "Stage": "Encoding",
+          "Seconds": 1.3710707
+        },
+        {
+          "Index": 0,
+          "Stage": "Validating",
+          "Seconds": 1.385645
+        },
+        {
+          "Index": 0,
+          "Stage": "Validating",
+          "Seconds": 1.4618486
+        },
+        {
+          "Index": 0,
+          "Stage": "Validating",
+          "Seconds": 2.015883
+        },
+        {
+          "Index": 0,
+          "Stage": "Validating",
+          "Seconds": 2.170589
+        },
+        {
+          "Index": 0,
+          "Stage": "Validating",
+          "Seconds": 2.409636
+        },
+        {
+          "Index": 0,
+          "Stage": "Complete",
+          "Seconds": 2.4101876
+        },
+        {
+          "Index": 1,
+          "Stage": "Preparing",
+          "Seconds": 2.4101991
+        },
+        {
+          "Index": 1,
+          "Stage": "Encoding",
+          "Seconds": 2.4875458
+        },
+        {
+          "Index": 1,
+          "Stage": "Encoding",
+          "Seconds": 3.0657681
+        },
+        {
+          "Index": 1,
+          "Stage": "Encoding",
+          "Seconds": 3.5692119
+        },
+        {
+          "Index": 1,
+          "Stage": "Encoding",
+          "Seconds": 3.9305151
+        },
+        {
+          "Index": 1,
+          "Stage": "Validating",
+          "Seconds": 3.9449048
+        },
+        {
+          "Index": 1,
+          "Stage": "Validating",
+          "Seconds": 4.0174981
+        },
+        {
+          "Index": 1,
+          "Stage": "Validating",
+          "Seconds": 4.5673953
+        },
+        {
+          "Index": 1,
+          "Stage": "Validating",
+          "Seconds": 4.7288544
+        },
+        {
+          "Index": 1,
+          "Stage": "Validating",
+          "Seconds": 4.9651646
+        },
+        {
+          "Index": 1,
+          "Stage": "Complete",
+          "Seconds": 4.9656822
+        }
+      ]
+    },
+    {
+      "lane": "PIPELINE",
+      "kind": "pair",
+      "rep": 1,
+      "combined": false,
+      "exact": true,
+      "reduction": 0.08878613634966315
+    },
+    {
+      "lane": "PIPELINE",
+      "kind": "pair",
+      "rep": 1,
+      "combined": true,
+      "exact": true,
+      "reduction": 0.09915169496201537
+    },
+    {
+      "lane": "PIPELINE",
+      "kind": "factorial",
+      "rep": 1,
+      "exact": true,
+      "baseline": 4.9657167,
+      "overlap": 4.5248299,
+      "combined": 4.3930424,
+      "both": 3.9574648,
+      "overlapReduction": 0.08878613634966315,
+      "combinedReduction": 0.11532560848668638,
+      "bothReduction": 0.2030425738947209,
+      "interactionSeconds": 0.005309199999999237
+    },
+    {
+      "lane": "PIPELINE",
+      "kind": "job",
+      "rep": 2,
+      "overlap": true,
+      "combined": true,
+      "index": 0,
+      "sha": "A296DA89308212BBD231C4E94C327A77BF569501027CE92A89DB8AA45692DEDC",
+      "report": {
+        "Preparation": "00:00:00.0744705",
+        "Encoding": "00:00:01.2802380",
+        "OutputProbe": "00:00:00.0857135",
+        "TimelineCheck": "00:00:01.0416977",
+        "AudioHashCheck": "00:00:00",
+        "FullDecode": "00:00:00",
+        "Publication": "00:00:00.0005986",
+        "Total": "00:00:02.4827452",
+        "OutputBytes": 1524874,
+        "InputBytes": 1858162,
+        "ConcurrentTimelineDecode": null,
+        "SingleDecodeValidation": true,
+        "RequestedEncoderThreads": 4,
+        "AppliedPlan": {
+          "Name": "Pipeline screen",
+          "Codec": "libx264",
+          "Height": 810,
+          "VideoBitsPerSecond": 1791000,
+          "AudioBitsPerSecond": 0,
+          "Preset": "veryfast",
+          "TwoPass": false,
+          "CopyAudio": true
+        },
+        "HardwareEncoder": null,
+        "GpuResident": false,
+        "HardwarePreset": null,
+        "QsvAsyncDepth": null,
+        "HardwareQualification": "00:00:00",
+        "ResidentQualification": null,
+        "InterleavedAudioPeakPending": 1,
+        "InterleavedAudioFallbackUsed": false,
+        "ValidationAdmissionWait": "00:00:00.0000269",
+        "Validation": "00:00:01.1274112"
+      }
+    },
+    {
+      "lane": "PIPELINE",
+      "kind": "job",
+      "rep": 2,
+      "overlap": true,
+      "combined": true,
+      "index": 1,
+      "sha": "A35A4E7FCF3239463394441804C2C3B0E5E4E00BD555C869D967CE683E4CB7B9",
+      "report": {
+        "Preparation": "00:00:00.0876835",
+        "Encoding": "00:00:01.7506059",
+        "OutputProbe": "00:00:00.0720175",
+        "TimelineCheck": "00:00:00.6893870",
+        "AudioHashCheck": "00:00:00",
+        "FullDecode": "00:00:00",
+        "Publication": "00:00:00.0005406",
+        "Total": "00:00:02.6002417",
+        "OutputBytes": 1449563,
+        "InputBytes": 1781764,
+        "ConcurrentTimelineDecode": null,
+        "SingleDecodeValidation": true,
+        "RequestedEncoderThreads": 4,
+        "AppliedPlan": {
+          "Name": "Pipeline screen",
+          "Codec": "libx264",
+          "Height": 810,
+          "VideoBitsPerSecond": 1791000,
+          "AudioBitsPerSecond": 0,
+          "Preset": "veryfast",
+          "TwoPass": false,
+          "CopyAudio": true
+        },
+        "HardwareEncoder": null,
+        "GpuResident": false,
+        "HardwarePreset": null,
+        "QsvAsyncDepth": null,
+        "HardwareQualification": "00:00:00",
+        "ResidentQualification": null,
+        "InterleavedAudioPeakPending": 1,
+        "InterleavedAudioFallbackUsed": false,
+        "ValidationAdmissionWait": "00:00:00.0000072",
+        "Validation": "00:00:00.7614045"
+      }
+    },
+    {
+      "lane": "PIPELINE",
+      "kind": "trial",
+      "rep": 2,
+      "overlap": true,
+      "combined": true,
+      "seconds": 3.9551744,
+      "events": [
+        {
+          "Index": 0,
+          "Stage": "Preparing",
+          "Seconds": 0.0000713
+        },
+        {
+          "Index": 0,
+          "Stage": "Waiting for encoder",
+          "Seconds": 0.0000719
+        },
+        {
+          "Index": 1,
+          "Stage": "Preparing",
+          "Seconds": 0.0000777
+        },
+        {
+          "Index": 1,
+          "Stage": "Waiting for encoder",
+          "Seconds": 0.0000783
+        },
+        {
+          "Index": 0,
+          "Stage": "Encoding",
+          "Seconds": 0.0745506
+        },
+        {
+          "Index": 0,
+          "Stage": "Encoding",
+          "Seconds": 0.6464017
+        },
+        {
+          "Index": 0,
+          "Stage": "Encoding",
+          "Seconds": 1.1471999
+        },
+        {
+          "Index": 0,
+          "Stage": "Encoding",
+          "Seconds": 1.3402065
+        },
+        {
+          "Index": 0,
+          "Stage": "Waiting for validation",
+          "Seconds": 1.3547856
+        },
+        {
+          "Index": 0,
+          "Stage": "Validating",
+          "Seconds": 1.3548122
+        },
+        {
+          "Index": 0,
+          "Stage": "Validating",
+          "Seconds": 1.4405262
+        },
+        {
+          "Index": 1,
+          "Stage": "Encoding",
+          "Seconds": 1.4425211
+        },
+        {
+          "Index": 1,
+          "Stage": "Encoding",
+          "Seconds": 2.0539048
+        },
+        {
+          "Index": 0,
+          "Stage": "Validating",
+          "Seconds": 2.482224
+        },
+        {
+          "Index": 0,
+          "Stage": "Complete",
+          "Seconds": 2.4829196
+        },
+        {
+          "Index": 1,
+          "Stage": "Encoding",
+          "Seconds": 2.5619575
+        },
+        {
+          "Index": 1,
+          "Stage": "Encoding",
+          "Seconds": 3.0699179
+        },
+        {
+          "Index": 1,
+          "Stage": "Encoding",
+          "Seconds": 3.1785077
+        },
+        {
+          "Index": 1,
+          "Stage": "Waiting for validation",
+          "Seconds": 3.1931226
+        },
+        {
+          "Index": 1,
+          "Stage": "Validating",
+          "Seconds": 3.1931294
+        },
+        {
+          "Index": 1,
+          "Stage": "Validating",
+          "Seconds": 3.2651474
+        },
+        {
+          "Index": 1,
+          "Stage": "Validating",
+          "Seconds": 3.9545355
+        },
+        {
+          "Index": 1,
+          "Stage": "Complete",
+          "Seconds": 3.9551493
+        }
+      ]
+    },
+    {
+      "lane": "PIPELINE",
+      "kind": "job",
+      "rep": 2,
+      "overlap": false,
+      "combined": true,
+      "index": 0,
+      "sha": "A296DA89308212BBD231C4E94C327A77BF569501027CE92A89DB8AA45692DEDC",
+      "report": {
+        "Preparation": "00:00:00.0748635",
+        "Encoding": "00:00:01.2917556",
+        "OutputProbe": "00:00:00.0753775",
+        "TimelineCheck": "00:00:00.6657313",
+        "AudioHashCheck": "00:00:00",
+        "FullDecode": "00:00:00",
+        "Publication": "00:00:00.0005152",
+        "Total": "00:00:02.1082431",
+        "OutputBytes": 1524874,
+        "InputBytes": 1858162,
+        "ConcurrentTimelineDecode": null,
+        "SingleDecodeValidation": true,
+        "RequestedEncoderThreads": 4,
+        "AppliedPlan": {
+          "Name": "Pipeline screen",
+          "Codec": "libx264",
+          "Height": 810,
+          "VideoBitsPerSecond": 1791000,
+          "AudioBitsPerSecond": 0,
+          "Preset": "veryfast",
+          "TwoPass": false,
+          "CopyAudio": true
+        },
+        "HardwareEncoder": null,
+        "GpuResident": false,
+        "HardwarePreset": null,
+        "QsvAsyncDepth": null,
+        "HardwareQualification": "00:00:00",
+        "ResidentQualification": null,
+        "InterleavedAudioPeakPending": 1,
+        "InterleavedAudioFallbackUsed": false,
+        "ValidationAdmissionWait": "00:00:00",
+        "Validation": "00:00:00.7411088"
+      }
+    },
+    {
+      "lane": "PIPELINE",
+      "kind": "job",
+      "rep": 2,
+      "overlap": false,
+      "combined": true,
+      "index": 1,
+      "sha": "A35A4E7FCF3239463394441804C2C3B0E5E4E00BD555C869D967CE683E4CB7B9",
+      "report": {
+        "Preparation": "00:00:00.0770696",
+        "Encoding": "00:00:01.4695325",
+        "OutputProbe": "00:00:00.0728402",
+        "TimelineCheck": "00:00:00.6849603",
+        "AudioHashCheck": "00:00:00",
+        "FullDecode": "00:00:00",
+        "Publication": "00:00:00.0005363",
+        "Total": "00:00:02.3049389",
+        "OutputBytes": 1449563,
+        "InputBytes": 1781764,
+        "ConcurrentTimelineDecode": null,
+        "SingleDecodeValidation": true,
+        "RequestedEncoderThreads": 4,
+        "AppliedPlan": {
+          "Name": "Pipeline screen",
+          "Codec": "libx264",
+          "Height": 810,
+          "VideoBitsPerSecond": 1791000,
+          "AudioBitsPerSecond": 0,
+          "Preset": "veryfast",
+          "TwoPass": false,
+          "CopyAudio": true
+        },
+        "HardwareEncoder": null,
+        "GpuResident": false,
+        "HardwarePreset": null,
+        "QsvAsyncDepth": null,
+        "HardwareQualification": "00:00:00",
+        "ResidentQualification": null,
+        "InterleavedAudioPeakPending": 1,
+        "InterleavedAudioFallbackUsed": false,
+        "ValidationAdmissionWait": "00:00:00",
+        "Validation": "00:00:00.7578005"
+      }
+    },
+    {
+      "lane": "PIPELINE",
+      "kind": "trial",
+      "rep": 2,
+      "overlap": false,
+      "combined": true,
+      "seconds": 4.4134202,
+      "events": [
+        {
+          "Index": 0,
+          "Stage": "Preparing",
+          "Seconds": 0.0000547
+        },
+        {
+          "Index": 0,
+          "Stage": "Encoding",
+          "Seconds": 0.0749267
+        },
+        {
+          "Index": 0,
+          "Stage": "Encoding",
+          "Seconds": 0.6466906
+        },
+        {
+          "Index": 0,
+          "Stage": "Encoding",
+          "Seconds": 1.1496857
+        },
+        {
+          "Index": 0,
+          "Stage": "Encoding",
+          "Seconds": 1.3519489
+        },
+        {
+          "Index": 0,
+          "Stage": "Validating",
+          "Seconds": 1.3666822
+        },
+        {
+          "Index": 0,
+          "Stage": "Validating",
+          "Seconds": 1.4420568
+        },
+        {
+          "Index": 0,
+          "Stage": "Validating",
+          "Seconds": 2.1077886
+        },
+        {
+          "Index": 0,
+          "Stage": "Complete",
+          "Seconds": 2.108369
+        },
+        {
+          "Index": 1,
+          "Stage": "Preparing",
+          "Seconds": 2.1083788
+        },
+        {
+          "Index": 1,
+          "Stage": "Encoding",
+          "Seconds": 2.1854587
+        },
+        {
+          "Index": 1,
+          "Stage": "Encoding",
+          "Seconds": 2.7691437
+        },
+        {
+          "Index": 1,
+          "Stage": "Encoding",
+          "Seconds": 3.2749376
+        },
+        {
+          "Index": 1,
+          "Stage": "Encoding",
+          "Seconds": 3.6403844
+        },
+        {
+          "Index": 1,
+          "Stage": "Validating",
+          "Seconds": 3.6549912
+        },
+        {
+          "Index": 1,
+          "Stage": "Validating",
+          "Seconds": 3.7278285
+        },
+        {
+          "Index": 1,
+          "Stage": "Validating",
+          "Seconds": 4.4127892
+        },
+        {
+          "Index": 1,
+          "Stage": "Complete",
+          "Seconds": 4.4133977
+        }
+      ]
+    },
+    {
+      "lane": "PIPELINE",
+      "kind": "job",
+      "rep": 2,
+      "overlap": false,
+      "combined": false,
+      "index": 0,
+      "sha": "A296DA89308212BBD231C4E94C327A77BF569501027CE92A89DB8AA45692DEDC",
+      "report": {
+        "Preparation": "00:00:00.0860657",
+        "Encoding": "00:00:01.4258992",
+        "OutputProbe": "00:00:00.0787491",
+        "TimelineCheck": "00:00:00.6560674",
+        "AudioHashCheck": "00:00:00.1699614",
+        "FullDecode": "00:00:00.2398555",
+        "Publication": "00:00:00.0006138",
+        "Total": "00:00:02.6572121",
+        "OutputBytes": 1524874,
+        "InputBytes": 1858162,
+        "ConcurrentTimelineDecode": null,
+        "SingleDecodeValidation": false,
+        "RequestedEncoderThreads": 4,
+        "AppliedPlan": {
+          "Name": "Pipeline screen",
+          "Codec": "libx264",
+          "Height": 810,
+          "VideoBitsPerSecond": 1791000,
+          "AudioBitsPerSecond": 0,
+          "Preset": "veryfast",
+          "TwoPass": false,
+          "CopyAudio": true
+        },
+        "HardwareEncoder": null,
+        "GpuResident": false,
+        "HardwarePreset": null,
+        "QsvAsyncDepth": null,
+        "HardwareQualification": "00:00:00",
+        "ResidentQualification": null,
+        "InterleavedAudioPeakPending": null,
+        "InterleavedAudioFallbackUsed": false,
+        "ValidationAdmissionWait": "00:00:00",
+        "Validation": "00:00:01.1446334"
+      }
+    },
+    {
+      "lane": "PIPELINE",
+      "kind": "job",
+      "rep": 2,
+      "overlap": false,
+      "combined": false,
+      "index": 1,
+      "sha": "A35A4E7FCF3239463394441804C2C3B0E5E4E00BD555C869D967CE683E4CB7B9",
+      "report": {
+        "Preparation": "00:00:00.0823678",
+        "Encoding": "00:00:01.5230402",
+        "OutputProbe": "00:00:00.0731956",
+        "TimelineCheck": "00:00:00.5719208",
+        "AudioHashCheck": "00:00:00.1539740",
+        "FullDecode": "00:00:00.2377286",
+        "Publication": "00:00:00.0004714",
+        "Total": "00:00:02.6426984",
+        "OutputBytes": 1449563,
+        "InputBytes": 1781764,
+        "ConcurrentTimelineDecode": null,
+        "SingleDecodeValidation": false,
+        "RequestedEncoderThreads": 4,
+        "AppliedPlan": {
+          "Name": "Pipeline screen",
+          "Codec": "libx264",
+          "Height": 810,
+          "VideoBitsPerSecond": 1791000,
+          "AudioBitsPerSecond": 0,
+          "Preset": "veryfast",
+          "TwoPass": false,
+          "CopyAudio": true
+        },
+        "HardwareEncoder": null,
+        "GpuResident": false,
+        "HardwarePreset": null,
+        "QsvAsyncDepth": null,
+        "HardwareQualification": "00:00:00",
+        "ResidentQualification": null,
+        "InterleavedAudioPeakPending": null,
+        "InterleavedAudioFallbackUsed": false,
+        "ValidationAdmissionWait": "00:00:00",
+        "Validation": "00:00:01.0368190"
+      }
+    },
+    {
+      "lane": "PIPELINE",
+      "kind": "trial",
+      "rep": 2,
+      "overlap": false,
+      "combined": false,
+      "seconds": 5.3001916,
+      "events": [
+        {
+          "Index": 0,
+          "Stage": "Preparing",
+          "Seconds": 0.0000535
+        },
+        {
+          "Index": 0,
+          "Stage": "Encoding",
+          "Seconds": 0.086128
+        },
+        {
+          "Index": 0,
+          "Stage": "Encoding",
+          "Seconds": 0.6725802
+        },
+        {
+          "Index": 0,
+          "Stage": "Encoding",
+          "Seconds": 1.1745841
+        },
+        {
+          "Index": 0,
+          "Stage": "Encoding",
+          "Seconds": 1.4966946
+        },
+        {
+          "Index": 0,
+          "Stage": "Validating",
+          "Seconds": 1.512028
+        },
+        {
+          "Index": 0,
+          "Stage": "Validating",
+          "Seconds": 1.5907733
+        },
+        {
+          "Index": 0,
+          "Stage": "Validating",
+          "Seconds": 2.246841
+        },
+        {
+          "Index": 0,
+          "Stage": "Validating",
+          "Seconds": 2.4168023
+        },
+        {
+          "Index": 0,
+          "Stage": "Validating",
+          "Seconds": 2.6566576
+        },
+        {
+          "Index": 0,
+          "Stage": "Complete",
+          "Seconds": 2.6573646
+        },
+        {
+          "Index": 1,
+          "Stage": "Preparing",
+          "Seconds": 2.657376
+        },
+        {
+          "Index": 1,
+          "Stage": "Encoding",
+          "Seconds": 2.7397537
+        },
+        {
+          "Index": 1,
+          "Stage": "Encoding",
+          "Seconds": 3.3128687
+        },
+        {
+          "Index": 1,
+          "Stage": "Encoding",
+          "Seconds": 3.8161381
+        },
+        {
+          "Index": 1,
+          "Stage": "Encoding",
+          "Seconds": 4.2478771
+        },
+        {
+          "Index": 1,
+          "Stage": "Validating",
+          "Seconds": 4.2627934
+        },
+        {
+          "Index": 1,
+          "Stage": "Validating",
+          "Seconds": 4.3359854
+        },
+        {
+          "Index": 1,
+          "Stage": "Validating",
+          "Seconds": 4.9079069
+        },
+        {
+          "Index": 1,
+          "Stage": "Validating",
+          "Seconds": 5.0618809
+        },
+        {
+          "Index": 1,
+          "Stage": "Validating",
+          "Seconds": 5.2996092
+        },
+        {
+          "Index": 1,
+          "Stage": "Complete",
+          "Seconds": 5.3001707
+        }
+      ]
+    },
+    {
+      "lane": "PIPELINE",
+      "kind": "job",
+      "rep": 2,
+      "overlap": true,
+      "combined": false,
+      "index": 0,
+      "sha": "A296DA89308212BBD231C4E94C327A77BF569501027CE92A89DB8AA45692DEDC",
+      "report": {
+        "Preparation": "00:00:00.0775916",
+        "Encoding": "00:00:01.2800925",
+        "OutputProbe": "00:00:00.0918625",
+        "TimelineCheck": "00:00:00.9206354",
+        "AudioHashCheck": "00:00:00.2174714",
+        "FullDecode": "00:00:00.3243284",
+        "Publication": "00:00:00.0005555",
+        "Total": "00:00:02.9125823",
+        "OutputBytes": 1524874,
+        "InputBytes": 1858162,
+        "ConcurrentTimelineDecode": null,
+        "SingleDecodeValidation": false,
+        "RequestedEncoderThreads": 4,
+        "AppliedPlan": {
+          "Name": "Pipeline screen",
+          "Codec": "libx264",
+          "Height": 810,
+          "VideoBitsPerSecond": 1791000,
+          "AudioBitsPerSecond": 0,
+          "Preset": "veryfast",
+          "TwoPass": false,
+          "CopyAudio": true
+        },
+        "HardwareEncoder": null,
+        "GpuResident": false,
+        "HardwarePreset": null,
+        "QsvAsyncDepth": null,
+        "HardwareQualification": "00:00:00",
+        "ResidentQualification": null,
+        "InterleavedAudioPeakPending": null,
+        "InterleavedAudioFallbackUsed": false,
+        "ValidationAdmissionWait": "00:00:00.0000450",
+        "Validation": "00:00:01.5542977"
+      }
+    },
+    {
+      "lane": "PIPELINE",
+      "kind": "job",
+      "rep": 2,
+      "overlap": true,
+      "combined": false,
+      "index": 1,
+      "sha": "A35A4E7FCF3239463394441804C2C3B0E5E4E00BD555C869D967CE683E4CB7B9",
+      "report": {
+        "Preparation": "00:00:00.0923511",
+        "Encoding": "00:00:01.9378387",
+        "OutputProbe": "00:00:00.0745791",
+        "TimelineCheck": "00:00:00.5887922",
+        "AudioHashCheck": "00:00:00.1517077",
+        "FullDecode": "00:00:00.2511026",
+        "Publication": "00:00:00.0004069",
+        "Total": "00:00:03.0967845",
+        "OutputBytes": 1449563,
+        "InputBytes": 1781764,
+        "ConcurrentTimelineDecode": null,
+        "SingleDecodeValidation": false,
+        "RequestedEncoderThreads": 4,
+        "AppliedPlan": {
+          "Name": "Pipeline screen",
+          "Codec": "libx264",
+          "Height": 810,
+          "VideoBitsPerSecond": 1791000,
+          "AudioBitsPerSecond": 0,
+          "Preset": "veryfast",
+          "TwoPass": false,
+          "CopyAudio": true
+        },
+        "HardwareEncoder": null,
+        "GpuResident": false,
+        "HardwarePreset": null,
+        "QsvAsyncDepth": null,
+        "HardwareQualification": "00:00:00",
+        "ResidentQualification": null,
+        "InterleavedAudioPeakPending": null,
+        "InterleavedAudioFallbackUsed": false,
+        "ValidationAdmissionWait": "00:00:00.0000062",
+        "Validation": "00:00:01.0661816"
+      }
+    },
+    {
+      "lane": "PIPELINE",
+      "kind": "trial",
+      "rep": 2,
+      "overlap": true,
+      "combined": false,
+      "seconds": 4.4547287,
+      "events": [
+        {
+          "Index": 0,
+          "Stage": "Preparing",
+          "Seconds": 0.0000815
+        },
+        {
+          "Index": 0,
+          "Stage": "Waiting for encoder",
+          "Seconds": 0.0000822
+        },
+        {
+          "Index": 1,
+          "Stage": "Preparing",
+          "Seconds": 0.000084
+        },
+        {
+          "Index": 1,
+          "Stage": "Waiting for encoder",
+          "Seconds": 0.0000843
+        },
+        {
+          "Index": 0,
+          "Stage": "Encoding",
+          "Seconds": 0.0776811
+        },
+        {
+          "Index": 0,
+          "Stage": "Encoding",
+          "Seconds": 0.6485186
+        },
+        {
+          "Index": 0,
+          "Stage": "Encoding",
+          "Seconds": 1.1523096
+        },
+        {
+          "Index": 0,
+          "Stage": "Encoding",
+          "Seconds": 1.3430602
+        },
+        {
+          "Index": 0,
+          "Stage": "Waiting for validation",
+          "Seconds": 1.3577709
+        },
+        {
+          "Index": 0,
+          "Stage": "Validating",
+          "Seconds": 1.3578157
+        },
+        {
+          "Index": 0,
+          "Stage": "Validating",
+          "Seconds": 1.4496786
+        },
+        {
+          "Index": 1,
+          "Stage": "Encoding",
+          "Seconds": 1.4501988
+        },
+        {
+          "Index": 1,
+          "Stage": "Encoding",
+          "Seconds": 2.0684609
+        },
+        {
+          "Index": 0,
+          "Stage": "Validating",
+          "Seconds": 2.3703146
+        },
+        {
+          "Index": 1,
+          "Stage": "Encoding",
+          "Seconds": 2.5697483
+        },
+        {
+          "Index": 0,
+          "Stage": "Validating",
+          "Seconds": 2.587786
+        },
+        {
+          "Index": 0,
+          "Stage": "Validating",
+          "Seconds": 2.9121143
+        },
+        {
+          "Index": 0,
+          "Stage": "Complete",
+          "Seconds": 2.9127596
+        },
+        {
+          "Index": 1,
+          "Stage": "Encoding",
+          "Seconds": 3.0721977
+        },
+        {
+          "Index": 1,
+          "Stage": "Encoding",
+          "Seconds": 3.3732873
+        },
+        {
+          "Index": 1,
+          "Stage": "Waiting for validation",
+          "Seconds": 3.3880344
+        },
+        {
+          "Index": 1,
+          "Stage": "Validating",
+          "Seconds": 3.38804
+        },
+        {
+          "Index": 1,
+          "Stage": "Validating",
+          "Seconds": 3.4626197
+        },
+        {
+          "Index": 1,
+          "Stage": "Validating",
+          "Seconds": 4.0514122
+        },
+        {
+          "Index": 1,
+          "Stage": "Validating",
+          "Seconds": 4.2031198
+        },
+        {
+          "Index": 1,
+          "Stage": "Validating",
+          "Seconds": 4.4542227
+        },
+        {
+          "Index": 1,
+          "Stage": "Complete",
+          "Seconds": 4.454705
+        }
+      ]
+    },
+    {
+      "lane": "PIPELINE",
+      "kind": "pair",
+      "rep": 2,
+      "combined": false,
+      "exact": true,
+      "reduction": 0.15951553524970674
+    },
+    {
+      "lane": "PIPELINE",
+      "kind": "pair",
+      "rep": 2,
+      "combined": true,
+      "exact": true,
+      "reduction": 0.10383008624467704
+    },
+    {
+      "lane": "PIPELINE",
+      "kind": "factorial",
+      "rep": 2,
+      "exact": true,
+      "baseline": 5.3001916,
+      "overlap": 4.4547287,
+      "combined": 4.4134202,
+      "both": 3.9551744,
+      "overlapReduction": 0.15951553524970674,
+      "combinedReduction": 0.1673093101011669,
+      "bothReduction": 0.2537676562485024,
+      "interactionSeconds": 0.3872170999999991
+    },
+    {
+      "lane": "PIPELINE",
+      "kind": "job",
+      "rep": 3,
+      "overlap": false,
+      "combined": true,
+      "index": 0,
+      "sha": "A296DA89308212BBD231C4E94C327A77BF569501027CE92A89DB8AA45692DEDC",
+      "report": {
+        "Preparation": "00:00:00.0745275",
+        "Encoding": "00:00:01.2827060",
+        "OutputProbe": "00:00:00.0768184",
+        "TimelineCheck": "00:00:00.6545836",
+        "AudioHashCheck": "00:00:00",
+        "FullDecode": "00:00:00",
+        "Publication": "00:00:00.0006074",
+        "Total": "00:00:02.0892429",
+        "OutputBytes": 1524874,
+        "InputBytes": 1858162,
+        "ConcurrentTimelineDecode": null,
+        "SingleDecodeValidation": true,
+        "RequestedEncoderThreads": 4,
+        "AppliedPlan": {
+          "Name": "Pipeline screen",
+          "Codec": "libx264",
+          "Height": 810,
+          "VideoBitsPerSecond": 1791000,
+          "AudioBitsPerSecond": 0,
+          "Preset": "veryfast",
+          "TwoPass": false,
+          "CopyAudio": true
+        },
+        "HardwareEncoder": null,
+        "GpuResident": false,
+        "HardwarePreset": null,
+        "QsvAsyncDepth": null,
+        "HardwareQualification": "00:00:00",
+        "ResidentQualification": null,
+        "InterleavedAudioPeakPending": 1,
+        "InterleavedAudioFallbackUsed": false,
+        "ValidationAdmissionWait": "00:00:00",
+        "Validation": "00:00:00.7314020"
+      }
+    },
+    {
+      "lane": "PIPELINE",
+      "kind": "job",
+      "rep": 3,
+      "overlap": false,
+      "combined": true,
+      "index": 1,
+      "sha": "A35A4E7FCF3239463394441804C2C3B0E5E4E00BD555C869D967CE683E4CB7B9",
+      "report": {
+        "Preparation": "00:00:00.0738117",
+        "Encoding": "00:00:01.4808446",
+        "OutputProbe": "00:00:00.0728559",
+        "TimelineCheck": "00:00:00.6825627",
+        "AudioHashCheck": "00:00:00",
+        "FullDecode": "00:00:00",
+        "Publication": "00:00:00.0005031",
+        "Total": "00:00:02.3105780",
+        "OutputBytes": 1449563,
+        "InputBytes": 1781764,
+        "ConcurrentTimelineDecode": null,
+        "SingleDecodeValidation": true,
+        "RequestedEncoderThreads": 4,
+        "AppliedPlan": {
+          "Name": "Pipeline screen",
+          "Codec": "libx264",
+          "Height": 810,
+          "VideoBitsPerSecond": 1791000,
+          "AudioBitsPerSecond": 0,
+          "Preset": "veryfast",
+          "TwoPass": false,
+          "CopyAudio": true
+        },
+        "HardwareEncoder": null,
+        "GpuResident": false,
+        "HardwarePreset": null,
+        "QsvAsyncDepth": null,
+        "HardwareQualification": "00:00:00",
+        "ResidentQualification": null,
+        "InterleavedAudioPeakPending": 1,
+        "InterleavedAudioFallbackUsed": false,
+        "ValidationAdmissionWait": "00:00:00",
+        "Validation": "00:00:00.7554186"
+      }
+    },
+    {
+      "lane": "PIPELINE",
+      "kind": "trial",
+      "rep": 3,
+      "overlap": false,
+      "combined": true,
+      "seconds": 4.4000574,
+      "events": [
+        {
+          "Index": 0,
+          "Stage": "Preparing",
+          "Seconds": 0.0000476
+        },
+        {
+          "Index": 0,
+          "Stage": "Encoding",
+          "Seconds": 0.0745838
+        },
+        {
+          "Index": 0,
+          "Stage": "Encoding",
+          "Seconds": 0.6469876
+        },
+        {
+          "Index": 0,
+          "Stage": "Encoding",
+          "Seconds": 1.1484256
+        },
+        {
+          "Index": 0,
+          "Stage": "Encoding",
+          "Seconds": 1.342162
+        },
+        {
+          "Index": 0,
+          "Stage": "Validating",
+          "Seconds": 1.3572905
+        },
+        {
+          "Index": 0,
+          "Stage": "Validating",
+          "Seconds": 1.4341057
+        },
+        {
+          "Index": 0,
+          "Stage": "Validating",
+          "Seconds": 2.0886896
+        },
+        {
+          "Index": 0,
+          "Stage": "Complete",
+          "Seconds": 2.0893746
+        },
+        {
+          "Index": 1,
+          "Stage": "Preparing",
+          "Seconds": 2.0893851
+        },
+        {
+          "Index": 1,
+          "Stage": "Encoding",
+          "Seconds": 2.1632056
+        },
+        {
+          "Index": 1,
+          "Stage": "Encoding",
+          "Seconds": 2.731422
+        },
+        {
+          "Index": 1,
+          "Stage": "Encoding",
+          "Seconds": 3.2385326
+        },
+        {
+          "Index": 1,
+          "Stage": "Encoding",
+          "Seconds": 3.6292462
+        },
+        {
+          "Index": 1,
+          "Stage": "Validating",
+          "Seconds": 3.6440502
+        },
+        {
+          "Index": 1,
+          "Stage": "Validating",
+          "Seconds": 3.7169031
+        },
+        {
+          "Index": 1,
+          "Stage": "Validating",
+          "Seconds": 4.3994661
+        },
+        {
+          "Index": 1,
+          "Stage": "Complete",
+          "Seconds": 4.4000386
+        }
+      ]
+    },
+    {
+      "lane": "PIPELINE",
+      "kind": "job",
+      "rep": 3,
+      "overlap": false,
+      "combined": false,
+      "index": 0,
+      "sha": "A296DA89308212BBD231C4E94C327A77BF569501027CE92A89DB8AA45692DEDC",
+      "report": {
+        "Preparation": "00:00:00.0736974",
+        "Encoding": "00:00:01.2802904",
+        "OutputProbe": "00:00:00.0727238",
+        "TimelineCheck": "00:00:00.5442246",
+        "AudioHashCheck": "00:00:00.1592716",
+        "FullDecode": "00:00:00.2284315",
+        "Publication": "00:00:00.0004278",
+        "Total": "00:00:02.3590671",
+        "OutputBytes": 1524874,
+        "InputBytes": 1858162,
+        "ConcurrentTimelineDecode": null,
+        "SingleDecodeValidation": false,
+        "RequestedEncoderThreads": 4,
+        "AppliedPlan": {
+          "Name": "Pipeline screen",
+          "Codec": "libx264",
+          "Height": 810,
+          "VideoBitsPerSecond": 1791000,
+          "AudioBitsPerSecond": 0,
+          "Preset": "veryfast",
+          "TwoPass": false,
+          "CopyAudio": true
+        },
+        "HardwareEncoder": null,
+        "GpuResident": false,
+        "HardwarePreset": null,
+        "QsvAsyncDepth": null,
+        "HardwareQualification": "00:00:00",
+        "ResidentQualification": null,
+        "InterleavedAudioPeakPending": null,
+        "InterleavedAudioFallbackUsed": false,
+        "ValidationAdmissionWait": "00:00:00",
+        "Validation": "00:00:01.0046515"
+      }
+    },
+    {
+      "lane": "PIPELINE",
+      "kind": "job",
+      "rep": 3,
+      "overlap": false,
+      "combined": false,
+      "index": 1,
+      "sha": "A35A4E7FCF3239463394441804C2C3B0E5E4E00BD555C869D967CE683E4CB7B9",
+      "report": {
+        "Preparation": "00:00:00.0740425",
+        "Encoding": "00:00:01.4700542",
+        "OutputProbe": "00:00:00.0738138",
+        "TimelineCheck": "00:00:00.5725182",
+        "AudioHashCheck": "00:00:00.1520432",
+        "FullDecode": "00:00:00.2511347",
+        "Publication": "00:00:00.0003899",
+        "Total": "00:00:02.5939965",
+        "OutputBytes": 1449563,
+        "InputBytes": 1781764,
+        "ConcurrentTimelineDecode": null,
+        "SingleDecodeValidation": false,
+        "RequestedEncoderThreads": 4,
+        "AppliedPlan": {
+          "Name": "Pipeline screen",
+          "Codec": "libx264",
+          "Height": 810,
+          "VideoBitsPerSecond": 1791000,
+          "AudioBitsPerSecond": 0,
+          "Preset": "veryfast",
+          "TwoPass": false,
+          "CopyAudio": true
+        },
+        "HardwareEncoder": null,
+        "GpuResident": false,
+        "HardwarePreset": null,
+        "QsvAsyncDepth": null,
+        "HardwareQualification": "00:00:00",
+        "ResidentQualification": null,
+        "InterleavedAudioPeakPending": null,
+        "InterleavedAudioFallbackUsed": false,
+        "ValidationAdmissionWait": "00:00:00",
+        "Validation": "00:00:01.0495099"
+      }
+    },
+    {
+      "lane": "PIPELINE",
+      "kind": "trial",
+      "rep": 3,
+      "overlap": false,
+      "combined": false,
+      "seconds": 4.9533228,
+      "events": [
+        {
+          "Index": 0,
+          "Stage": "Preparing",
+          "Seconds": 0.0000742
+        },
+        {
+          "Index": 0,
+          "Stage": "Encoding",
+          "Seconds": 0.0737811
+        },
+        {
+          "Index": 0,
+          "Stage": "Encoding",
+          "Seconds": 0.6446721
+        },
+        {
+          "Index": 0,
+          "Stage": "Encoding",
+          "Seconds": 1.1464022
+        },
+        {
+          "Index": 0,
+          "Stage": "Encoding",
+          "Seconds": 1.3391566
+        },
+        {
+          "Index": 0,
+          "Stage": "Validating",
+          "Seconds": 1.3540713
+        },
+        {
+          "Index": 0,
+          "Stage": "Validating",
+          "Seconds": 1.4267914
+        },
+        {
+          "Index": 0,
+          "Stage": "Validating",
+          "Seconds": 1.9710173
+        },
+        {
+          "Index": 0,
+          "Stage": "Validating",
+          "Seconds": 2.130288
+        },
+        {
+          "Index": 0,
+          "Stage": "Validating",
+          "Seconds": 2.35872
+        },
+        {
+          "Index": 0,
+          "Stage": "Complete",
+          "Seconds": 2.3592049
+        },
+        {
+          "Index": 1,
+          "Stage": "Preparing",
+          "Seconds": 2.3592332
+        },
+        {
+          "Index": 1,
+          "Stage": "Encoding",
+          "Seconds": 2.4332861
+        },
+        {
+          "Index": 1,
+          "Stage": "Encoding",
+          "Seconds": 3.0022489
+        },
+        {
+          "Index": 1,
+          "Stage": "Encoding",
+          "Seconds": 3.5049646
+        },
+        {
+          "Index": 1,
+          "Stage": "Encoding",
+          "Seconds": 3.8888078
+        },
+        {
+          "Index": 1,
+          "Stage": "Validating",
+          "Seconds": 3.9033597
+        },
+        {
+          "Index": 1,
+          "Stage": "Validating",
+          "Seconds": 3.9771494
+        },
+        {
+          "Index": 1,
+          "Stage": "Validating",
+          "Seconds": 4.5496679
+        },
+        {
+          "Index": 1,
+          "Stage": "Validating",
+          "Seconds": 4.701711
+        },
+        {
+          "Index": 1,
+          "Stage": "Validating",
+          "Seconds": 4.9528458
+        },
+        {
+          "Index": 1,
+          "Stage": "Complete",
+          "Seconds": 4.9532878
+        }
+      ]
+    },
+    {
+      "lane": "PIPELINE",
+      "kind": "job",
+      "rep": 3,
+      "overlap": true,
+      "combined": false,
+      "index": 0,
+      "sha": "A296DA89308212BBD231C4E94C327A77BF569501027CE92A89DB8AA45692DEDC",
+      "report": {
+        "Preparation": "00:00:00.0750933",
+        "Encoding": "00:00:01.2919108",
+        "OutputProbe": "00:00:00.0892312",
+        "TimelineCheck": "00:00:01.8596353",
+        "AudioHashCheck": "00:00:00.1556045",
+        "FullDecode": "00:00:00.2314048",
+        "Publication": "00:00:00.0004952",
+        "Total": "00:00:03.7034226",
+        "OutputBytes": 1524874,
+        "InputBytes": 1858162,
+        "ConcurrentTimelineDecode": null,
+        "SingleDecodeValidation": false,
+        "RequestedEncoderThreads": 4,
+        "AppliedPlan": {
+          "Name": "Pipeline screen",
+          "Codec": "libx264",
+          "Height": 810,
+          "VideoBitsPerSecond": 1791000,
+          "AudioBitsPerSecond": 0,
+          "Preset": "veryfast",
+          "TwoPass": false,
+          "CopyAudio": true
+        },
+        "HardwareEncoder": null,
+        "GpuResident": false,
+        "HardwarePreset": null,
+        "QsvAsyncDepth": null,
+        "HardwareQualification": "00:00:00",
+        "ResidentQualification": null,
+        "InterleavedAudioPeakPending": null,
+        "InterleavedAudioFallbackUsed": false,
+        "ValidationAdmissionWait": "00:00:00.0000475",
+        "Validation": "00:00:02.3358758"
+      }
+    },
+    {
+      "lane": "PIPELINE",
+      "kind": "job",
+      "rep": 3,
+      "overlap": true,
+      "combined": false,
+      "index": 1,
+      "sha": "A35A4E7FCF3239463394441804C2C3B0E5E4E00BD555C869D967CE683E4CB7B9",
+      "report": {
+        "Preparation": "00:00:00.0899518",
+        "Encoding": "00:00:01.6065526",
+        "OutputProbe": "00:00:00.0753748",
+        "TimelineCheck": "00:00:00.6144271",
+        "AudioHashCheck": "00:00:00.1581980",
+        "FullDecode": "00:00:00.2388240",
+        "Publication": "00:00:00.0004567",
+        "Total": "00:00:03.4236892",
+        "OutputBytes": 1449563,
+        "InputBytes": 1781764,
+        "ConcurrentTimelineDecode": null,
+        "SingleDecodeValidation": false,
+        "RequestedEncoderThreads": 4,
+        "AppliedPlan": {
+          "Name": "Pipeline screen",
+          "Codec": "libx264",
+          "Height": 810,
+          "VideoBitsPerSecond": 1791000,
+          "AudioBitsPerSecond": 0,
+          "Preset": "veryfast",
+          "TwoPass": false,
+          "CopyAudio": true
+        },
+        "HardwareEncoder": null,
+        "GpuResident": false,
+        "HardwarePreset": null,
+        "QsvAsyncDepth": null,
+        "HardwareQualification": "00:00:00",
+        "ResidentQualification": null,
+        "InterleavedAudioPeakPending": null,
+        "InterleavedAudioFallbackUsed": false,
+        "ValidationAdmissionWait": "00:00:00.6399042",
+        "Validation": "00:00:01.0868239"
+      }
+    },
+    {
+      "lane": "PIPELINE",
+      "kind": "trial",
+      "rep": 3,
+      "overlap": true,
+      "combined": false,
+      "seconds": 4.7909188,
+      "events": [
+        {
+          "Index": 0,
+          "Stage": "Preparing",
+          "Seconds": 0.0000664
+        },
+        {
+          "Index": 0,
+          "Stage": "Waiting for encoder",
+          "Seconds": 0.0000668
+        },
+        {
+          "Index": 1,
+          "Stage": "Preparing",
+          "Seconds": 0.0000752
+        },
+        {
+          "Index": 1,
+          "Stage": "Waiting for encoder",
+          "Seconds": 0.0000754
+        },
+        {
+          "Index": 0,
+          "Stage": "Encoding",
+          "Seconds": 0.0751668
+        },
+        {
+          "Index": 0,
+          "Stage": "Encoding",
+          "Seconds": 0.6498091
+        },
+        {
+          "Index": 0,
+          "Stage": "Encoding",
+          "Seconds": 1.1511468
+        },
+        {
+          "Index": 0,
+          "Stage": "Encoding",
+          "Seconds": 1.3523472
+        },
+        {
+          "Index": 0,
+          "Stage": "Waiting for validation",
+          "Seconds": 1.3670741
+        },
+        {
+          "Index": 0,
+          "Stage": "Validating",
+          "Seconds": 1.3671213
+        },
+        {
+          "Index": 0,
+          "Stage": "Validating",
+          "Seconds": 1.4563528
+        },
+        {
+          "Index": 1,
+          "Stage": "Encoding",
+          "Seconds": 1.4570867
+        },
+        {
+          "Index": 1,
+          "Stage": "Encoding",
+          "Seconds": 2.0704322
+        },
+        {
+          "Index": 1,
+          "Stage": "Encoding",
+          "Seconds": 2.5722417
+        },
+        {
+          "Index": 1,
+          "Stage": "Encoding",
+          "Seconds": 3.0480841
+        },
+        {
+          "Index": 1,
+          "Stage": "Waiting for validation",
+          "Seconds": 3.0636371
+        },
+        {
+          "Index": 0,
+          "Stage": "Validating",
+          "Seconds": 3.3159891
+        },
+        {
+          "Index": 0,
+          "Stage": "Validating",
+          "Seconds": 3.4715929
+        },
+        {
+          "Index": 0,
+          "Stage": "Validating",
+          "Seconds": 3.7029983
+        },
+        {
+          "Index": 1,
+          "Stage": "Validating",
+          "Seconds": 3.7035407
+        },
+        {
+          "Index": 0,
+          "Stage": "Complete",
+          "Seconds": 3.7035626
+        },
+        {
+          "Index": 1,
+          "Stage": "Validating",
+          "Seconds": 3.7789158
+        },
+        {
+          "Index": 1,
+          "Stage": "Validating",
+          "Seconds": 4.3933437
+        },
+        {
+          "Index": 1,
+          "Stage": "Validating",
+          "Seconds": 4.5515414
+        },
+        {
+          "Index": 1,
+          "Stage": "Validating",
+          "Seconds": 4.7903652
+        },
+        {
+          "Index": 1,
+          "Stage": "Complete",
+          "Seconds": 4.7908949
+        }
+      ]
+    },
+    {
+      "lane": "PIPELINE",
+      "kind": "job",
+      "rep": 3,
+      "overlap": true,
+      "combined": true,
+      "index": 0,
+      "sha": "A296DA89308212BBD231C4E94C327A77BF569501027CE92A89DB8AA45692DEDC",
+      "report": {
+        "Preparation": "00:00:00.0890882",
+        "Encoding": "00:00:01.3265576",
+        "OutputProbe": "00:00:00.0897327",
+        "TimelineCheck": "00:00:01.0476733",
+        "AudioHashCheck": "00:00:00",
+        "FullDecode": "00:00:00",
+        "Publication": "00:00:00.0006066",
+        "Total": "00:00:02.5536839",
+        "OutputBytes": 1524874,
+        "InputBytes": 1858162,
+        "ConcurrentTimelineDecode": null,
+        "SingleDecodeValidation": true,
+        "RequestedEncoderThreads": 4,
+        "AppliedPlan": {
+          "Name": "Pipeline screen",
+          "Codec": "libx264",
+          "Height": 810,
+          "VideoBitsPerSecond": 1791000,
+          "AudioBitsPerSecond": 0,
+          "Preset": "veryfast",
+          "TwoPass": false,
+          "CopyAudio": true
+        },
+        "HardwareEncoder": null,
+        "GpuResident": false,
+        "HardwarePreset": null,
+        "QsvAsyncDepth": null,
+        "HardwareQualification": "00:00:00",
+        "ResidentQualification": null,
+        "InterleavedAudioPeakPending": 1,
+        "InterleavedAudioFallbackUsed": false,
+        "ValidationAdmissionWait": "00:00:00.0000255",
+        "Validation": "00:00:01.1374060"
+      }
+    },
+    {
+      "lane": "PIPELINE",
+      "kind": "job",
+      "rep": 3,
+      "overlap": true,
+      "combined": true,
+      "index": 1,
+      "sha": "A35A4E7FCF3239463394441804C2C3B0E5E4E00BD555C869D967CE683E4CB7B9",
+      "report": {
+        "Preparation": "00:00:00.0949029",
+        "Encoding": "00:00:01.7810994",
+        "OutputProbe": "00:00:00.0794478",
+        "TimelineCheck": "00:00:00.8210236",
+        "AudioHashCheck": "00:00:00",
+        "FullDecode": "00:00:00",
+        "Publication": "00:00:00.0005206",
+        "Total": "00:00:02.7769993",
+        "OutputBytes": 1449563,
+        "InputBytes": 1781764,
+        "ConcurrentTimelineDecode": null,
+        "SingleDecodeValidation": true,
+        "RequestedEncoderThreads": 4,
+        "AppliedPlan": {
+          "Name": "Pipeline screen",
+          "Codec": "libx264",
+          "Height": 810,
+          "VideoBitsPerSecond": 1791000,
+          "AudioBitsPerSecond": 0,
+          "Preset": "veryfast",
+          "TwoPass": false,
+          "CopyAudio": true
+        },
+        "HardwareEncoder": null,
+        "GpuResident": false,
+        "HardwarePreset": null,
+        "QsvAsyncDepth": null,
+        "HardwareQualification": "00:00:00",
+        "ResidentQualification": null,
+        "InterleavedAudioPeakPending": 1,
+        "InterleavedAudioFallbackUsed": false,
+        "ValidationAdmissionWait": "00:00:00.0000050",
+        "Validation": "00:00:00.9004714"
+      }
+    },
+    {
+      "lane": "PIPELINE",
+      "kind": "trial",
+      "rep": 3,
+      "overlap": true,
+      "combined": true,
+      "seconds": 4.1928708,
+      "events": [
+        {
+          "Index": 0,
+          "Stage": "Preparing",
+          "Seconds": 0.0000556
+        },
+        {
+          "Index": 0,
+          "Stage": "Waiting for encoder",
+          "Seconds": 0.0000559
+        },
+        {
+          "Index": 1,
+          "Stage": "Preparing",
+          "Seconds": 0.0019097
+        },
+        {
+          "Index": 1,
+          "Stage": "Waiting for encoder",
+          "Seconds": 0.00191
+        },
+        {
+          "Index": 0,
+          "Stage": "Encoding",
+          "Seconds": 0.0891544
+        },
+        {
+          "Index": 0,
+          "Stage": "Encoding",
+          "Seconds": 0.6678478
+        },
+        {
+          "Index": 0,
+          "Stage": "Encoding",
+          "Seconds": 1.1716923
+        },
+        {
+          "Index": 0,
+          "Stage": "Encoding",
+          "Seconds": 1.400717
+        },
+        {
+          "Index": 0,
+          "Stage": "Waiting for validation",
+          "Seconds": 1.4157065
+        },
+        {
+          "Index": 0,
+          "Stage": "Validating",
+          "Seconds": 1.4157318
+        },
+        {
+          "Index": 0,
+          "Stage": "Validating",
+          "Seconds": 1.5054647
+        },
+        {
+          "Index": 1,
+          "Stage": "Encoding",
+          "Seconds": 1.5106811
+        },
+        {
+          "Index": 1,
+          "Stage": "Encoding",
+          "Seconds": 2.1045917
+        },
+        {
+          "Index": 0,
+          "Stage": "Validating",
+          "Seconds": 2.5531392
+        },
+        {
+          "Index": 0,
+          "Stage": "Complete",
+          "Seconds": 2.5538211
+        },
+        {
+          "Index": 1,
+          "Stage": "Encoding",
+          "Seconds": 2.606481
+        },
+        {
+          "Index": 1,
+          "Stage": "Encoding",
+          "Seconds": 3.1244404
+        },
+        {
+          "Index": 1,
+          "Stage": "Encoding",
+          "Seconds": 3.2750988
+        },
+        {
+          "Index": 1,
+          "Stage": "Waiting for validation",
+          "Seconds": 3.2917682
+        },
+        {
+          "Index": 1,
+          "Stage": "Validating",
+          "Seconds": 3.291773
+        },
+        {
+          "Index": 1,
+          "Stage": "Validating",
+          "Seconds": 3.3712213
+        },
+        {
+          "Index": 1,
+          "Stage": "Validating",
+          "Seconds": 4.1922455
+        },
+        {
+          "Index": 1,
+          "Stage": "Complete",
+          "Seconds": 4.1928351
+        }
+      ]
+    },
+    {
+      "lane": "PIPELINE",
+      "kind": "pair",
+      "rep": 3,
+      "combined": false,
+      "exact": true,
+      "reduction": 0.03278687995056562
+    },
+    {
+      "lane": "PIPELINE",
+      "kind": "pair",
+      "rep": 3,
+      "combined": true,
+      "exact": true,
+      "reduction": 0.04708724936179243
+    },
+    {
+      "lane": "PIPELINE",
+      "kind": "factorial",
+      "rep": 3,
+      "exact": true,
+      "baseline": 4.9533228,
+      "overlap": 4.7909188,
+      "combined": 4.4000574,
+      "both": 4.1928708,
+      "overlapReduction": 0.03278687995056562,
+      "combinedReduction": 0.11169580952810099,
+      "bothReduction": 0.15352361045397644,
+      "interactionSeconds": -0.04478260000000045
+    },
+    {
+      "lane": "PIPELINE",
+      "kind": "factorial-summary",
+      "overlap": false,
+      "combined": false,
+      "pairs": 4,
+      "median": 0,
+      "min": 0,
+      "max": 0,
+      "screeningGate": false
+    },
+    {
+      "lane": "PIPELINE",
+      "kind": "factorial-summary",
+      "overlap": true,
+      "combined": false,
+      "pairs": 4,
+      "median": 0.12415083579968494,
+      "min": 0.03278687995056562,
+      "max": 0.183545309869106,
+      "screeningGate": false
+    },
+    {
+      "lane": "PIPELINE",
+      "kind": "factorial-summary",
+      "overlap": true,
+      "combined": true,
+      "pairs": 4,
+      "median": 0.22840511507161165,
+      "min": 0.15352361045397644,
+      "max": 0.25902921431475934,
+      "screeningGate": true
+    },
+    {
+      "lane": "PIPELINE",
+      "kind": "factorial-summary",
+      "overlap": false,
+      "combined": true,
+      "pairs": 4,
+      "median": 0.14131745929392664,
+      "min": 0.11169580952810099,
+      "max": 0.17680532764861723,
+      "screeningGate": false
+    },
+    {
+      "lane": "PIPELINE",
+      "kind": "controls",
+      "preCancel": true,
+      "activeCancel": true,
+      "failureRecovery": true,
+      "deviceMismatch": true,
+      "sourceUnchanged": true
+    },
+    {
+      "lane": "QUEUE_POLICY",
+      "kind": "fixture",
+      "Id": "motion-1080p60",
+      "Width": 1920,
+      "Height": 1080,
+      "Fps": 60,
+      "Seconds": 12,
+      "Tracks": 2,
+      "Codec": "libx264",
+      "sourceSha": "2B27E6C7DC99BBD5B1A3CAE7FE8BCF8D87DA339D0D4563836989C10514E48202",
+      "sourceBytes": 54238232,
+      "frames": 720
+    },
+    {
+      "lane": "QUEUE_POLICY",
+      "kind": "fixture",
+      "Id": "mixed-810p30-silent",
+      "Width": 1440,
+      "Height": 810,
+      "Fps": 30,
+      "Seconds": 24,
+      "Tracks": 0,
+      "Codec": "libx264",
+      "sourceSha": "E089AC0809E82F9CC96768AEFA6CA7B81167CF902510DBD3D8689057BE9FCAF1",
+      "sourceBytes": 18324050,
+      "frames": 720
+    },
+    {
+      "lane": "QUEUE_POLICY",
+      "kind": "fixture",
+      "Id": "motion-1080p30-hevc",
+      "Width": 1920,
+      "Height": 1080,
+      "Fps": 30,
+      "Seconds": 16,
+      "Tracks": 1,
+      "Codec": "libx265",
+      "sourceSha": "A0C35A4254176E7114AFF7EA09DFDAEFEF6095F5C88272DF10DBF47BEE1AA982",
+      "sourceBytes": 40093741,
+      "frames": 480
+    },
+    {
+      "lane": "QUEUE_POLICY",
+      "kind": "environment",
+      "commit": "577989d5b1e5d11ad253259774a226c3ddc9b8aa",
+      "ffmpeg": "ffmpeg version 9.1-essentials_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers\r",
+      "ffmpegSha": "85EB6A3CC07192F41CE5EB7E1CEB5AB7BF7C435C85C8E9497554AD5A0A8F9A00",
+      "ffprobeSha": "08E093D27CB8B3D0D7DA81D741D6F50BB6229EF1FD432BDC4BE2264890CB9A76",
+      "logicalProcessors": 4,
+      "totalRequestedThreads": 4,
+      "scope": "mixed synthetic queue, not natural-media acceptance"
+    },
+    {
+      "lane": "QUEUE_POLICY",
+      "kind": "replay-fixture",
+      "index": 0,
+      "sourceSha": "2B27E6C7DC99BBD5B1A3CAE7FE8BCF8D87DA339D0D4563836989C10514E48202",
+      "outputSha": "B158F221B53C328793D96090C7B1CDF84A9382E067CE5A9C77F8139D8FF4220A",
+      "tracks": 2,
+      "outputBytes": 9385056
+    },
+    {
+      "lane": "QUEUE_POLICY",
+      "kind": "replay-fixture",
+      "index": 1,
+      "sourceSha": "E089AC0809E82F9CC96768AEFA6CA7B81167CF902510DBD3D8689057BE9FCAF1",
+      "outputSha": "3DB0DB8AB5B94113BE8678B9705FF34730D54BB073AF1C8F66707DD7B8BA444A",
+      "tracks": 0,
+      "outputBytes": 15476459
+    },
+    {
+      "lane": "QUEUE_POLICY",
+      "kind": "replay-fixture",
+      "index": 2,
+      "sourceSha": "A0C35A4254176E7114AFF7EA09DFDAEFEF6095F5C88272DF10DBF47BEE1AA982",
+      "outputSha": "E1AEF5AD061A6EA09575171AF3140F651FFC18AACA97C2DA1B68D3DBA4363E87",
+      "tracks": 1,
+      "outputBytes": 12345692
+    },
+    {
+      "lane": "QUEUE_POLICY",
+      "kind": "replay-job",
+      "rep": 0,
+      "mode": "baseline",
+      "index": 0,
+      "seconds": 6.0389239,
+      "outputSha": "B158F221B53C328793D96090C7B1CDF84A9382E067CE5A9C77F8139D8FF4220A",
+      "peakPending": null,
+      "fallback": false
+    },
+    {
+      "lane": "QUEUE_POLICY",
+      "kind": "replay-job",
+      "rep": 0,
+      "mode": "baseline",
+      "index": 1,
+      "seconds": 4.2090578,
+      "outputSha": "3DB0DB8AB5B94113BE8678B9705FF34730D54BB073AF1C8F66707DD7B8BA444A",
+      "peakPending": null,
+      "fallback": false
+    },
+    {
+      "lane": "QUEUE_POLICY",
+      "kind": "replay-job",
+      "rep": 0,
+      "mode": "baseline",
+      "index": 2,
+      "seconds": 5.6448611,
+      "outputSha": "E1AEF5AD061A6EA09575171AF3140F651FFC18AACA97C2DA1B68D3DBA4363E87",
+      "peakPending": null,
+      "fallback": false
+    },
+    {
+      "lane": "QUEUE_POLICY",
+      "kind": "replay-trial",
+      "rep": 0,
+      "mode": "baseline",
+      "seconds": 9.8554832,
+      "exact": true
+    },
+    {
+      "lane": "QUEUE_POLICY",
+      "kind": "replay-job",
+      "rep": 0,
+      "mode": "single-decode",
+      "index": 0,
+      "seconds": 5.287627,
+      "outputSha": "B158F221B53C328793D96090C7B1CDF84A9382E067CE5A9C77F8139D8FF4220A",
+      "peakPending": null,
+      "fallback": false
+    },
+    {
+      "lane": "QUEUE_POLICY",
+      "kind": "replay-job",
+      "rep": 0,
+      "mode": "single-decode",
+      "index": 1,
+      "seconds": 2.6195484,
+      "outputSha": "3DB0DB8AB5B94113BE8678B9705FF34730D54BB073AF1C8F66707DD7B8BA444A",
+      "peakPending": null,
+      "fallback": false
+    },
+    {
+      "lane": "QUEUE_POLICY",
+      "kind": "replay-job",
+      "rep": 0,
+      "mode": "single-decode",
+      "index": 2,
+      "seconds": 2.7794682,
+      "outputSha": "E1AEF5AD061A6EA09575171AF3140F651FFC18AACA97C2DA1B68D3DBA4363E87",
+      "peakPending": null,
+      "fallback": false
+    },
+    {
+      "lane": "QUEUE_POLICY",
+      "kind": "replay-trial",
+      "rep": 0,
+      "mode": "single-decode",
+      "seconds": 5.3990924,
+      "exact": true
+    },
+    {
+      "lane": "QUEUE_POLICY",
+      "kind": "replay-job",
+      "rep": 0,
+      "mode": "interleaved",
+      "index": 0,
+      "seconds": 4.8815561,
+      "outputSha": "B158F221B53C328793D96090C7B1CDF84A9382E067CE5A9C77F8139D8FF4220A",
+      "peakPending": 1,
+      "fallback": false
+    },
+    {
+      "lane": "QUEUE_POLICY",
+      "kind": "replay-job",
+      "rep": 0,
+      "mode": "interleaved",
+      "index": 1,
+      "seconds": 2.5722985,
+      "outputSha": "3DB0DB8AB5B94113BE8678B9705FF34730D54BB073AF1C8F66707DD7B8BA444A",
+      "peakPending": null,
+      "fallback": false
+    },
+    {
+      "lane": "QUEUE_POLICY",
+      "kind": "replay-job",
+      "rep": 0,
+      "mode": "interleaved",
+      "index": 2,
+      "seconds": 2.5720063,
+      "outputSha": "E1AEF5AD061A6EA09575171AF3140F651FFC18AACA97C2DA1B68D3DBA4363E87",
+      "peakPending": 1,
+      "fallback": false
+    },
+    {
+      "lane": "QUEUE_POLICY",
+      "kind": "replay-trial",
+      "rep": 0,
+      "mode": "interleaved",
+      "seconds": 5.1443935,
+      "exact": true
+    },
+    {
+      "lane": "QUEUE_POLICY",
+      "kind": "replay-job",
+      "rep": 1,
+      "mode": "single-decode",
+      "index": 0,
+      "seconds": 5.1839035,
+      "outputSha": "B158F221B53C328793D96090C7B1CDF84A9382E067CE5A9C77F8139D8FF4220A",
+      "peakPending": null,
+      "fallback": false
+    },
+    {
+      "lane": "QUEUE_POLICY",
+      "kind": "replay-job",
+      "rep": 1,
+      "mode": "single-decode",
+      "index": 1,
+      "seconds": 2.8271575,
+      "outputSha": "3DB0DB8AB5B94113BE8678B9705FF34730D54BB073AF1C8F66707DD7B8BA444A",
+      "peakPending": null,
+      "fallback": false
+    },
+    {
+      "lane": "QUEUE_POLICY",
+      "kind": "replay-job",
+      "rep": 1,
+      "mode": "single-decode",
+      "index": 2,
+      "seconds": 2.6906198,
+      "outputSha": "E1AEF5AD061A6EA09575171AF3140F651FFC18AACA97C2DA1B68D3DBA4363E87",
+      "peakPending": null,
+      "fallback": false
+    },
+    {
+      "lane": "QUEUE_POLICY",
+      "kind": "replay-trial",
+      "rep": 1,
+      "mode": "single-decode",
+      "seconds": 5.5184497,
+      "exact": true
+    },
+    {
+      "lane": "QUEUE_POLICY",
+      "kind": "replay-job",
+      "rep": 1,
+      "mode": "interleaved",
+      "index": 0,
+      "seconds": 4.8688348,
+      "outputSha": "B158F221B53C328793D96090C7B1CDF84A9382E067CE5A9C77F8139D8FF4220A",
+      "peakPending": 1,
+      "fallback": false
+    },
+    {
+      "lane": "QUEUE_POLICY",
+      "kind": "replay-job",
+      "rep": 1,
+      "mode": "interleaved",
+      "index": 1,
+      "seconds": 2.7165358,
+      "outputSha": "3DB0DB8AB5B94113BE8678B9705FF34730D54BB073AF1C8F66707DD7B8BA444A",
+      "peakPending": null,
+      "fallback": false
+    },
+    {
+      "lane": "QUEUE_POLICY",
+      "kind": "replay-job",
+      "rep": 1,
+      "mode": "interleaved",
+      "index": 2,
+      "seconds": 2.5537528,
+      "outputSha": "E1AEF5AD061A6EA09575171AF3140F651FFC18AACA97C2DA1B68D3DBA4363E87",
+      "peakPending": 1,
+      "fallback": false
+    },
+    {
+      "lane": "QUEUE_POLICY",
+      "kind": "replay-trial",
+      "rep": 1,
+      "mode": "interleaved",
+      "seconds": 5.270382,
+      "exact": true
+    },
+    {
+      "lane": "QUEUE_POLICY",
+      "kind": "replay-job",
+      "rep": 1,
+      "mode": "baseline",
+      "index": 0,
+      "seconds": 6.1028761,
+      "outputSha": "B158F221B53C328793D96090C7B1CDF84A9382E067CE5A9C77F8139D8FF4220A",
+      "peakPending": null,
+      "fallback": false
+    },
+    {
+      "lane": "QUEUE_POLICY",
+      "kind": "replay-job",
+      "rep": 1,
+      "mode": "baseline",
+      "index": 1,
+      "seconds": 5.0681717,
+      "outputSha": "3DB0DB8AB5B94113BE8678B9705FF34730D54BB073AF1C8F66707DD7B8BA444A",
+      "peakPending": null,
+      "fallback": false
+    },
+    {
+      "lane": "QUEUE_POLICY",
+      "kind": "replay-job",
+      "rep": 1,
+      "mode": "baseline",
+      "index": 2,
+      "seconds": 5.0101375,
+      "outputSha": "E1AEF5AD061A6EA09575171AF3140F651FFC18AACA97C2DA1B68D3DBA4363E87",
+      "peakPending": null,
+      "fallback": false
+    },
+    {
+      "lane": "QUEUE_POLICY",
+      "kind": "replay-trial",
+      "rep": 1,
+      "mode": "baseline",
+      "seconds": 10.078626,
+      "exact": true
+    },
+    {
+      "lane": "QUEUE_POLICY",
+      "kind": "replay-job",
+      "rep": 2,
+      "mode": "interleaved",
+      "index": 0,
+      "seconds": 4.8354318,
+      "outputSha": "B158F221B53C328793D96090C7B1CDF84A9382E067CE5A9C77F8139D8FF4220A",
+      "peakPending": 1,
+      "fallback": false
+    },
+    {
+      "lane": "QUEUE_POLICY",
+      "kind": "replay-job",
+      "rep": 2,
+      "mode": "interleaved",
+      "index": 1,
+      "seconds": 2.6835501,
+      "outputSha": "3DB0DB8AB5B94113BE8678B9705FF34730D54BB073AF1C8F66707DD7B8BA444A",
+      "peakPending": null,
+      "fallback": false
+    },
+    {
+      "lane": "QUEUE_POLICY",
+      "kind": "replay-job",
+      "rep": 2,
+      "mode": "interleaved",
+      "index": 2,
+      "seconds": 2.5862997,
+      "outputSha": "E1AEF5AD061A6EA09575171AF3140F651FFC18AACA97C2DA1B68D3DBA4363E87",
+      "peakPending": 1,
+      "fallback": false
+    },
+    {
+      "lane": "QUEUE_POLICY",
+      "kind": "replay-trial",
+      "rep": 2,
+      "mode": "interleaved",
+      "seconds": 5.2699275,
+      "exact": true
+    },
+    {
+      "lane": "QUEUE_POLICY",
+      "kind": "replay-job",
+      "rep": 2,
+      "mode": "baseline",
+      "index": 0,
+      "seconds": 5.9497413,
+      "outputSha": "B158F221B53C328793D96090C7B1CDF84A9382E067CE5A9C77F8139D8FF4220A",
+      "peakPending": null,
+      "fallback": false
+    },
+    {
+      "lane": "QUEUE_POLICY",
+      "kind": "replay-job",
+      "rep": 2,
+      "mode": "baseline",
+      "index": 1,
+      "seconds": 3.8098776,
+      "outputSha": "3DB0DB8AB5B94113BE8678B9705FF34730D54BB073AF1C8F66707DD7B8BA444A",
+      "peakPending": null,
+      "fallback": false
+    },
+    {
+      "lane": "QUEUE_POLICY",
+      "kind": "replay-job",
+      "rep": 2,
+      "mode": "baseline",
+      "index": 2,
+      "seconds": 5.5701518,
+      "outputSha": "E1AEF5AD061A6EA09575171AF3140F651FFC18AACA97C2DA1B68D3DBA4363E87",
+      "peakPending": null,
+      "fallback": false
+    },
+    {
+      "lane": "QUEUE_POLICY",
+      "kind": "replay-trial",
+      "rep": 2,
+      "mode": "baseline",
+      "seconds": 9.3801546,
+      "exact": true
+    },
+    {
+      "lane": "QUEUE_POLICY",
+      "kind": "replay-job",
+      "rep": 2,
+      "mode": "single-decode",
+      "index": 0,
+      "seconds": 5.1451328,
+      "outputSha": "B158F221B53C328793D96090C7B1CDF84A9382E067CE5A9C77F8139D8FF4220A",
+      "peakPending": null,
+      "fallback": false
+    },
+    {
+      "lane": "QUEUE_POLICY",
+      "kind": "replay-job",
+      "rep": 2,
+      "mode": "single-decode",
+      "index": 1,
+      "seconds": 2.4205296,
+      "outputSha": "3DB0DB8AB5B94113BE8678B9705FF34730D54BB073AF1C8F66707DD7B8BA444A",
+      "peakPending": null,
+      "fallback": false
+    },
+    {
+      "lane": "QUEUE_POLICY",
+      "kind": "replay-job",
+      "rep": 2,
+      "mode": "single-decode",
+      "index": 2,
+      "seconds": 2.8999473,
+      "outputSha": "E1AEF5AD061A6EA09575171AF3140F651FFC18AACA97C2DA1B68D3DBA4363E87",
+      "peakPending": null,
+      "fallback": false
+    },
+    {
+      "lane": "QUEUE_POLICY",
+      "kind": "replay-trial",
+      "rep": 2,
+      "mode": "single-decode",
+      "seconds": 5.3205903,
+      "exact": true
+    },
+    {
+      "lane": "QUEUE_POLICY",
+      "kind": "replay-summary",
+      "mode": "single-decode",
+      "pairs": 3,
+      "median": 0.4521737503443769,
+      "min": 0.43278223793880743,
+      "max": 0.45246011708341993,
+      "exact": true,
+      "stageGate": true,
+      "scope": "verification only; never sufficient for whole-job promotion"
+    },
+    {
+      "lane": "QUEUE_POLICY",
+      "kind": "replay-summary",
+      "mode": "interleaved",
+      "pairs": 3,
+      "median": 0.4770733629762629,
+      "min": 0.438183300305093,
+      "max": 0.4780171204594007,
+      "exact": true,
+      "stageGate": true,
+      "scope": "verification only; never sufficient for whole-job promotion"
+    }
+  ]
+}

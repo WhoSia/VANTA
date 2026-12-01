@@ -166,6 +166,9 @@ internal static class DesktopSmoke
             var split=Get<CheckBox>(main,"SplitBox");
             var encode=Get<Button>(main,"EncodeButton");
             Check(plans.Items.Count>0&&encode.IsEnabled,"Real source yields a usable plan");
+            var singlePreview=Get<Button>(main,"VerificationPreviewButton");
+            Check(singlePreview.IsEnabled,"Valid single plan enables explicit verification preview");
+            split.IsChecked=true;Check(!singlePreview.IsEnabled,"Split excludes single verification preview");split.IsChecked=false;Check(singlePreview.IsEnabled,"Continuous plan restores preview");
             Check(Get<TextBlock>(main,"PlanSelectionText").Text.Contains("Selected:")&&Get<Button>(main,"ResetPlanButton").IsEnabled,"Default plan is identified");
             var defaultCodec=codec.SelectedItem;var defaultHeight=height.Text;var defaultRate=rate.Text;
             codec.SelectedItem=(string)defaultCodec! =="libx265"?"libx264":"libx265";
@@ -227,6 +230,9 @@ internal static class DesktopSmoke
             var rejectedOutput=Path.Combine(root,"invalid target.mp4");
             await main.EncodeToAsync(rejectedOutput);
             Check(!File.Exists(rejectedOutput),"Invalid target cannot encode even through shared entry point");
+            Check(!singlePreview.IsEnabled,"Pending target disables single preview");
+            await main.EncodeToAsync(rejectedOutput,acceleratedVerification:true);
+            Check(!File.Exists(rejectedOutput),"Invalid target cannot start preview through direct call");
             language.SelectedIndex=1;
             Check(!encode.IsEnabled,"Language cannot revive stale target");
             target.Clear();
@@ -374,6 +380,20 @@ internal static class DesktopSmoke
             File.Delete(output);
             Get<Button>(main,"PlayResultButton").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             Check(!Get<Button>(main,"PlayResultButton").IsEnabled&&Get<TextBlock>(main,"ResultSummary").Visibility==Visibility.Visible,"Deleted output cannot launch; historical summary remains");
+            var singlePreviewOutput=Path.Combine(root,"single preview.mp4");
+            string ordinaryReference=Get<TextBlock>(main,"PreflightEta").Text;
+            Check(singlePreview.IsEnabled,"Single preview is available after ordinary completion");
+            var singlePreviewRun=main.EncodeToAsync(singlePreviewOutput,acceleratedVerification:true);
+            Check(!singlePreview.IsEnabled&&!encode.IsEnabled,"Preview locks ordinary and preview start commands");
+            await singlePreviewRun;
+            Check(File.Exists(singlePreviewOutput)&&Get<TextBlock>(main,"ResultSummary").Text.Contains("통합 검증 미리보기"),"Actual single preview output and localized route");
+            Check(Get<TextBlock>(main,"PreflightEta").Text==ordinaryReference,"Single preview does not overwrite ordinary timing reference");
+            Check((await File.ReadAllBytesAsync(source)).SequenceEqual(before),"Single preview preserves original bytes");
+            var canceledSingle=Path.Combine(root,"single preview canceled.mp4");
+            var cancelSingleRun=main.EncodeToAsync(canceledSingle,acceleratedVerification:true);
+            Get<Button>(main,"CancelButton").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            await cancelSingleRun;
+            Check(!File.Exists(canceledSingle)&&!Directory.EnumerateFileSystemEntries(root,".vanta-*").Any(),"Canceled single preview publishes nothing and cleans staging");
             await main.LoadAsync(second);
             Check(Get<TextBlock>(main,"ResultSummary").Visibility==Visibility.Collapsed&&!Get<Button>(main,"PlayResultButton").IsEnabled,"New source clears completed result");
         }

@@ -8,8 +8,8 @@ Finish 0.4.0 first as a usable preview. The project has shifted from segmented e
 
 | Gate | Current evidence | Required before approval |
 |---|---|---|
-| Exact Windows package | d7c1e9a CI 46399110767 pass | New preview candidate exact CI, installation and real-media smoke |
-| Safe explicit acceleration | 27 fixed-output validation jobs, unchanged hashes | Preview path tests, canceled/failed output not published, audio/timeline controls |
+| Exact Windows package | 577989d CI 46583897909 pass, batch preview verified | Single preview candidate exact CI, installation and real-media smoke |
+| Safe explicit acceleration | 54 fixed-output validation jobs across two runs, unchanged hashes; explicit batch preview and cancel tests pass | Single preview candidate and direct-call exclusion tests |
 | Whole-job gain | A/A/B 17.11% median, exact gate failed | Representative full-job comparison under predeclared gates; no general default if gate fails |
 | Real hardware | GPU guidance and refusal tests, no device throughput | Owner Intel QSV run with observed route, encoding/validation time and size |
 | Real sources | Synthetic evidence and incomplete public acquisition | Pinned lawful natural clips including differing content and audio, report missing cases |

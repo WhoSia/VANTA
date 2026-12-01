@@ -35,6 +35,7 @@ public partial class MainWindow : Window
     {
         RefreshGuidedGpu();
         if(ResetPlanButton is not null)ResetPlanButton.IsEnabled=false;
+        if(VerificationPreviewButton is not null)VerificationPreviewButton.IsEnabled=false;
         if(HardwareBenchButton is not null)HardwareBenchButton.IsEnabled=false;
         if(HardwareFastBox is not null)HardwareFastBox.IsEnabled=false;
         jobClock.Restart();eta=split?null:new EncodingEta(media?.Seconds);jobProgress=new(stage,null);validationStarted=null;previousTail=null;
@@ -71,6 +72,7 @@ public partial class MainWindow : Window
         if(PreflightEta is null)return;
         if(PlanSelectionText is not null)PlanSelectionText.Text=media is null?"":activePlan is null?T("Choose valid settings","유효한 설정을 선택하세요"):Plans.SelectedItem is PlanRow row?T("Selected: ","선택: ")+row.Name:T("Custom settings applied","직접 수정한 설정 적용 중");
         if(ResetPlanButton is not null)ResetPlanButton.IsEnabled=media is not null&&tools is not null&&current is null&&!encoding;
+        if(VerificationPreviewButton is not null)VerificationPreviewButton.IsEnabled=activePlan is not null&&media is not null&&tools is not null&&current is null&&!encoding&&SplitBox?.IsChecked!=true;
 
         PreflightEta.Text=activePlan is Plan p?T("CPU reference: ","CPU 기준: ")+TimingText(p,false):"";
         if(ActivePlanSummary is not null)
@@ -163,7 +165,7 @@ public partial class MainWindow : Window
     }
     private string ResultText(EncodeReport r)=>T(
         $"{r.InputBytes/1e6:F2} → {r.OutputBytes/1e6:F2} MB · {1-r.OutputBytes/(double)r.InputBytes:P1} actual savings · {r.Total.TotalSeconds:F1}s (encoding {r.Encoding.TotalSeconds:F1}s, validation {r.Validation.TotalSeconds:F1}s)",
-        $"{r.InputBytes/1e6:F2} → {r.OutputBytes/1e6:F2} MB · 실제 절감률 {1-r.OutputBytes/(double)r.InputBytes:P1} · {r.Total.TotalSeconds:F1}초 (인코딩 {r.Encoding.TotalSeconds:F1}초, 검증 {r.Validation.TotalSeconds:F1}초)")+(r.HardwareEncoder is not null?"\n"+UiLanguage.HardwarePath(korean,r)+$" · {r.AppliedPlan?.Height}p · {r.AppliedPlan?.VideoBitsPerSecond/1000d:F0} kbps":T($"\n{r.AppliedPlan?.Codec??"—"} · {r.AppliedPlan?.Preset??"—"} · {r.AppliedPlan?.Height}p · {r.AppliedPlan?.VideoBitsPerSecond/1000d:F0} kbps · threads {r.RequestedEncoderThreads?.ToString()??"auto"}",$"\n{r.AppliedPlan?.Codec??"—"} · {UiLanguage.Preset(true,r.AppliedPlan?.Preset??"—")} · {r.AppliedPlan?.Height}p · {r.AppliedPlan?.VideoBitsPerSecond/1000d:F0} kbps · 스레드 {r.RequestedEncoderThreads?.ToString()??"자동"}"));
+        $"{r.InputBytes/1e6:F2} → {r.OutputBytes/1e6:F2} MB · 실제 절감률 {1-r.OutputBytes/(double)r.InputBytes:P1} · {r.Total.TotalSeconds:F1}초 (인코딩 {r.Encoding.TotalSeconds:F1}초, 검증 {r.Validation.TotalSeconds:F1}초)")+(r.HardwareEncoder is not null?"\n"+UiLanguage.HardwarePath(korean,r)+$" · {r.AppliedPlan?.Height}p · {r.AppliedPlan?.VideoBitsPerSecond/1000d:F0} kbps":T($"\n{r.AppliedPlan?.Codec??"—"} · {r.AppliedPlan?.Preset??"—"} · {r.AppliedPlan?.Height}p · {r.AppliedPlan?.VideoBitsPerSecond/1000d:F0} kbps · threads {r.RequestedEncoderThreads?.ToString()??"auto"}",$"\n{r.AppliedPlan?.Codec??"—"} · {UiLanguage.Preset(true,r.AppliedPlan?.Preset??"—")} · {r.AppliedPlan?.Height}p · {r.AppliedPlan?.VideoBitsPerSecond/1000d:F0} kbps · 스레드 {r.RequestedEncoderThreads?.ToString()??"자동"}"))+(r.SingleDecodeValidation?T("\nCombined verification preview","\n통합 검증 미리보기"):"");
     private void RefreshResult()
     {
         ResultPath.Text=completedOutput??"";
@@ -610,9 +612,16 @@ public partial class MainWindow : Window
         return true;
     }
     private async void OnEncode(object sender,RoutedEventArgs e)=>await SaveAndEncodeAsync(null);
-    private async Task SaveAndEncodeAsync(string? backend,bool resident=false,bool? fastOverride=null,bool autoResident=false)
+    private async void OnVerificationPreview(object sender,RoutedEventArgs e)=>await SaveAndEncodeAsync(null,acceleratedVerification:true);
+    private bool PreviewAllowed(bool acceleratedVerification,string? hardware,bool resident,bool? fastOverride,bool autoResident)
     {
-        if(!ValidateEncodingRequest()||backend is not null&&!HardwareAllowed(backend)||resident&&!ResidentAllowed(backend))return;
+        if(!acceleratedVerification)return true;
+        if(hardware is null&&!resident&&fastOverride is null&&!autoResident&&SplitBox.IsChecked!=true)return true;
+        SetStatus("Accelerated verification preview requires continuous CPU encoding. Turn off experimental split.","가속 검증 미리보기는 연속 CPU 압축 전용입니다. 실험적 분할 압축을 해제하세요.");return false;
+    }
+    private async Task SaveAndEncodeAsync(string? backend,bool resident=false,bool? fastOverride=null,bool autoResident=false,bool acceleratedVerification=false)
+    {
+        if(!ValidateEncodingRequest()||!PreviewAllowed(acceleratedVerification,backend,resident,fastOverride,autoResident)||backend is not null&&!HardwareAllowed(backend)||resident&&!ResidentAllowed(backend))return;
         var input=sourcePath!;
         SaveFileDialog dlg;
         try
@@ -623,11 +632,11 @@ public partial class MainWindow : Window
             {SetStatus("Choose a new filename; VANTA does not overwrite existing files.","새 파일 이름을 선택해 주세요. 기존 파일은 덮어쓰지 않습니다.");return;}
         }
         catch(Exception ex){SetStatus(ex.Message);return;}
-        await EncodeToAsync(dlg.FileName,backend,resident,fastOverride,autoResident);
+        await EncodeToAsync(dlg.FileName,backend,resident,fastOverride,autoResident,acceleratedVerification);
     }
-    internal async Task EncodeToAsync(string output,string? hardware=null,bool resident=false,bool? fastOverride=null,bool autoResident=false)
+    internal async Task EncodeToAsync(string output,string? hardware=null,bool resident=false,bool? fastOverride=null,bool autoResident=false,bool acceleratedVerification=false)
     {
-        if(!ValidateEncodingRequest()||hardware is not null&&!HardwareAllowed(hardware)||resident&&!ResidentAllowed(hardware))return;
+        if(!ValidateEncodingRequest()||!PreviewAllowed(acceleratedVerification,hardware,resident,fastOverride,autoResident)||hardware is not null&&!HardwareAllowed(hardware)||resident&&!ResidentAllowed(hardware))return;
         var p=activePlan!;var input=sourcePath!;var resolved=tools!;var stamp=sourceStamp!;
         bool split=SplitBox.IsChecked==true;
         var threads=(ThreadsBox.SelectedItem as ThreadChoice)?.Count;
@@ -635,7 +644,7 @@ public partial class MainWindow : Window
         {SetStatus("Choose a new filename; VANTA does not overwrite existing files.","새 파일 이름을 선택해 주세요. 기존 파일은 덮어쓰지 않습니다.");return;}
         ClearResult();
         bool fastHardware=hardware is not null&&(hardware.EndsWith("_nvenc",StringComparison.Ordinal)||hardware.EndsWith("_qsv",StringComparison.Ordinal))&&(fastOverride??(HardwareFastBox.IsChecked==true));
-        var timingKey=hardware is null?CurrentTimingKey(p):null;
+        var timingKey=hardware is null&&!acceleratedVerification?CurrentTimingKey(p):null;
         using var cts=new CancellationTokenSource();current=cts;encoding=true;
         StartJobProgress(split,hardware is null?"Preparing":"Qualifying hardware");
         HardwareBox.IsEnabled=false;
@@ -652,7 +661,9 @@ public partial class MainWindow : Window
                 jobProgress=x;eta?.Observe(x,jobClock.Elapsed);RefreshJobProgress();
                 var suffix=x.DisplayPercentText is string percent?$" · {percent}":"…";SetStatus(x.Stage+suffix,UiLanguage.Stage(true,x.Stage)+suffix);
             });
-            var report=hardware is null
+            var report=acceleratedVerification
+                ?await VerificationPreview.EncodeAsync(resolved,input,output,p,cts.Token,progress,threads,stamp)
+                :hardware is null
                 ?await Encoder.EncodeAsync(resolved.Ffmpeg,resolved.Ffprobe,input,output,p,cts.Token,progress,experimentalSplit:split,encoderThreads:threads,expectedSource:stamp)
                 :await Encoder.EncodeHardwareTrialAsync(resolved,input,output,p,hardware,cts.Token,progress,stamp,resident,fastHardware,autoResident:autoResident);
             completedOutput=System.IO.Path.GetFullPath(output);completedReport=report;
