@@ -10,6 +10,12 @@ if(args.Length==7&&args[0]=="-v"&&args[1]=="error"&&args[2]=="-show_format"&&arg
         Console.Error.WriteLine("Synthetic error-level probe diagnostic");
     return;
 }
+if(args.Length==4&&args[0]=="--public-motion-fixture")
+{
+    using var motionTimeout=new CancellationTokenSource(TimeSpan.FromMinutes(24));
+    await PublicMotionScreen.RunAsync(args[1],args[2],args[3],motionTimeout.Token);
+    return;
+}
 if(args.Length==4&&args[0]=="--public-confirmation-fixture")
 {
     using var shardTimeout=new CancellationTokenSource(TimeSpan.FromMinutes(28));
