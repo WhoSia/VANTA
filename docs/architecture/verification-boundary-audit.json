@@ -1,0 +1,14 @@
+{
+  "scope": "Actual static source comparison, not a compile or runtime test",
+  "before": "405660b23dfc905197f58501f0e9b46e8f0a5e19",
+  "after": "7d754da54519d98184c226c8f2016c10a73e1381",
+  "method": "Fetch both exact GitHub revisions. Normalize line indentation, map seven legacy boolean references to equivalent resolved policy accessors. Compare full validation block, audio/decode helpers, preflight and publication boundaries. Check no publication calls in extracted verifier and no I/O calls in policy.",
+  "checks": {
+    "verificationStatementsPreserved": true,
+    "audioHashAndStrictDecodeHelperPreserved": true,
+    "preflightGuardsPreserved": true,
+    "publicationBoundaryPreserved": true,
+    "verifierCannotPublish": true,
+    "noProcessInPolicy": true
+  }
+}

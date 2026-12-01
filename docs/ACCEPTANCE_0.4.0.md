@@ -193,3 +193,8 @@ Exact 8a69062 Windows CI 46677748567 success; artifact 15505286607, 320201 bytes
 ## Completed fd370eb product-preview evidence
 
 Windows 46678941648 success; artifact 15504757872, 320178 bytes SHA256 ca1cf67a29dfc1221eb1ae7239e5c46cc115bab4d70fa5eab51ab0eeabb9d673. Public 46678941881 all four shards succeeded (40 encodes, 20/20 exact and matched, 0/4 strict speed gates). Medians animation 5.2184%, waterfall 4.4536%, screen 6.8009%, drops 4.4132% (drops job 142754566098, 19 rows). These are previously observed short normalized public derivatives, not unseen natural footage. Synthetic 46678941758 job 142754565286 success, 57 rows, 30 uninstrumented plus two traced encodes; 15/15 exact and matched; medians NTSC 720p two audio 20.2838%, mixed HEVC 10.7809%, silent 4K 19.9210%, 2/3 matched speed gates. Keep explicit opt-in; reject universal promotion. Public and synthetic cohorts not pooled. Physical GPU and owner acceptance open. No version change.
+
+
+## 2026-12-02 architecture checkpoint
+
+Exact a2454b9 Windows CI 46681967563 success; artifact 15507406344 320177 bytes SHA256 4daaac75d08c4ce834d6ddc0133d6670d76e146d881a729c72f17ee8e5fab939. Public motion transfer 46681967576 all four shards success, 36 encodes; no custom mode promotion. 7d754da extracts metadata-dependent policy and staged-output verifier, keeps legacy preflight and publication. Six exact-source structural comparisons passed, CI 46683759888 in progress. No version/default change. Owner/physical GPU and representative performance gates open.
