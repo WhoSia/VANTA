@@ -251,3 +251,8 @@ Exact d7c1e9a Windows 46399110767 success; artifact 15367894920 318356 bytes SHA
 ## 2026-12-02 verified batch preview and single preview candidate
 
 577989d exact Windows 46583897909 pass, package 15456896456. Stage 46583897879 job 142424941237 pass: 111 rows, factorial joint 22.8405% vs serial; immutable verifier replay 27 jobs, single median 45.2174%, interleaved median 47.7073%, all replay exact. Preserve repeated evidence without generalizing to all footage. Add single-video explicit accelerated verification via a public facade over the same internal CPU continuous verifier (no Encoder.cs or Batch.cs algorithm change); advanced save action, split/target/CPU-only guards, no ordinary timing update, actual result label and cancellation. Pending exact Windows CI. No 0.5.0 approval. No physical GPU performance or owner acceptance claim.
+
+
+## 2026-12-02 next experiment protocol freeze
+
+Single preview 8a69062 CI 46677748567: desktop/core/WPF/real media steps pass, full run in progress. Predeclare exact-public-API whole-job screen on four previously acquired pinned derivatives; historical NASA access failures remain explicit. See public-preview-protocol.md. No default or version change, no claim of new public results.

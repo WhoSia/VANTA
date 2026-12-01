@@ -21,3 +21,6 @@ Preview is opt-in; normal CPU/GPU actions unchanged. Do not reinterpret a passin
 ## Minimal owner test
 
 Use expendable local clips, no upload. Record exact package commit, FFmpeg pair version, source codec/resolution/duration/audio tracks, actual CPU/GPU route, encoding/validation/total seconds, size and playback outcome. Compare same input and settings with ordinary CPU and explicit accelerated CPU batch, then GPU if available. Distinguish one run from representative speed evidence. Keep previous extraction intact.
+
+
+2026-12-02: single preview WPF real-media smoke passed at 8a69062, full CI still in progress at checkpoint. Freeze public-content preview confirmation before running (research/throughput-loop/public-preview-protocol.md). No owner-PC or physical GPU acceptance.
