@@ -13,6 +13,8 @@ internal static class AccelerationCohortScreen
     internal static async Task RunAsync(string reportPath,CancellationToken ct,string? publicManifest=null,string? publicFixture=null)
     {
         if(publicFixture is not null&&publicManifest is null)throw new ArgumentException("A public fixture requires an explicit manifest.");
+        bool productPreview=Environment.GetEnvironmentVariable("VANTA_PUBLIC_PREVIEW")=="1";
+        if(productPreview&&(publicManifest is null||publicFixture is null))throw new ArgumentException("Product preview confirmation requires a single pinned public fixture.");
         string root=Path.Combine(Path.GetTempPath(),"VANTA-cohort-"+Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(root);
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(reportPath))!);
@@ -24,7 +26,7 @@ internal static class AccelerationCohortScreen
             var ff=await ProcessRunner.RunAsync(tools.Ffmpeg,["-version"],ct);
             var fp=await ProcessRunner.RunAsync(tools.Ffprobe,["-version"],ct);
             Check(ff.ExitCode==0&&fp.ExitCode==0,"Tool versions");
-            Row(new{kind="environment",commit=Environment.GetEnvironmentVariable("GITHUB_SHA"),ffmpeg=ff.Output.Split('\n')[0],ffprobe=fp.Output.Split('\n')[0],ffmpegImageBytes=new FileInfo(tools.Ffmpeg).Length,ffprobeImageBytes=new FileInfo(tools.Ffprobe).Length,ffmpegSha=Hash(tools.Ffmpeg),ffprobeSha=Hash(tools.Ffprobe),cpuCount=Environment.ProcessorCount,resourceScope="direct child only; launchers may hide descendants",pairsPerFixture=5,cohort=publicManifest is null?"synthetic":publicFixture is null?"public-confirmation":"public-confirmation-shard",requestedFixture=publicFixture});
+            Row(new{kind="environment",commit=Environment.GetEnvironmentVariable("GITHUB_SHA"),ffmpeg=ff.Output.Split('\n')[0],ffprobe=fp.Output.Split('\n')[0],ffmpegImageBytes=new FileInfo(tools.Ffmpeg).Length,ffprobeImageBytes=new FileInfo(tools.Ffprobe).Length,ffmpegSha=Hash(tools.Ffmpeg),ffprobeSha=Hash(tools.Ffprobe),cpuCount=Environment.ProcessorCount,resourceScope="direct child only; launchers may hide descendants",pairsPerFixture=5,productPreview,cohort=publicManifest is null?"synthetic":publicFixture is null?"public-confirmation":"public-confirmation-shard",requestedFixture=publicFixture});
             Fixture[] fixtures=[
                 new("ntsc-720p-two-audio",1280,720,"30000/1001",30000d/1001,20,2,"libx264","testsrc2"),
                 new("mixed-1080p-hevc",1920,1080,"30",30,16,1,"libx265","testsrc2"),
@@ -89,7 +91,10 @@ internal static class AccelerationCohortScreen
                     ProcessResourceTrace? trace=traced?ProcessResourceTrace.Begin():null;
                     try
                     {
-                        var result=await Encoder.EncodeResearchAsync(tools.Ffmpeg,tools.Ffprobe,source,output,plan,ct,encoderThreads:4,singleDecodeValidation:candidate,interleavedAudioValidation:candidate&&f.Tracks>0);
+                        var result=productPreview
+                            ?candidate?await VerificationPreview.EncodeAsync(tools,source,output,plan,ct,encoderThreads:4):await Encoder.EncodeAsync(tools.Ffmpeg,tools.Ffprobe,source,output,plan,ct,encoderThreads:4)
+                            :await Encoder.EncodeResearchAsync(tools.Ffmpeg,tools.Ffprobe,source,output,plan,ct,encoderThreads:4,singleDecodeValidation:candidate,interleavedAudioValidation:candidate&&f.Tracks>0);
+                        if(productPreview)Check(result.SingleDecodeValidation==candidate&&result.HardwareEncoder is null&&result.RequestedEncoderThreads==4,"Unexpected product preview route");
                         if(trace is not null)
                         {
                             var rows=trace.Snapshot();
@@ -104,7 +109,7 @@ internal static class AccelerationCohortScreen
                         if(!hit){q=await PublicCorpusScreen.Quality(tools,source,output,details.Info.Fps,ct);memo.Add(sha,q);}
                         Check(q.Frames==clock.Count,"Independent decoded source count mismatch");
                         Check(Hash(source)==inputSha,"Source bytes changed");
-                        Row(new{kind=traced?"traced-trial":"trial",id=f.Id,rep,candidate,seconds=result.Total.TotalSeconds,encoding=result.Encoding.TotalSeconds,validation=result.Validation.TotalSeconds,bytes=result.OutputBytes,sha,qualityCacheHit=hit,q.Frames,q.Mean,q.WorstSecond,q.P05,pending=result.InterleavedAudioPeakPending});
+                        Row(new{kind=traced?"traced-trial":"trial",id=f.Id,rep,candidate,seconds=result.Total.TotalSeconds,encoding=result.Encoding.TotalSeconds,validation=result.Validation.TotalSeconds,bytes=result.OutputBytes,sha,qualityCacheHit=hit,q.Frames,q.Mean,q.WorstSecond,q.P05,pending=result.InterleavedAudioPeakPending,fallback=result.InterleavedAudioFallbackUsed,productPreview});
                         return new(result.Total.TotalSeconds,result.OutputBytes,sha,q.Frames,q.Mean,q.WorstSecond,q.P05);
                     }
                     finally{trace?.Dispose();if(File.Exists(output))File.Delete(output);}
@@ -122,9 +127,10 @@ internal static class AccelerationCohortScreen
                     Row(new{kind="pair",id=f.Id,rep,matched=comparable,exact=same,byteDelta=delta,meanSsimDelta=b.Mean-a.Mean,worstSecondDelta=b.Worst-a.Worst,timeReduction=reduction});
                 }
                 double median=reductions.Order().ElementAt(2);
-                bool screeningGate=matched==5&&median>=.15;
+                bool matchedScreen=matched==5&&median>=.15;
+                bool screeningGate=matchedScreen&&(!productPreview||exact==5);
                 if(screeningGate)qualified++;
-                Row(new{kind="fixture-summary",id=f.Id,matched,exact,median,min=reductions.Min(),max=reductions.Max(),screeningGate,interpretation=isPublic?"previously observed public derivative confirmation, not unseen content or release authorization":"fixture-level synthetic screen only, not release authorization"});
+                Row(new{kind="fixture-summary",id=f.Id,matched,exact,median,min=reductions.Min(),max=reductions.Max(),matchedScreen,screeningGate,productPreview,interpretation=isPublic?"previously observed public derivative confirmation, not unseen content or release authorization":"fixture-level synthetic screen only, not release authorization"});
                 // Trace separately, not part of the five uninstrumented pairs.
                 if(f.Tracks==2){await Run(false,5,true);await Run(true,5,true);}
                 completed++;
