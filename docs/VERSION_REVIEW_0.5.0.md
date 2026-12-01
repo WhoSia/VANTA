@@ -26,3 +26,8 @@ Use expendable local clips, no upload. Record exact package commit, FFmpeg pair 
 2026-12-02: single preview WPF real-media smoke passed at 8a69062, full CI still in progress at checkpoint. Freeze public-content preview confirmation before running (research/throughput-loop/public-preview-protocol.md). No owner-PC or physical GPU acceptance.
 
 First public product preview shard animation-bbb 5/5 exact and matched, median 5.2184% below 15% whole-job gate; no promotion. Remaining three shards not yet adjudicated. Actual physical GPU remains open.
+
+
+## Completed fd370eb product-preview evidence
+
+Windows 46678941648 success; artifact 15504757872, 320178 bytes SHA256 ca1cf67a29dfc1221eb1ae7239e5c46cc115bab4d70fa5eab51ab0eeabb9d673. Public 46678941881 all four shards succeeded (40 encodes, 20/20 exact and matched, 0/4 strict speed gates). Medians animation 5.2184%, waterfall 4.4536%, screen 6.8009%, drops 4.4132% (drops job 142754566098, 19 rows). These are previously observed short normalized public derivatives, not unseen natural footage. Synthetic 46678941758 job 142754565286 success, 57 rows, 30 uninstrumented plus two traced encodes; 15/15 exact and matched; medians NTSC 720p two audio 20.2838%, mixed HEVC 10.7809%, silent 4K 19.9210%, 2/3 matched speed gates. Keep explicit opt-in; reject universal promotion. Public and synthetic cohorts not pooled. Physical GPU and owner acceptance open. No version change.

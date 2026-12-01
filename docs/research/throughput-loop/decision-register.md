@@ -274,3 +274,8 @@ waterfall-portrait: exact fd370eb run 46678941881 job 142754565863 success; ten 
 screen-recording: exact fd370eb run 46678941881 job 142754566003 success; ten encodes, 5/5 exact, 5/5 matched, median 6.8009%, range 5.0086% to 38.5443%, strict speed gate false. Preserve raw 19 rows.
 
 Slow-motion drops shard remains in progress at observation. No aggregate gate or version promotion. These are normalized public-content derivatives, not unseen natural footage or native compatibility evidence.
+
+
+## Completed fd370eb product-preview evidence
+
+Windows 46678941648 success; artifact 15504757872, 320178 bytes SHA256 ca1cf67a29dfc1221eb1ae7239e5c46cc115bab4d70fa5eab51ab0eeabb9d673. Public 46678941881 all four shards succeeded (40 encodes, 20/20 exact and matched, 0/4 strict speed gates). Medians animation 5.2184%, waterfall 4.4536%, screen 6.8009%, drops 4.4132% (drops job 142754566098, 19 rows). These are previously observed short normalized public derivatives, not unseen natural footage. Synthetic 46678941758 job 142754565286 success, 57 rows, 30 uninstrumented plus two traced encodes; 15/15 exact and matched; medians NTSC 720p two audio 20.2838%, mixed HEVC 10.7809%, silent 4K 19.9210%, 2/3 matched speed gates. Keep explicit opt-in; reject universal promotion. Public and synthetic cohorts not pooled. Physical GPU and owner acceptance open. No version change.
