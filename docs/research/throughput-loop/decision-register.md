@@ -266,3 +266,11 @@ Exact fd370eb public-preview workflow 46678941881 queued, synthetic cohort 46678
 ## Single preview verified; first public preview shard adjudicated
 
 Exact 8a69062 Windows 46677748567 success; artifact 15505286607 (320201 bytes, SHA256 da0cdda7c1a6824441a7bab825fd582d33fc545f6cb028a5b7c77f0a374a24f4). Public fd370eb 46678941881 animation-bbb job 142754565601 success, 19 COHORT rows, ten actual encodes. 5/5 exact and symmetric matched, median whole-job reduction 5.2184%, min -3.4555%, max 7.0253%. No speed gate. Source 7s 1280x720 24fps 1 AAC, ordinal-CFR derivative. FFmpeg9.1, 4 requested threads, H264 fast 1261003 bps. Negative result retained. Other three shards not yet complete; no aggregate result. No default/version change.
+
+
+## Additional completed public preview shards
+
+waterfall-portrait: exact fd370eb run 46678941881 job 142754565863 success; ten encodes, 5/5 exact, 5/5 matched, median 4.4536%, range 3.7189% to 11.4763%, strict speed gate false. Preserve raw 19 rows.
+screen-recording: exact fd370eb run 46678941881 job 142754566003 success; ten encodes, 5/5 exact, 5/5 matched, median 6.8009%, range 5.0086% to 38.5443%, strict speed gate false. Preserve raw 19 rows.
+
+Slow-motion drops shard remains in progress at observation. No aggregate gate or version promotion. These are normalized public-content derivatives, not unseen natural footage or native compatibility evidence.
