@@ -131,6 +131,7 @@ static void Check(bool condition,string message) { if(!condition) throw new Exce
 static string Hash(string path) { using var s=File.OpenRead(path); return Convert.ToHexString(SHA256.HashData(s)); }
 try
 {
+    VerificationPolicyScreen.Run();
     await BoundedTextScreen.RunAsync();
     var resolved=await Toolchain.DiscoverAsync(ct);
     Check(Path.IsPathFullyQualified(resolved.Ffmpeg)&&Path.IsPathFullyQualified(resolved.Ffprobe)&&resolved.Codecs.Contains("libx264")&&resolved.Codecs.Contains("libx265"),"Toolchain resolution");
