@@ -15,3 +15,8 @@ Per source: five counterbalanced pairs; same fixed ABR plan, original dimensions
 ## Product acceptance
 
 Single preview CI 46677748567: WPF real media passed, integration and packaging not yet complete at this checkpoint. User-PC test remains open. 0.5.0 proposal remains unapproved. Separate experimental verification mode is not default. Keep evidence and derived claims scoped to source, machine, codec and measurement endpoint.
+
+
+## Post-run audit
+
+Extract each named shard into its own directory under a common evidence root, then from the repository root run `python docs/research/throughput-loop/scripts/aggregate-public-preview.py EVIDENCE_ROOT --commit fd370eb4abfdae5aa00e2c02ad1859efc2d81bf7`. The auditor requires all four named outputs, validates pinned original and derivative identities in reports, exact run commit and product lane, recomputes five pair gates and summaries. Missing/invalid shard returns nonzero; insufficient speed is distinct from invalid evidence. The script does not re-decode media or authenticate logs. `python docs/research/throughput-loop/scripts/test_aggregate_public_preview.py` exercises synthetic controls only.

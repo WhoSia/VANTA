@@ -256,3 +256,8 @@ Exact d7c1e9a Windows 46399110767 success; artifact 15367894920 318356 bytes SHA
 ## 2026-12-02 next experiment protocol freeze
 
 Single preview 8a69062 CI 46677748567: desktop/core/WPF/real media steps pass, full run in progress. Predeclare exact-public-API whole-job screen on four previously acquired pinned derivatives; historical NASA access failures remain explicit. See public-preview-protocol.md. No default or version change, no claim of new public results.
+
+
+## Public-preview execution and evidence audit
+
+Exact fd370eb public-preview workflow 46678941881 queued, synthetic cohort 46678941758 in progress, Windows 46678941648 pending. Prior single-preview 46677748567 still in progress at observation; no completed package yet. New four-shard product API experiment predeclared in 437eeb6, comparator 09e2f3e, workflow fd370eb. Add reported-evidence auditor (local Python 3.13.5: py_compile, valid synthetic case, eight invalid cases, missing-shard aggregate all passed); local script SHA256 b7b234af2bb171a8f910cd8d86689e827e4497ad03701e7c4e0a49702fc51d1a. No actual public media result yet. Auditor recomputes paired summary and strict gates from logs, not independent verification of artifact media bytes. No release authorization.
