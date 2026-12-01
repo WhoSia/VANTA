@@ -348,6 +348,27 @@ internal static class DesktopSmoke
                 Check(Get<TextBlock>(reopened,"BatchPreflightText").Text.StartsWith("Before start ≈ "),"Restoring matching settings restores references");
                 Get<ComboBox>(reopened,"LanguageBox").SelectedIndex=1;
                 Check(Get<TextBlock>(reopened,"BatchPreflightText").Text.StartsWith("시작 전 예상 ≈ "),"Preflight ETA localizes");
+                var preview=Get<Button>(reopened,"BatchVerificationPreviewButton");
+                Check(preview.IsEnabled,"Ready queue enables explicit CPU verification preview");
+                var previewRun=reopened.StartAsync(acceleratedVerification:true);
+                Check(!preview.IsEnabled&&!Get<Button>(reopened,"StartButton").IsEnabled,"Preview locks both start actions");
+                Check(Get<TextBlock>(reopened,"BatchEtaText").Text.Contains("일반 압축 참고값 미적용"),"Preview excludes ordinary timings");
+                await previewRun;
+                Check(Get<TextBlock>(reopened,"Summary").Text.Contains("완료 2"),"Preview produces verified outputs");
+                foreach(var item in Get<DataGrid>(reopened,"Queue").Items)
+                {
+                    var report=item.GetType().GetProperty("Report")?.GetValue(item) as EncodeReport;
+                    Check(report is not null&&report.SingleDecodeValidation&&report.HardwareEncoder is null,"Explicit preview actually uses CPU combined verifier");
+                    var path=(string)item.GetType().GetProperty("Output")!.GetValue(item)!;
+                    Check(File.Exists(path),"Preview published output exists");
+                }
+                Check(batchHistory.Count==2,"Preview does not contaminate ordinary timing history");
+                var canceledSource=Path.Combine(root,"preview cancel.mp4");File.Copy(source,canceledSource);
+                await reopened.AddAsync([canceledSource]);
+                var canceledPreview=reopened.StartAsync(acceleratedVerification:true);
+                Get<Button>(reopened,"CancelButton").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                await canceledPreview;
+                Check(!File.Exists(Path.Combine(root,"preview cancel_vanta.mp4"))&&!Directory.EnumerateFileSystemEntries(root,".vanta-*").Any(),"Canceled preview leaves no staged output");
             }
             finally{reopened.Close();}
             File.Delete(output);

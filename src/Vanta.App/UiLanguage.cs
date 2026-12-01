@@ -119,6 +119,8 @@ internal static class UiLanguage
         ("Ui111","Restore balanced defaults","균형 기본값 복원"),
         ("Ui112","Research / diagnostics (optional)","연구·진단 도구 (선택)"),
         ("Ui113","For development measurements only. Choose a device in GPU settings first. Not required for compression.","개발 성능 측정 전용입니다. 먼저 GPU 설정에서 장치를 선택하세요. 일반 압축에는 필요하지 않습니다."),
+        ("Ui114","CPU compression · accelerated verification (preview)","CPU 압축 · 가속 검증 (미리보기)"),
+        ("Ui115","Combines strict decode and timeline checks, preserves source and audio checks. Experimental; speed varies. Standard compression remains unchanged.","전체 디코딩과 시간축 검사를 통합하며 원본·오디오 검사는 유지합니다. 실험 기능이며 속도는 달라질 수 있습니다. 일반 압축은 변경되지 않습니다."),
         ("Ui071","One MP4 per ready video; original files are preserved. Individual settings override the shared preset.","준비된 영상마다 별도 MP4를 저장합니다. 원본은 유지되며 개별 설정이 공통 프리셋보다 우선합니다."),
     ];
     public static string Text(bool korean,string en,string ko)=>korean?ko:en;

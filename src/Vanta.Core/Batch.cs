@@ -29,6 +29,10 @@ public static class BatchEncoder
 {
     public static Task<IReadOnlyList<BatchUpdate>> RunAsync(Toolchain tools,IReadOnlyList<BatchJob> jobs,int parallelism,IProgress<BatchUpdate> progress,CancellationToken ct=default,int? totalEncoderThreads=null)
         =>RunCoreAsync(tools,jobs,parallelism,progress,ct,totalEncoderThreads,false);
+    // Explicit opt-in preview, never selected by ordinary RunAsync. Keeps all
+    // publication/source guards and strict full decoded timestamp checks.
+    public static Task<IReadOnlyList<BatchUpdate>> RunAcceleratedVerificationPreviewAsync(Toolchain tools,IReadOnlyList<BatchJob> jobs,int parallelism,IProgress<BatchUpdate> progress,CancellationToken ct=default,int? totalEncoderThreads=null)
+        =>RunCoreAsync(tools,jobs,parallelism,progress,ct,totalEncoderThreads,false,combinedValidation:true);
     // Same admission and thread requests as the production two-worker policy;
     // only the verifier changes. Research-only until paired evidence supports it.
     internal static Task<IReadOnlyList<BatchUpdate>> RunParallelCombinedResearchAsync(Toolchain tools,IReadOnlyList<BatchJob> jobs,IProgress<BatchUpdate> progress,CancellationToken ct,int totalEncoderThreads)

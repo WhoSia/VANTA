@@ -1,0 +1,23 @@
+# VANTA 0.5.0 — proposed milestone, not approved
+
+Proposed subtitle: **Verified Acceleration & Everyday Workflow**. No version files, tags or releases changed. The owner asked to consider promotion on 2026-12-01 KST.
+
+## Decision
+
+Finish 0.4.0 first as a usable preview. The project has shifted from segmented encoding experiments toward ordinary CPU/GPU workflows. A 0.5.0 milestone is justified if that shift results in validated user-facing acceleration, not by commit count or research-only timing.
+
+| Gate | Current evidence | Required before approval |
+|---|---|---|
+| Exact Windows package | d7c1e9a CI 46399110767 pass | New preview candidate exact CI, installation and real-media smoke |
+| Safe explicit acceleration | 27 fixed-output validation jobs, unchanged hashes | Preview path tests, canceled/failed output not published, audio/timeline controls |
+| Whole-job gain | A/A/B 17.11% median, exact gate failed | Representative full-job comparison under predeclared gates; no general default if gate fails |
+| Real hardware | GPU guidance and refusal tests, no device throughput | Owner Intel QSV run with observed route, encoding/validation time and size |
+| Real sources | Synthetic evidence and incomplete public acquisition | Pinned lawful natural clips including differing content and audio, report missing cases |
+| Owner usability | Prior resize positive; full compression unreported | Fresh package, single + batch + cancel/retry, 125/150% layout, actual output playback |
+| Distribution | Framework-dependent portable zip | Preserve small package, accurate dependency check and rollback reference |
+
+Preview is opt-in; normal CPU/GPU actions unchanged. Do not reinterpret a passing CI as a product speed claim. If representative performance misses threshold, retain explicit experimental mode or remove it from release scope. Ask owner for separate version approval only after evidence is available.
+
+## Minimal owner test
+
+Use expendable local clips, no upload. Record exact package commit, FFmpeg pair version, source codec/resolution/duration/audio tracks, actual CPU/GPU route, encoding/validation/total seconds, size and playback outcome. Compare same input and settings with ordinary CPU and explicit accelerated CPU batch, then GPU if available. Distinguish one run from representative speed evidence. Keep previous extraction intact.
