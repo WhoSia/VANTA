@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Diagnostics;
 namespace Vanta.Core;
 internal enum MotionSearchMode { Default, Diamond, DiamondSubme1 }
@@ -101,17 +100,9 @@ public static class Encoder
         // ABR estimate only; CRF research has no bitrate-derived size contract.
         using var reservation=researchCrf.HasValue?null:ScratchBudget.Shared.Reserve(dir,plan.EstimateBytes(source),experimentalSplit);
         var temp=Path.Combine(dir,$".vanta-{Guid.NewGuid():N}.mp4");
-        var common=new List<string>{"-hide_banner","-nostdin","-n","-xerror"};
-        common.AddRange(HardwareEncoderPolicy.InputArguments(gpuResident,researchHardwareEncoder,source.Codec,qsvAsyncDepth));
-        common.AddRange(["-i",input,"-map","0:V:0"]);
-        if(researchHardwareEncoder is null)common.AddRange(["-c:v",plan.Codec,"-preset",plan.Preset,researchCrf.HasValue?"-crf":"-b:v",(researchCrf.HasValue?(long)researchCrf.Value:plan.VideoBitsPerSecond).ToString(CultureInfo.InvariantCulture)]);
-        else common.AddRange(HardwareEncoderPolicy.Arguments(researchHardwareEncoder,plan,gpuResident,fastHardware,qsvAsyncDepth));
-        if(motionSearch!=MotionSearchMode.Default)common.AddRange(["-x264-params",motionSearch==MotionSearchMode.Diamond?"me=dia":"me=dia:subme=1"]);
-        if(tenBitSdr)common.AddRange(["-pix_fmt","yuv420p10le","-profile:v","main10"]);
-        common.AddRange(["-fps_mode","passthrough"]);
-        if(encoderThreads is int threads)common.AddRange(["-threads",threads.ToString(CultureInfo.InvariantCulture)]);
-        if(gpuResident)common.AddRange(HardwareEncoderPolicy.ResidentFilter(plan,researchHardwareEncoder!,source.Height));
-        else if(plan.Height!=source.Height) common.AddRange(["-vf",$"scale=-2:{plan.Height}"]);
+        var command=researchHardwareEncoder is null
+            ?ContinuousEncodeCommand.Software(input,plan,source.Height,encoderThreads,researchCrf,motionSearch,tenBitSdr)
+            :ContinuousEncodeCommand.Hardware(input,plan,source.Codec,source.Height,researchHardwareEncoder,gpuResident,fastHardware,qsvAsyncDepth);
         var preparation=Lap();
         try
         {
@@ -125,13 +116,11 @@ public static class Encoder
             }
             else
             {
-            var args=new List<string>(common);
-            args.AddRange(["-map","0:a?","-c:a","copy","-tag:v",plan.Codec=="libx265"?"hvc1":"avc1","-movflags","+faststart",temp]);
-            args.InsertRange(0,["-progress","pipe:1","-nostats","-loglevel","error"]);
-            progress?.Report(new("Encoding",0));
-            var parser=new ProgressParser(source.Seconds,progress);
-            var encoded=await ProcessRunner.RunAsync(ffmpeg,args,ct,parser.Read);
-            if(encoded.ExitCode!=0||!string.IsNullOrWhiteSpace(encoded.Error))throw new InvalidOperationException("Encoding failed: "+encoded.Error);
+                var args=command.ForStagingOutput(temp);
+                progress?.Report(new("Encoding",0));
+                var parser=new ProgressParser(source.Seconds,progress);
+                var encoded=await ProcessRunner.RunAsync(ffmpeg,args,ct,parser.Read);
+                if(encoded.ExitCode!=0||!string.IsNullOrWhiteSpace(encoded.Error))throw new InvalidOperationException("Encoding failed: "+encoded.Error);
             }
             var encoding=Lap();
             TimeSpan admissionWait=TimeSpan.Zero;
