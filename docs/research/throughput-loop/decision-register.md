@@ -289,3 +289,13 @@ animation-bbb: baseline validation share 29.25%; validation-stage reduction 19.6
 waterfall-portrait: baseline validation share 29.61%; validation-stage reduction 15.44%; whole-job median 4.45%; observed validation contribution 4.53 percentage points; encoding 0.22 pp; residual 0.00 pp.
 screen-recording: baseline validation share 19.61%; validation-stage reduction 29.56%; whole-job median 6.80%; observed validation contribution 5.84 percentage points; encoding 1.43 pp; residual 0.03 pp.
 slow-motion-drops: baseline validation share 18.14%; validation-stage reduction 27.08%; whole-job median 4.41%; observed validation contribution 4.88 percentage points; encoding -0.38 pp; residual 0.01 pp.
+
+
+## 2026-12-02 public motion transfer completed
+
+Exact a2454b9 public motion transfer run 46681967576 succeeded all four shards (36 encodes; 36 comparisons; 96 log rows). No universal motion setting, no default change. Veryfast -> subme1 meets 3/3 matched and >=15% median on drops only; superfast is faster there (35.03% vs 27.07%), so subme1 has no matched speed advantage over superfast in this cohort. Waterfall speed gains fail quality/size matching. These are known normalized public derivatives, not held-out footage. Preserve every pair.
+
+- animation-bbb: veryfast->subme1: 10.58%, 3/3 matched; veryfast->superfast: 12.45%, 0/3 matched; superfast->subme1: -3.08%, 0/3 matched
+- waterfall-portrait: veryfast->subme1: 15.73%, 0/3 matched; veryfast->superfast: 23.34%, 0/3 matched; superfast->subme1: -8.42%, 3/3 matched
+- screen-recording: veryfast->subme1: 9.90%, 3/3 matched; veryfast->superfast: 6.25%, 0/3 matched; superfast->subme1: 0.59%, 0/3 matched
+- slow-motion-drops: veryfast->subme1: 27.07%, 3/3 matched; veryfast->superfast: 35.03%, 3/3 matched; superfast->subme1: -9.45%, 3/3 matched

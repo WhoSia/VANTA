@@ -1,0 +1,355 @@
+{
+  "commit": "a2454b94b4694cfa88ae3bda2bb30eff235d4650",
+  "run": 46681967576,
+  "job": 142765486861,
+  "rows": [
+    {
+      "kind": "environment",
+      "commit": "a2454b94b4694cfa88ae3bda2bb30eff235d4650",
+      "ffmpeg": "ffmpeg version 9.1-essentials_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers\r",
+      "ffmpegSha": "ED8F66CB877087A96F5BBB40A2944F0E764F2AD8870D5CB647360D912E62BC07",
+      "ffprobeSha": "DF0199F606FAA88E9AD192732A7C3987ACFB647663534C297772E17730611A08",
+      "cpus": 4
+    },
+    {
+      "kind": "fixture",
+      "id": "screen-recording",
+      "sourceSha": "C8B36701157371FDD3D61DC818BA53DCE95509F8BAC8E165F49F3549FECBF91E",
+      "rawSha": "65e3e0f6b6f5dee946c0cc5324f735b32e5a7ed5dabbc1f32dcefd7c52c74b7a",
+      "Width": 1280,
+      "Height": 720,
+      "Fps": 30,
+      "Seconds": 12,
+      "AudioTracks": 1,
+      "frames": 360,
+      "rate": 670527,
+      "threads": 4,
+      "origin": "normalized-public"
+    },
+    {
+      "kind": "trial",
+      "id": "screen-recording",
+      "rep": 0,
+      "mode": "veryfast",
+      "trial": {
+        "Seconds": 2.5610916,
+        "Encoding": 1.412681,
+        "Bytes": 750792,
+        "Mean": 0.9924630305555554,
+        "Worst": 0.9738976333333331,
+        "Frames": 360,
+        "Sha": "7434B80C5FA0F0D540982074F52B4BD4E549A674D6471839B9B3D56CF363A806"
+      },
+      "qualityCacheHit": false
+    },
+    {
+      "kind": "trial",
+      "id": "screen-recording",
+      "rep": 0,
+      "mode": "subme1",
+      "trial": {
+        "Seconds": 2.1660625,
+        "Encoding": 1.0877195,
+        "Bytes": 753731,
+        "Mean": 0.9916201805555543,
+        "Worst": 0.9706271666666667,
+        "Frames": 360,
+        "Sha": "3CD7E0AFEDD3463AE5A41D8AA489BB64C9531DE8D8539596079E5838B09594D3"
+      },
+      "qualityCacheHit": false
+    },
+    {
+      "kind": "trial",
+      "id": "screen-recording",
+      "rep": 0,
+      "mode": "superfast",
+      "trial": {
+        "Seconds": 2.4010745,
+        "Encoding": 1.128243,
+        "Bytes": 851708,
+        "Mean": 0.9887002361111115,
+        "Worst": 0.9414447000000001,
+        "Frames": 360,
+        "Sha": "6CAA4C1C0AB88E5AE39F11F495D2F4B9AC3CA2FB56A3F75F983D5299E8049275"
+      },
+      "qualityCacheHit": false
+    },
+    {
+      "kind": "pair",
+      "id": "screen-recording",
+      "rep": 0,
+      "anchor": "veryfast",
+      "candidate": "subme1",
+      "matched": true,
+      "directional": true,
+      "exact": false,
+      "byteDelta": 0.003914532919903291,
+      "meanDelta": -0.0008428500000010608,
+      "worstDelta": -0.003270466666666416,
+      "encodingReduction": 0.2300317623016096,
+      "timeReduction": 0.15424247223332443
+    },
+    {
+      "kind": "pair",
+      "id": "screen-recording",
+      "rep": 0,
+      "anchor": "veryfast",
+      "candidate": "superfast",
+      "matched": false,
+      "directional": false,
+      "exact": false,
+      "byteDelta": 0.13441272682713712,
+      "meanDelta": -0.00376279444444394,
+      "worstDelta": -0.03245293333333299,
+      "encodingReduction": 0.20134623457100365,
+      "timeReduction": 0.06248003780887812
+    },
+    {
+      "kind": "pair",
+      "id": "screen-recording",
+      "rep": 0,
+      "anchor": "superfast",
+      "candidate": "subme1",
+      "matched": false,
+      "directional": true,
+      "exact": false,
+      "byteDelta": -0.11503590432401711,
+      "meanDelta": 0.002919944444442879,
+      "worstDelta": 0.029182466666666573,
+      "encodingReduction": 0.035917351138008535,
+      "timeReduction": 0.09787784593939097
+    },
+    {
+      "kind": "trial",
+      "id": "screen-recording",
+      "rep": 1,
+      "mode": "subme1",
+      "trial": {
+        "Seconds": 2.1612656,
+        "Encoding": 1.087946,
+        "Bytes": 753731,
+        "Mean": 0.9916201805555543,
+        "Worst": 0.9706271666666667,
+        "Frames": 360,
+        "Sha": "3CD7E0AFEDD3463AE5A41D8AA489BB64C9531DE8D8539596079E5838B09594D3"
+      },
+      "qualityCacheHit": true
+    },
+    {
+      "kind": "trial",
+      "id": "screen-recording",
+      "rep": 1,
+      "mode": "superfast",
+      "trial": {
+        "Seconds": 2.1374085,
+        "Encoding": 1.065094,
+        "Bytes": 851708,
+        "Mean": 0.9887002361111115,
+        "Worst": 0.9414447000000001,
+        "Frames": 360,
+        "Sha": "6CAA4C1C0AB88E5AE39F11F495D2F4B9AC3CA2FB56A3F75F983D5299E8049275"
+      },
+      "qualityCacheHit": true
+    },
+    {
+      "kind": "trial",
+      "id": "screen-recording",
+      "rep": 1,
+      "mode": "veryfast",
+      "trial": {
+        "Seconds": 2.2765701,
+        "Encoding": 1.2063871,
+        "Bytes": 750792,
+        "Mean": 0.9924630305555554,
+        "Worst": 0.9738976333333331,
+        "Frames": 360,
+        "Sha": "7434B80C5FA0F0D540982074F52B4BD4E549A674D6471839B9B3D56CF363A806"
+      },
+      "qualityCacheHit": true
+    },
+    {
+      "kind": "pair",
+      "id": "screen-recording",
+      "rep": 1,
+      "anchor": "veryfast",
+      "candidate": "subme1",
+      "matched": true,
+      "directional": true,
+      "exact": false,
+      "byteDelta": 0.003914532919903291,
+      "meanDelta": -0.0008428500000010608,
+      "worstDelta": -0.003270466666666416,
+      "encodingReduction": 0.09817835419493448,
+      "timeReduction": 0.05064834155557063
+    },
+    {
+      "kind": "pair",
+      "id": "screen-recording",
+      "rep": 1,
+      "anchor": "veryfast",
+      "candidate": "superfast",
+      "matched": false,
+      "directional": false,
+      "exact": false,
+      "byteDelta": 0.13441272682713712,
+      "meanDelta": -0.00376279444444394,
+      "worstDelta": -0.03245293333333299,
+      "encodingReduction": 0.11712086443895164,
+      "timeReduction": 0.06112774651656894
+    },
+    {
+      "kind": "pair",
+      "id": "screen-recording",
+      "rep": 1,
+      "anchor": "superfast",
+      "candidate": "subme1",
+      "matched": false,
+      "directional": true,
+      "exact": false,
+      "byteDelta": -0.11503590432401711,
+      "meanDelta": 0.002919944444442879,
+      "worstDelta": 0.029182466666666573,
+      "encodingReduction": -0.021455383280724716,
+      "timeReduction": -0.011161694173107417
+    },
+    {
+      "kind": "trial",
+      "id": "screen-recording",
+      "rep": 2,
+      "mode": "superfast",
+      "trial": {
+        "Seconds": 2.1583473,
+        "Encoding": 1.0646844,
+        "Bytes": 851708,
+        "Mean": 0.9887002361111115,
+        "Worst": 0.9414447000000001,
+        "Frames": 360,
+        "Sha": "6CAA4C1C0AB88E5AE39F11F495D2F4B9AC3CA2FB56A3F75F983D5299E8049275"
+      },
+      "qualityCacheHit": true
+    },
+    {
+      "kind": "trial",
+      "id": "screen-recording",
+      "rep": 2,
+      "mode": "veryfast",
+      "trial": {
+        "Seconds": 2.3811608,
+        "Encoding": 1.3120308,
+        "Bytes": 750792,
+        "Mean": 0.9924630305555554,
+        "Worst": 0.9738976333333331,
+        "Frames": 360,
+        "Sha": "7434B80C5FA0F0D540982074F52B4BD4E549A674D6471839B9B3D56CF363A806"
+      },
+      "qualityCacheHit": true
+    },
+    {
+      "kind": "trial",
+      "id": "screen-recording",
+      "rep": 2,
+      "mode": "subme1",
+      "trial": {
+        "Seconds": 2.1455396,
+        "Encoding": 1.0744422,
+        "Bytes": 753731,
+        "Mean": 0.9916201805555543,
+        "Worst": 0.9706271666666667,
+        "Frames": 360,
+        "Sha": "3CD7E0AFEDD3463AE5A41D8AA489BB64C9531DE8D8539596079E5838B09594D3"
+      },
+      "qualityCacheHit": true
+    },
+    {
+      "kind": "pair",
+      "id": "screen-recording",
+      "rep": 2,
+      "anchor": "veryfast",
+      "candidate": "subme1",
+      "matched": true,
+      "directional": true,
+      "exact": false,
+      "byteDelta": 0.003914532919903291,
+      "meanDelta": -0.0008428500000010608,
+      "worstDelta": -0.003270466666666416,
+      "encodingReduction": 0.18108462087932697,
+      "timeReduction": 0.09895224211653397
+    },
+    {
+      "kind": "pair",
+      "id": "screen-recording",
+      "rep": 2,
+      "anchor": "veryfast",
+      "candidate": "superfast",
+      "matched": false,
+      "directional": false,
+      "exact": false,
+      "byteDelta": 0.13441272682713712,
+      "meanDelta": -0.00376279444444394,
+      "worstDelta": -0.03245293333333299,
+      "encodingReduction": 0.18852179384813228,
+      "timeReduction": 0.09357347895194645
+    },
+    {
+      "kind": "pair",
+      "id": "screen-recording",
+      "rep": 2,
+      "anchor": "superfast",
+      "candidate": "subme1",
+      "matched": false,
+      "directional": true,
+      "exact": false,
+      "byteDelta": -0.11503590432401711,
+      "meanDelta": 0.002919944444442879,
+      "worstDelta": 0.029182466666666573,
+      "encodingReduction": -0.009164969450101923,
+      "timeReduction": 0.005934031098702164
+    },
+    {
+      "kind": "comparison-summary",
+      "id": "screen-recording",
+      "anchor": "veryfast",
+      "candidate": "subme1",
+      "pairs": 3,
+      "matched": 3,
+      "directional": 3,
+      "median": 0.09895224211653397,
+      "min": 0.05064834155557063,
+      "max": 0.15424247223332443,
+      "screeningGate": false
+    },
+    {
+      "kind": "comparison-summary",
+      "id": "screen-recording",
+      "anchor": "veryfast",
+      "candidate": "superfast",
+      "pairs": 3,
+      "matched": 0,
+      "directional": 0,
+      "median": 0.06248003780887812,
+      "min": 0.06112774651656894,
+      "max": 0.09357347895194645,
+      "screeningGate": false
+    },
+    {
+      "kind": "comparison-summary",
+      "id": "screen-recording",
+      "anchor": "superfast",
+      "candidate": "subme1",
+      "pairs": 3,
+      "matched": 0,
+      "directional": 3,
+      "median": 0.005934031098702164,
+      "min": -0.011161694173107417,
+      "max": 0.09787784593939097,
+      "screeningGate": false
+    },
+    {
+      "kind": "summary",
+      "id": "screen-recording",
+      "trials": 9,
+      "pairs": 9,
+      "scope": "known public derivatives; no adaptive selector or promotion"
+    }
+  ]
+}

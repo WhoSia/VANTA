@@ -1,0 +1,355 @@
+{
+  "commit": "a2454b94b4694cfa88ae3bda2bb30eff235d4650",
+  "run": 46681967576,
+  "job": 142765486752,
+  "rows": [
+    {
+      "kind": "environment",
+      "commit": "a2454b94b4694cfa88ae3bda2bb30eff235d4650",
+      "ffmpeg": "ffmpeg version 9.1-essentials_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers\r",
+      "ffmpegSha": "ED8F66CB877087A96F5BBB40A2944F0E764F2AD8870D5CB647360D912E62BC07",
+      "ffprobeSha": "DF0199F606FAA88E9AD192732A7C3987ACFB647663534C297772E17730611A08",
+      "cpus": 4
+    },
+    {
+      "kind": "fixture",
+      "id": "animation-bbb",
+      "sourceSha": "2B5FDC079E879A5D819618092C7FC3504BB95CF531A5199BEC5FE71C3E776875",
+      "rawSha": "1a86a4af685a5285d593b7d3ee9d8e23f3c63c5ba3f86bd191c97157c12a237a",
+      "Width": 1280,
+      "Height": 720,
+      "Fps": 24,
+      "Seconds": 7,
+      "AudioTracks": 1,
+      "frames": 168,
+      "rate": 1261003,
+      "threads": 4,
+      "origin": "normalized-public"
+    },
+    {
+      "kind": "trial",
+      "id": "animation-bbb",
+      "rep": 0,
+      "mode": "veryfast",
+      "trial": {
+        "Seconds": 1.4793237,
+        "Encoding": 0.7970613,
+        "Bytes": 1099656,
+        "Mean": 0.9923423392857141,
+        "Worst": 0.9887645833333333,
+        "Frames": 168,
+        "Sha": "A9EF97DDB130681074E0D232D9388698B8A6B42FAB68CDF6188AC8249D308D4D"
+      },
+      "qualityCacheHit": false
+    },
+    {
+      "kind": "trial",
+      "id": "animation-bbb",
+      "rep": 0,
+      "mode": "subme1",
+      "trial": {
+        "Seconds": 1.3227927,
+        "Encoding": 0.6279096,
+        "Bytes": 1097271,
+        "Mean": 0.991386386904762,
+        "Worst": 0.9881459999999999,
+        "Frames": 168,
+        "Sha": "355C6A4976293A802238F01C604D9D90948D3064AB159368B8A2E1C4B55BB496"
+      },
+      "qualityCacheHit": false
+    },
+    {
+      "kind": "trial",
+      "id": "animation-bbb",
+      "rep": 0,
+      "mode": "superfast",
+      "trial": {
+        "Seconds": 1.1838399,
+        "Encoding": 0.5203077,
+        "Bytes": 1161759,
+        "Mean": 0.9902030654761905,
+        "Worst": 0.9853503333333333,
+        "Frames": 168,
+        "Sha": "07DE0F6C202EEF3B3DC3F9B962EF4E687142F7CF3AA3EC9DAA31C8D2F4ADA24F"
+      },
+      "qualityCacheHit": false
+    },
+    {
+      "kind": "pair",
+      "id": "animation-bbb",
+      "rep": 0,
+      "anchor": "veryfast",
+      "candidate": "subme1",
+      "matched": true,
+      "directional": true,
+      "exact": false,
+      "byteDelta": -0.0021688600798794866,
+      "meanDelta": -0.0009559523809521409,
+      "worstDelta": -0.0006185833333334223,
+      "encodingReduction": 0.2122191856510911,
+      "timeReduction": 0.10581254123083406
+    },
+    {
+      "kind": "pair",
+      "id": "animation-bbb",
+      "rep": 0,
+      "anchor": "veryfast",
+      "candidate": "superfast",
+      "matched": false,
+      "directional": false,
+      "exact": false,
+      "byteDelta": 0.05647493397935355,
+      "meanDelta": -0.002139273809523612,
+      "worstDelta": -0.003414249999999952,
+      "encodingReduction": 0.34721745993689557,
+      "timeReduction": 0.19974249043667724
+    },
+    {
+      "kind": "pair",
+      "id": "animation-bbb",
+      "rep": 0,
+      "anchor": "superfast",
+      "candidate": "subme1",
+      "matched": false,
+      "directional": true,
+      "exact": false,
+      "byteDelta": -0.05550893085398956,
+      "meanDelta": 0.001183321428571471,
+      "worstDelta": 0.0027956666666665297,
+      "encodingReduction": -0.20680435826723276,
+      "timeReduction": -0.11737465513706713
+    },
+    {
+      "kind": "trial",
+      "id": "animation-bbb",
+      "rep": 1,
+      "mode": "subme1",
+      "trial": {
+        "Seconds": 1.3795894,
+        "Encoding": 0.65111,
+        "Bytes": 1097271,
+        "Mean": 0.991386386904762,
+        "Worst": 0.9881459999999999,
+        "Frames": 168,
+        "Sha": "355C6A4976293A802238F01C604D9D90948D3064AB159368B8A2E1C4B55BB496"
+      },
+      "qualityCacheHit": true
+    },
+    {
+      "kind": "trial",
+      "id": "animation-bbb",
+      "rep": 1,
+      "mode": "superfast",
+      "trial": {
+        "Seconds": 1.3383958,
+        "Encoding": 0.5770734,
+        "Bytes": 1161759,
+        "Mean": 0.9902030654761905,
+        "Worst": 0.9853503333333333,
+        "Frames": 168,
+        "Sha": "07DE0F6C202EEF3B3DC3F9B962EF4E687142F7CF3AA3EC9DAA31C8D2F4ADA24F"
+      },
+      "qualityCacheHit": true
+    },
+    {
+      "kind": "trial",
+      "id": "animation-bbb",
+      "rep": 1,
+      "mode": "veryfast",
+      "trial": {
+        "Seconds": 1.4664951,
+        "Encoding": 0.789889,
+        "Bytes": 1099656,
+        "Mean": 0.9923423392857141,
+        "Worst": 0.9887645833333333,
+        "Frames": 168,
+        "Sha": "A9EF97DDB130681074E0D232D9388698B8A6B42FAB68CDF6188AC8249D308D4D"
+      },
+      "qualityCacheHit": true
+    },
+    {
+      "kind": "pair",
+      "id": "animation-bbb",
+      "rep": 1,
+      "anchor": "veryfast",
+      "candidate": "subme1",
+      "matched": true,
+      "directional": true,
+      "exact": false,
+      "byteDelta": -0.0021688600798794866,
+      "meanDelta": -0.0009559523809521409,
+      "worstDelta": -0.0006185833333334223,
+      "encodingReduction": 0.17569430641520511,
+      "timeReduction": 0.05926081853256793
+    },
+    {
+      "kind": "pair",
+      "id": "animation-bbb",
+      "rep": 1,
+      "anchor": "veryfast",
+      "candidate": "superfast",
+      "matched": false,
+      "directional": false,
+      "exact": false,
+      "byteDelta": 0.05647493397935355,
+      "meanDelta": -0.002139273809523612,
+      "worstDelta": -0.003414249999999952,
+      "encodingReduction": 0.26942469131738767,
+      "timeReduction": 0.08735064985897323
+    },
+    {
+      "kind": "pair",
+      "id": "animation-bbb",
+      "rep": 1,
+      "anchor": "superfast",
+      "candidate": "subme1",
+      "matched": false,
+      "directional": true,
+      "exact": false,
+      "byteDelta": -0.05550893085398956,
+      "meanDelta": 0.001183321428571471,
+      "worstDelta": 0.0027956666666665297,
+      "encodingReduction": -0.12829667768432929,
+      "timeReduction": -0.030778339262570897
+    },
+    {
+      "kind": "trial",
+      "id": "animation-bbb",
+      "rep": 2,
+      "mode": "superfast",
+      "trial": {
+        "Seconds": 1.2470165,
+        "Encoding": 0.5479155,
+        "Bytes": 1161759,
+        "Mean": 0.9902030654761905,
+        "Worst": 0.9853503333333333,
+        "Frames": 168,
+        "Sha": "07DE0F6C202EEF3B3DC3F9B962EF4E687142F7CF3AA3EC9DAA31C8D2F4ADA24F"
+      },
+      "qualityCacheHit": true
+    },
+    {
+      "kind": "trial",
+      "id": "animation-bbb",
+      "rep": 2,
+      "mode": "veryfast",
+      "trial": {
+        "Seconds": 1.4243538,
+        "Encoding": 0.7832622,
+        "Bytes": 1099656,
+        "Mean": 0.9923423392857141,
+        "Worst": 0.9887645833333333,
+        "Frames": 168,
+        "Sha": "A9EF97DDB130681074E0D232D9388698B8A6B42FAB68CDF6188AC8249D308D4D"
+      },
+      "qualityCacheHit": true
+    },
+    {
+      "kind": "trial",
+      "id": "animation-bbb",
+      "rep": 2,
+      "mode": "subme1",
+      "trial": {
+        "Seconds": 1.2606415,
+        "Encoding": 0.5877168,
+        "Bytes": 1097271,
+        "Mean": 0.991386386904762,
+        "Worst": 0.9881459999999999,
+        "Frames": 168,
+        "Sha": "355C6A4976293A802238F01C604D9D90948D3064AB159368B8A2E1C4B55BB496"
+      },
+      "qualityCacheHit": true
+    },
+    {
+      "kind": "pair",
+      "id": "animation-bbb",
+      "rep": 2,
+      "anchor": "veryfast",
+      "candidate": "subme1",
+      "matched": true,
+      "directional": true,
+      "exact": false,
+      "byteDelta": -0.0021688600798794866,
+      "meanDelta": -0.0009559523809521409,
+      "worstDelta": -0.0006185833333334223,
+      "encodingReduction": 0.24965509633938665,
+      "timeReduction": 0.11493794589518425
+    },
+    {
+      "kind": "pair",
+      "id": "animation-bbb",
+      "rep": 2,
+      "anchor": "veryfast",
+      "candidate": "superfast",
+      "matched": false,
+      "directional": false,
+      "exact": false,
+      "byteDelta": 0.05647493397935355,
+      "meanDelta": -0.002139273809523612,
+      "worstDelta": -0.003414249999999952,
+      "encodingReduction": 0.3004698809670632,
+      "timeReduction": 0.1245036872159151
+    },
+    {
+      "kind": "pair",
+      "id": "animation-bbb",
+      "rep": 2,
+      "anchor": "superfast",
+      "candidate": "subme1",
+      "matched": false,
+      "directional": true,
+      "exact": false,
+      "byteDelta": -0.05550893085398956,
+      "meanDelta": 0.001183321428571471,
+      "worstDelta": 0.0027956666666665297,
+      "encodingReduction": -0.07264131056704914,
+      "timeReduction": -0.010926078363838743
+    },
+    {
+      "kind": "comparison-summary",
+      "id": "animation-bbb",
+      "anchor": "veryfast",
+      "candidate": "subme1",
+      "pairs": 3,
+      "matched": 3,
+      "directional": 3,
+      "median": 0.10581254123083406,
+      "min": 0.05926081853256793,
+      "max": 0.11493794589518425,
+      "screeningGate": false
+    },
+    {
+      "kind": "comparison-summary",
+      "id": "animation-bbb",
+      "anchor": "veryfast",
+      "candidate": "superfast",
+      "pairs": 3,
+      "matched": 0,
+      "directional": 0,
+      "median": 0.1245036872159151,
+      "min": 0.08735064985897323,
+      "max": 0.19974249043667724,
+      "screeningGate": false
+    },
+    {
+      "kind": "comparison-summary",
+      "id": "animation-bbb",
+      "anchor": "superfast",
+      "candidate": "subme1",
+      "pairs": 3,
+      "matched": 0,
+      "directional": 3,
+      "median": -0.030778339262570897,
+      "min": -0.11737465513706713,
+      "max": -0.010926078363838743,
+      "screeningGate": false
+    },
+    {
+      "kind": "summary",
+      "id": "animation-bbb",
+      "trials": 9,
+      "pairs": 9,
+      "scope": "known public derivatives; no adaptive selector or promotion"
+    }
+  ]
+}

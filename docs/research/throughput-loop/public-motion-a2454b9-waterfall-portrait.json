@@ -1,0 +1,355 @@
+{
+  "commit": "a2454b94b4694cfa88ae3bda2bb30eff235d4650",
+  "run": 46681967576,
+  "job": 142765486842,
+  "rows": [
+    {
+      "kind": "environment",
+      "commit": "a2454b94b4694cfa88ae3bda2bb30eff235d4650",
+      "ffmpeg": "ffmpeg version 9.1-essentials_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers\r",
+      "ffmpegSha": "ED8F66CB877087A96F5BBB40A2944F0E764F2AD8870D5CB647360D912E62BC07",
+      "ffprobeSha": "DF0199F606FAA88E9AD192732A7C3987ACFB647663534C297772E17730611A08",
+      "cpus": 4
+    },
+    {
+      "kind": "fixture",
+      "id": "waterfall-portrait",
+      "sourceSha": "6C09556AABCAE462CFF52192E36AAE7AB2E992386E01F5D26447CFEC87C05E97",
+      "rawSha": "b10aebf587f7f64adb76573e9e1fd9904a7a219324f628652138ca090d7289a9",
+      "Width": 720,
+      "Height": 1280,
+      "Fps": 30,
+      "Seconds": 8,
+      "AudioTracks": 1,
+      "frames": 240,
+      "rate": 7322200,
+      "threads": 4,
+      "origin": "normalized-public"
+    },
+    {
+      "kind": "trial",
+      "id": "waterfall-portrait",
+      "rep": 0,
+      "mode": "veryfast",
+      "trial": {
+        "Seconds": 7.6264841,
+        "Encoding": 4.4066905,
+        "Bytes": 7141015,
+        "Mean": 0.9859598166666674,
+        "Worst": 0.9810945999999999,
+        "Frames": 240,
+        "Sha": "3F062B486DAA0A3F7489C12A8682A6D6391E5F022DB8CFEDDC0C657D30B0B2F9"
+      },
+      "qualityCacheHit": false
+    },
+    {
+      "kind": "trial",
+      "id": "waterfall-portrait",
+      "rep": 0,
+      "mode": "subme1",
+      "trial": {
+        "Seconds": 4.7538049,
+        "Encoding": 2.2839366,
+        "Bytes": 7291332,
+        "Mean": 0.978686516666667,
+        "Worst": 0.9738535333333332,
+        "Frames": 240,
+        "Sha": "0B1381F150A9889284C2A4D959425BBBB8782CB1F52040032D04F38A4E4836AA"
+      },
+      "qualityCacheHit": false
+    },
+    {
+      "kind": "trial",
+      "id": "waterfall-portrait",
+      "rep": 0,
+      "mode": "superfast",
+      "trial": {
+        "Seconds": 4.3846138,
+        "Encoding": 1.9144158,
+        "Bytes": 7333678,
+        "Mean": 0.9792862833333337,
+        "Worst": 0.9751177999999998,
+        "Frames": 240,
+        "Sha": "D9C00592CB9CAC0FFCC3C153898B352C7046560833F73715B70E91BFA60A3B6A"
+      },
+      "qualityCacheHit": false
+    },
+    {
+      "kind": "pair",
+      "id": "waterfall-portrait",
+      "rep": 0,
+      "anchor": "veryfast",
+      "candidate": "subme1",
+      "matched": false,
+      "directional": false,
+      "exact": false,
+      "byteDelta": 0.021049808745675413,
+      "meanDelta": -0.007273300000000482,
+      "worstDelta": -0.0072410666666666845,
+      "encodingReduction": 0.48171159286090093,
+      "timeReduction": 0.3766714992561251
+    },
+    {
+      "kind": "pair",
+      "id": "waterfall-portrait",
+      "rep": 0,
+      "anchor": "veryfast",
+      "candidate": "superfast",
+      "matched": false,
+      "directional": false,
+      "exact": false,
+      "byteDelta": 0.026979778084768036,
+      "meanDelta": -0.006673533333333759,
+      "worstDelta": -0.005976800000000115,
+      "encodingReduction": 0.565566086386144,
+      "timeReduction": 0.4250805820207505
+    },
+    {
+      "kind": "pair",
+      "id": "waterfall-portrait",
+      "rep": 0,
+      "anchor": "superfast",
+      "candidate": "subme1",
+      "matched": true,
+      "directional": true,
+      "exact": false,
+      "byteDelta": -0.005774183158846036,
+      "meanDelta": -0.0005997666666667234,
+      "worstDelta": -0.0012642666666665692,
+      "encodingReduction": -0.19302013700471976,
+      "timeReduction": -0.08420150937808946
+    },
+    {
+      "kind": "trial",
+      "id": "waterfall-portrait",
+      "rep": 1,
+      "mode": "subme1",
+      "trial": {
+        "Seconds": 4.7288877,
+        "Encoding": 2.257766,
+        "Bytes": 7291332,
+        "Mean": 0.978686516666667,
+        "Worst": 0.9738535333333332,
+        "Frames": 240,
+        "Sha": "0B1381F150A9889284C2A4D959425BBBB8782CB1F52040032D04F38A4E4836AA"
+      },
+      "qualityCacheHit": true
+    },
+    {
+      "kind": "trial",
+      "id": "waterfall-portrait",
+      "rep": 1,
+      "mode": "superfast",
+      "trial": {
+        "Seconds": 4.3019726,
+        "Encoding": 1.9095978,
+        "Bytes": 7333678,
+        "Mean": 0.9792862833333337,
+        "Worst": 0.9751177999999998,
+        "Frames": 240,
+        "Sha": "D9C00592CB9CAC0FFCC3C153898B352C7046560833F73715B70E91BFA60A3B6A"
+      },
+      "qualityCacheHit": true
+    },
+    {
+      "kind": "trial",
+      "id": "waterfall-portrait",
+      "rep": 1,
+      "mode": "veryfast",
+      "trial": {
+        "Seconds": 5.611828,
+        "Encoding": 3.0972413,
+        "Bytes": 7141015,
+        "Mean": 0.9859598166666674,
+        "Worst": 0.9810945999999999,
+        "Frames": 240,
+        "Sha": "3F062B486DAA0A3F7489C12A8682A6D6391E5F022DB8CFEDDC0C657D30B0B2F9"
+      },
+      "qualityCacheHit": true
+    },
+    {
+      "kind": "pair",
+      "id": "waterfall-portrait",
+      "rep": 1,
+      "anchor": "veryfast",
+      "candidate": "subme1",
+      "matched": false,
+      "directional": false,
+      "exact": false,
+      "byteDelta": 0.021049808745675413,
+      "meanDelta": -0.007273300000000482,
+      "worstDelta": -0.0072410666666666845,
+      "encodingReduction": 0.2710396829591546,
+      "timeReduction": 0.1573355954601603
+    },
+    {
+      "kind": "pair",
+      "id": "waterfall-portrait",
+      "rep": 1,
+      "anchor": "veryfast",
+      "candidate": "superfast",
+      "matched": false,
+      "directional": false,
+      "exact": false,
+      "byteDelta": 0.026979778084768036,
+      "meanDelta": -0.006673533333333759,
+      "worstDelta": -0.005976800000000115,
+      "encodingReduction": 0.38345204166042857,
+      "timeReduction": 0.23340975525265562
+    },
+    {
+      "kind": "pair",
+      "id": "waterfall-portrait",
+      "rep": 1,
+      "anchor": "superfast",
+      "candidate": "subme1",
+      "matched": true,
+      "directional": true,
+      "exact": false,
+      "byteDelta": -0.005774183158846036,
+      "meanDelta": -0.0005997666666667234,
+      "worstDelta": -0.0012642666666665692,
+      "encodingReduction": -0.18232540904686845,
+      "timeReduction": -0.09923705697242236
+    },
+    {
+      "kind": "trial",
+      "id": "waterfall-portrait",
+      "rep": 2,
+      "mode": "superfast",
+      "trial": {
+        "Seconds": 4.692174,
+        "Encoding": 2.0327924,
+        "Bytes": 7333678,
+        "Mean": 0.9792862833333337,
+        "Worst": 0.9751177999999998,
+        "Frames": 240,
+        "Sha": "D9C00592CB9CAC0FFCC3C153898B352C7046560833F73715B70E91BFA60A3B6A"
+      },
+      "qualityCacheHit": true
+    },
+    {
+      "kind": "trial",
+      "id": "waterfall-portrait",
+      "rep": 2,
+      "mode": "veryfast",
+      "trial": {
+        "Seconds": 5.491488,
+        "Encoding": 3.0284166,
+        "Bytes": 7141015,
+        "Mean": 0.9859598166666674,
+        "Worst": 0.9810945999999999,
+        "Frames": 240,
+        "Sha": "3F062B486DAA0A3F7489C12A8682A6D6391E5F022DB8CFEDDC0C657D30B0B2F9"
+      },
+      "qualityCacheHit": true
+    },
+    {
+      "kind": "trial",
+      "id": "waterfall-portrait",
+      "rep": 2,
+      "mode": "subme1",
+      "trial": {
+        "Seconds": 4.6775257,
+        "Encoding": 2.2393809,
+        "Bytes": 7291332,
+        "Mean": 0.978686516666667,
+        "Worst": 0.9738535333333332,
+        "Frames": 240,
+        "Sha": "0B1381F150A9889284C2A4D959425BBBB8782CB1F52040032D04F38A4E4836AA"
+      },
+      "qualityCacheHit": true
+    },
+    {
+      "kind": "pair",
+      "id": "waterfall-portrait",
+      "rep": 2,
+      "anchor": "veryfast",
+      "candidate": "subme1",
+      "matched": false,
+      "directional": false,
+      "exact": false,
+      "byteDelta": 0.021049808745675413,
+      "meanDelta": -0.007273300000000482,
+      "worstDelta": -0.0072410666666666845,
+      "encodingReduction": 0.2605439753566269,
+      "timeReduction": 0.1482225400474334
+    },
+    {
+      "kind": "pair",
+      "id": "waterfall-portrait",
+      "rep": 2,
+      "anchor": "veryfast",
+      "candidate": "superfast",
+      "matched": false,
+      "directional": false,
+      "exact": false,
+      "byteDelta": 0.026979778084768036,
+      "meanDelta": -0.006673533333333759,
+      "worstDelta": -0.005976800000000115,
+      "encodingReduction": 0.328760646735327,
+      "timeReduction": 0.14555508452353905
+    },
+    {
+      "kind": "pair",
+      "id": "waterfall-portrait",
+      "rep": 2,
+      "anchor": "superfast",
+      "candidate": "subme1",
+      "matched": true,
+      "directional": true,
+      "exact": false,
+      "byteDelta": -0.005774183158846036,
+      "meanDelta": -0.0005997666666667234,
+      "worstDelta": -0.0012642666666665692,
+      "encodingReduction": -0.10162793800291658,
+      "timeReduction": 0.003121857799817107
+    },
+    {
+      "kind": "comparison-summary",
+      "id": "waterfall-portrait",
+      "anchor": "veryfast",
+      "candidate": "subme1",
+      "pairs": 3,
+      "matched": 0,
+      "directional": 0,
+      "median": 0.1573355954601603,
+      "min": 0.1482225400474334,
+      "max": 0.3766714992561251,
+      "screeningGate": false
+    },
+    {
+      "kind": "comparison-summary",
+      "id": "waterfall-portrait",
+      "anchor": "veryfast",
+      "candidate": "superfast",
+      "pairs": 3,
+      "matched": 0,
+      "directional": 0,
+      "median": 0.23340975525265562,
+      "min": 0.14555508452353905,
+      "max": 0.4250805820207505,
+      "screeningGate": false
+    },
+    {
+      "kind": "comparison-summary",
+      "id": "waterfall-portrait",
+      "anchor": "superfast",
+      "candidate": "subme1",
+      "pairs": 3,
+      "matched": 3,
+      "directional": 3,
+      "median": -0.08420150937808946,
+      "min": -0.09923705697242236,
+      "max": 0.003121857799817107,
+      "screeningGate": false
+    },
+    {
+      "kind": "summary",
+      "id": "waterfall-portrait",
+      "trials": 9,
+      "pairs": 9,
+      "scope": "known public derivatives; no adaptive selector or promotion"
+    }
+  ]
+}

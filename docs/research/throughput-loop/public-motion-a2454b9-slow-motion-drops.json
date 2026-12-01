@@ -1,0 +1,355 @@
+{
+  "commit": "a2454b94b4694cfa88ae3bda2bb30eff235d4650",
+  "run": 46681967576,
+  "job": 142765487246,
+  "rows": [
+    {
+      "kind": "environment",
+      "commit": "a2454b94b4694cfa88ae3bda2bb30eff235d4650",
+      "ffmpeg": "ffmpeg version 9.1-essentials_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers\r",
+      "ffmpegSha": "ED8F66CB877087A96F5BBB40A2944F0E764F2AD8870D5CB647360D912E62BC07",
+      "ffprobeSha": "DF0199F606FAA88E9AD192732A7C3987ACFB647663534C297772E17730611A08",
+      "cpus": 4
+    },
+    {
+      "kind": "fixture",
+      "id": "slow-motion-drops",
+      "sourceSha": "556F8D6A54E8D5BE3844CABBFB723AE8C8686D4979B490132947B417F7F0021C",
+      "rawSha": "65ce67be523cf97167cc6ff2c3e7ebefd57c6969d26ef4fc4f6d08c87e7a023f",
+      "Width": 720,
+      "Height": 1280,
+      "Fps": 30,
+      "Seconds": 10,
+      "AudioTracks": 1,
+      "frames": 300,
+      "rate": 2191325,
+      "threads": 4,
+      "origin": "normalized-public"
+    },
+    {
+      "kind": "trial",
+      "id": "slow-motion-drops",
+      "rep": 0,
+      "mode": "veryfast",
+      "trial": {
+        "Seconds": 5.4744864,
+        "Encoding": 3.6430417,
+        "Bytes": 2801187,
+        "Mean": 0.9962243866666667,
+        "Worst": 0.9951701333333333,
+        "Frames": 300,
+        "Sha": "9DAB458DE36980AFD196AF801836C349FCEE4640CC20CE5F7B924CB461040351"
+      },
+      "qualityCacheHit": false
+    },
+    {
+      "kind": "trial",
+      "id": "slow-motion-drops",
+      "rep": 0,
+      "mode": "subme1",
+      "trial": {
+        "Seconds": 3.9927085,
+        "Encoding": 2.4509214,
+        "Bytes": 2802025,
+        "Mean": 0.9957583233333328,
+        "Worst": 0.9946033666666668,
+        "Frames": 300,
+        "Sha": "A4E9D68609621CE8FB1A3F941974DE497380EBF86BFE0E5EC1E8D677720B9B1D"
+      },
+      "qualityCacheHit": false
+    },
+    {
+      "kind": "trial",
+      "id": "slow-motion-drops",
+      "rep": 0,
+      "mode": "superfast",
+      "trial": {
+        "Seconds": 3.5569228,
+        "Encoding": 1.9786274,
+        "Bytes": 2878887,
+        "Mean": 0.995857540000001,
+        "Worst": 0.9945899666666664,
+        "Frames": 300,
+        "Sha": "39F7700E54FBF5EE9167C881600589AB9FBF8B6C1C8A36E543F87F170DA15A9A"
+      },
+      "qualityCacheHit": false
+    },
+    {
+      "kind": "pair",
+      "id": "slow-motion-drops",
+      "rep": 0,
+      "anchor": "veryfast",
+      "candidate": "subme1",
+      "matched": true,
+      "directional": true,
+      "exact": false,
+      "byteDelta": 0.000299158892283824,
+      "meanDelta": -0.00046606333333387706,
+      "worstDelta": -0.0005667666666664406,
+      "encodingReduction": 0.3272321313258644,
+      "timeReduction": 0.27066975634463175
+    },
+    {
+      "kind": "pair",
+      "id": "slow-motion-drops",
+      "rep": 0,
+      "anchor": "veryfast",
+      "candidate": "superfast",
+      "matched": true,
+      "directional": true,
+      "exact": false,
+      "byteDelta": 0.027738240967132954,
+      "meanDelta": -0.00036684666666564336,
+      "worstDelta": -0.0005801666666668259,
+      "encodingReduction": 0.4568748966008267,
+      "timeReduction": 0.3502727854068648
+    },
+    {
+      "kind": "pair",
+      "id": "slow-motion-drops",
+      "rep": 0,
+      "anchor": "superfast",
+      "candidate": "subme1",
+      "matched": true,
+      "directional": true,
+      "exact": false,
+      "byteDelta": -0.026698512307013145,
+      "meanDelta": -0.0000992166666682337,
+      "worstDelta": 0.000013400000000385326,
+      "encodingReduction": -0.23869779626017507,
+      "timeReduction": -0.12251761550742679
+    },
+    {
+      "kind": "trial",
+      "id": "slow-motion-drops",
+      "rep": 1,
+      "mode": "subme1",
+      "trial": {
+        "Seconds": 3.8892533,
+        "Encoding": 2.3287586,
+        "Bytes": 2802025,
+        "Mean": 0.9957583233333328,
+        "Worst": 0.9946033666666668,
+        "Frames": 300,
+        "Sha": "A4E9D68609621CE8FB1A3F941974DE497380EBF86BFE0E5EC1E8D677720B9B1D"
+      },
+      "qualityCacheHit": true
+    },
+    {
+      "kind": "trial",
+      "id": "slow-motion-drops",
+      "rep": 1,
+      "mode": "superfast",
+      "trial": {
+        "Seconds": 3.5535659,
+        "Encoding": 1.9880758,
+        "Bytes": 2878887,
+        "Mean": 0.995857540000001,
+        "Worst": 0.9945899666666664,
+        "Frames": 300,
+        "Sha": "39F7700E54FBF5EE9167C881600589AB9FBF8B6C1C8A36E543F87F170DA15A9A"
+      },
+      "qualityCacheHit": true
+    },
+    {
+      "kind": "trial",
+      "id": "slow-motion-drops",
+      "rep": 1,
+      "mode": "veryfast",
+      "trial": {
+        "Seconds": 5.5508282,
+        "Encoding": 3.9382784,
+        "Bytes": 2801187,
+        "Mean": 0.9962243866666667,
+        "Worst": 0.9951701333333333,
+        "Frames": 300,
+        "Sha": "9DAB458DE36980AFD196AF801836C349FCEE4640CC20CE5F7B924CB461040351"
+      },
+      "qualityCacheHit": true
+    },
+    {
+      "kind": "pair",
+      "id": "slow-motion-drops",
+      "rep": 1,
+      "anchor": "veryfast",
+      "candidate": "subme1",
+      "matched": true,
+      "directional": true,
+      "exact": false,
+      "byteDelta": 0.000299158892283824,
+      "meanDelta": -0.00046606333333387706,
+      "worstDelta": -0.0005667666666664406,
+      "encodingReduction": 0.4086861406242891,
+      "timeReduction": 0.29933819605514
+    },
+    {
+      "kind": "pair",
+      "id": "slow-motion-drops",
+      "rep": 1,
+      "anchor": "veryfast",
+      "candidate": "superfast",
+      "matched": true,
+      "directional": true,
+      "exact": false,
+      "byteDelta": 0.027738240967132954,
+      "meanDelta": -0.00036684666666564336,
+      "worstDelta": -0.0005801666666668259,
+      "encodingReduction": 0.4951916553182223,
+      "timeReduction": 0.3598133878472405
+    },
+    {
+      "kind": "pair",
+      "id": "slow-motion-drops",
+      "rep": 1,
+      "anchor": "superfast",
+      "candidate": "subme1",
+      "matched": true,
+      "directional": true,
+      "exact": false,
+      "byteDelta": -0.026698512307013145,
+      "meanDelta": -0.0000992166666682337,
+      "worstDelta": 0.000013400000000385326,
+      "encodingReduction": -0.17136308384217536,
+      "timeReduction": -0.0944649429464639
+    },
+    {
+      "kind": "trial",
+      "id": "slow-motion-drops",
+      "rep": 2,
+      "mode": "superfast",
+      "trial": {
+        "Seconds": 3.5741809,
+        "Encoding": 1.9953371,
+        "Bytes": 2878887,
+        "Mean": 0.995857540000001,
+        "Worst": 0.9945899666666664,
+        "Frames": 300,
+        "Sha": "39F7700E54FBF5EE9167C881600589AB9FBF8B6C1C8A36E543F87F170DA15A9A"
+      },
+      "qualityCacheHit": true
+    },
+    {
+      "kind": "trial",
+      "id": "slow-motion-drops",
+      "rep": 2,
+      "mode": "veryfast",
+      "trial": {
+        "Seconds": 4.9752033,
+        "Encoding": 3.4408884,
+        "Bytes": 2801187,
+        "Mean": 0.9962243866666667,
+        "Worst": 0.9951701333333333,
+        "Frames": 300,
+        "Sha": "9DAB458DE36980AFD196AF801836C349FCEE4640CC20CE5F7B924CB461040351"
+      },
+      "qualityCacheHit": true
+    },
+    {
+      "kind": "trial",
+      "id": "slow-motion-drops",
+      "rep": 2,
+      "mode": "subme1",
+      "trial": {
+        "Seconds": 3.8618509,
+        "Encoding": 2.3017485,
+        "Bytes": 2802025,
+        "Mean": 0.9957583233333328,
+        "Worst": 0.9946033666666668,
+        "Frames": 300,
+        "Sha": "A4E9D68609621CE8FB1A3F941974DE497380EBF86BFE0E5EC1E8D677720B9B1D"
+      },
+      "qualityCacheHit": true
+    },
+    {
+      "kind": "pair",
+      "id": "slow-motion-drops",
+      "rep": 2,
+      "anchor": "veryfast",
+      "candidate": "subme1",
+      "matched": true,
+      "directional": true,
+      "exact": false,
+      "byteDelta": 0.000299158892283824,
+      "meanDelta": -0.00046606333333387706,
+      "worstDelta": -0.0005667666666664406,
+      "encodingReduction": 0.33105982164373593,
+      "timeReduction": 0.2237802825062446
+    },
+    {
+      "kind": "pair",
+      "id": "slow-motion-drops",
+      "rep": 2,
+      "anchor": "veryfast",
+      "candidate": "superfast",
+      "matched": true,
+      "directional": true,
+      "exact": false,
+      "byteDelta": 0.027738240967132954,
+      "meanDelta": -0.00036684666666564336,
+      "worstDelta": -0.0005801666666668259,
+      "encodingReduction": 0.4201099053372379,
+      "timeReduction": 0.28160103527829716
+    },
+    {
+      "kind": "pair",
+      "id": "slow-motion-drops",
+      "rep": 2,
+      "anchor": "superfast",
+      "candidate": "subme1",
+      "matched": true,
+      "directional": true,
+      "exact": false,
+      "byteDelta": -0.026698512307013145,
+      "meanDelta": -0.0000992166666682337,
+      "worstDelta": 0.000013400000000385326,
+      "encodingReduction": -0.15356372614933078,
+      "timeReduction": -0.0804855736317096
+    },
+    {
+      "kind": "comparison-summary",
+      "id": "slow-motion-drops",
+      "anchor": "veryfast",
+      "candidate": "subme1",
+      "pairs": 3,
+      "matched": 3,
+      "directional": 3,
+      "median": 0.27066975634463175,
+      "min": 0.2237802825062446,
+      "max": 0.29933819605514,
+      "screeningGate": true
+    },
+    {
+      "kind": "comparison-summary",
+      "id": "slow-motion-drops",
+      "anchor": "veryfast",
+      "candidate": "superfast",
+      "pairs": 3,
+      "matched": 3,
+      "directional": 3,
+      "median": 0.3502727854068648,
+      "min": 0.28160103527829716,
+      "max": 0.3598133878472405,
+      "screeningGate": true
+    },
+    {
+      "kind": "comparison-summary",
+      "id": "slow-motion-drops",
+      "anchor": "superfast",
+      "candidate": "subme1",
+      "pairs": 3,
+      "matched": 3,
+      "directional": 3,
+      "median": -0.0944649429464639,
+      "min": -0.12251761550742679,
+      "max": -0.0804855736317096,
+      "screeningGate": false
+    },
+    {
+      "kind": "summary",
+      "id": "slow-motion-drops",
+      "trials": 9,
+      "pairs": 9,
+      "scope": "known public derivatives; no adaptive selector or promotion"
+    }
+  ]
+}
