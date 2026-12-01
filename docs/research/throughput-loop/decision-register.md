@@ -261,3 +261,8 @@ Single preview 8a69062 CI 46677748567: desktop/core/WPF/real media steps pass, f
 ## Public-preview execution and evidence audit
 
 Exact fd370eb public-preview workflow 46678941881 queued, synthetic cohort 46678941758 in progress, Windows 46678941648 pending. Prior single-preview 46677748567 still in progress at observation; no completed package yet. New four-shard product API experiment predeclared in 437eeb6, comparator 09e2f3e, workflow fd370eb. Add reported-evidence auditor (local Python 3.13.5: py_compile, valid synthetic case, eight invalid cases, missing-shard aggregate all passed); local script SHA256 b7b234af2bb171a8f910cd8d86689e827e4497ad03701e7c4e0a49702fc51d1a. No actual public media result yet. Auditor recomputes paired summary and strict gates from logs, not independent verification of artifact media bytes. No release authorization.
+
+
+## Single preview verified; first public preview shard adjudicated
+
+Exact 8a69062 Windows 46677748567 success; artifact 15505286607 (320201 bytes, SHA256 da0cdda7c1a6824441a7bab825fd582d33fc545f6cb028a5b7c77f0a374a24f4). Public fd370eb 46678941881 animation-bbb job 142754565601 success, 19 COHORT rows, ten actual encodes. 5/5 exact and symmetric matched, median whole-job reduction 5.2184%, min -3.4555%, max 7.0253%. No speed gate. Source 7s 1280x720 24fps 1 AAC, ordinal-CFR derivative. FFmpeg9.1, 4 requested threads, H264 fast 1261003 bps. Negative result retained. Other three shards not yet complete; no aggregate result. No default/version change.

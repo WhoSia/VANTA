@@ -8,8 +8,8 @@ Finish 0.4.0 first as a usable preview. The project has shifted from segmented e
 
 | Gate | Current evidence | Required before approval |
 |---|---|---|
-| Exact Windows package | 577989d CI 46583897909 pass, batch preview verified | Single preview candidate exact CI, installation and real-media smoke |
-| Safe explicit acceleration | 54 fixed-output validation jobs across two runs, unchanged hashes; explicit batch preview and cancel tests pass | Single preview candidate and direct-call exclusion tests |
+| Exact Windows package | 8a69062 CI 46677748567 pass, single/batch preview verified | Retain exact package and confirm owner-PC smoke |
+| Safe explicit acceleration | 54 fixed-output validation jobs across two runs, unchanged hashes; single and batch preview/cancel/direct-call checks pass | Additional public-content and owner acceptance |
 | Whole-job gain | A/A/B 17.11% median, exact gate failed | Representative full-job comparison under predeclared gates; no general default if gate fails |
 | Real hardware | GPU guidance and refusal tests, no device throughput | Owner Intel QSV run with observed route, encoding/validation time and size |
 | Real sources | Synthetic evidence and incomplete public acquisition | Pinned lawful natural clips including differing content and audio, report missing cases |
@@ -24,3 +24,5 @@ Use expendable local clips, no upload. Record exact package commit, FFmpeg pair 
 
 
 2026-12-02: single preview WPF real-media smoke passed at 8a69062, full CI still in progress at checkpoint. Freeze public-content preview confirmation before running (research/throughput-loop/public-preview-protocol.md). No owner-PC or physical GPU acceptance.
+
+First public product preview shard animation-bbb 5/5 exact and matched, median 5.2184% below 15% whole-job gate; no promotion. Remaining three shards not yet adjudicated. Actual physical GPU remains open.

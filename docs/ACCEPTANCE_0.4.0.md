@@ -183,3 +183,8 @@ Exact d7c1e9a Windows CI 46399110767 and stage CI 46399110819 passed. Immutable 
 ## 2026-12-02 product checkpoint
 
 Exact 577989d Windows CI 46583897909 success; artifact 15456896456, 319371 bytes SHA256 c390a4fa4a3135f70e11f5c2a9c16afdd3a49d631f9f7c10969b9b8f7cc99104. Explicit accelerated CPU batch preview actual UI smoke completed two verified outputs, cancellation, ordinary timing isolation. Stage CI 46583897879 replay median 45.2174% single-decode / 47.7073% interleaved (verification-only), all source/output hashes stable. Single-video preview candidate uses same existing validated implementation via small public facade, opt-in advanced button, rejects split and device flags, ordinary history untouched, result label, real media and cancel tests pending. No version change or default promotion; representative and owner-PC gates remain open.
+
+
+## Verified single preview and first public-content result
+
+Exact 8a69062 Windows CI 46677748567 success; artifact 15505286607, 320201 bytes, SHA256 da0cdda7c1a6824441a7bab825fd582d33fc545f6cb028a5b7c77f0a374a24f4. Single and batch explicit preview UI paths, cancellation, timing isolation and package passed. Public product preview fd370eb run 46678941881 first shard animation-bbb job 142754565601 succeeded, 10 encodes, all five pairs exact and matched, median whole-job reduction 5.2184% (range -3.4555 to 7.0253%); strict speed gate fails. 7s normalized ordinal-CFR derivative, not original/native timing. Other shards in progress at checkpoint. No default or version promotion. Owner and real GPU remain unverified.
