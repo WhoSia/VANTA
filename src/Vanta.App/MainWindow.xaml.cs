@@ -36,6 +36,7 @@ public partial class MainWindow : Window
         RefreshGuidedGpu();
         if(ResetPlanButton is not null)ResetPlanButton.IsEnabled=false;
         if(VerificationPreviewButton is not null)VerificationPreviewButton.IsEnabled=false;
+        if(GpuVerificationPreviewButton is not null)GpuVerificationPreviewButton.IsEnabled=false;
         if(HardwareBenchButton is not null)HardwareBenchButton.IsEnabled=false;
         if(HardwareFastBox is not null)HardwareFastBox.IsEnabled=false;
         jobClock.Restart();eta=split?null:new EncodingEta(media?.Seconds);jobProgress=new(stage,null);validationStarted=null;previousTail=null;
@@ -467,6 +468,7 @@ public partial class MainWindow : Window
                 :T("Use the GPU save button here or the tested GPU shortcut below. The CPU button always uses CPU. Full GPU processing is experimental.","이 영역의 GPU 저장 버튼 또는 하단의 검사 통과 GPU 버튼을 사용하세요. CPU 버튼은 항상 CPU를 사용합니다. GPU 연속 처리는 실험 기능입니다.");
         }
         if(HardwareTrialButton is not null)HardwareTrialButton.IsEnabled=HardwareAllowed(HardwareBox?.SelectedItem as string);
+        if(GpuVerificationPreviewButton is not null)GpuVerificationPreviewButton.IsEnabled=HardwareAllowed(HardwareBox?.SelectedItem as string)&&media is not null&&tools is not null;
         if(ResidentTrialButton is not null)ResidentTrialButton.IsEnabled=ResidentAllowed(HardwareBox?.SelectedItem as string);
         if(HardwareFastBox is not null){HardwareFastBox.IsEnabled=HardwareAllowed(HardwareBox?.SelectedItem as string)&&HardwareBox.SelectedItem is string nv&&(nv.EndsWith("_nvenc",StringComparison.Ordinal)||nv.EndsWith("_qsv",StringComparison.Ordinal));if(!HardwareFastBox.IsEnabled&&current is null)HardwareFastBox.IsChecked=false;}
         if(HardwareBenchButton is not null)HardwareBenchButton.IsEnabled=current is null&&!encoding&&HardwareBox?.SelectedItem is string selected&&EncoderDiagnostics.HardwareCandidates.Contains(selected);
@@ -524,6 +526,10 @@ public partial class MainWindow : Window
     private async void OnHardwareTrial(object sender,RoutedEventArgs e)
     {
         if(HardwareBox.SelectedItem is string backend&&HardwareAllowed(backend))await SaveAndEncodeAsync(backend,autoResident:true);
+    }
+    private async void OnGpuVerificationPreview(object sender,RoutedEventArgs e)
+    {
+        if(HardwareBox.SelectedItem is string backend&&HardwareAllowed(backend))await SaveAndEncodeAsync(backend,autoResident:true,acceleratedVerification:true);
     }
     private void OnSpeedFirst(object sender,RoutedEventArgs e)=>ApplyFastPath("libx264");
     private void OnFastHevc(object sender,RoutedEventArgs e)=>ApplyFastPath("libx265");
@@ -624,8 +630,8 @@ public partial class MainWindow : Window
     private bool PreviewAllowed(bool acceleratedVerification,string? hardware,bool resident,bool? fastOverride,bool autoResident)
     {
         if(!acceleratedVerification)return true;
-        if(hardware is null&&!resident&&fastOverride is null&&!autoResident&&SplitBox.IsChecked!=true)return true;
-        SetStatus("Accelerated verification preview requires continuous CPU encoding. Turn off experimental split.","가속 검증 미리보기는 연속 CPU 압축 전용입니다. 실험적 분할 압축을 해제하세요.");return false;
+        if(SplitBox.IsChecked!=true&&(hardware is not null||!resident&&fastOverride is null&&!autoResident))return true;
+        SetStatus("Accelerated verification requires continuous encoding. Turn off experimental split.","가속 검증은 연속 압축 전용입니다. 실험적 분할 압축을 해제하세요.");return false;
     }
     private async Task SaveAndEncodeAsync(string? backend,bool resident=false,bool? fastOverride=null,bool autoResident=false,bool acceleratedVerification=false)
     {
@@ -670,7 +676,9 @@ public partial class MainWindow : Window
                 var suffix=x.DisplayPercentText is string percent?$" · {percent}":"…";SetStatus(x.Stage+suffix,UiLanguage.Stage(true,x.Stage)+suffix);
             });
             var report=acceleratedVerification
-                ?await VerificationPreview.EncodeAsync(resolved,input,output,p,cts.Token,progress,threads,stamp)
+                ?hardware is null
+                    ?await VerificationPreview.EncodeAsync(resolved,input,output,p,cts.Token,progress,threads,stamp)
+                    :await VerificationPreview.EncodeHardwareAsync(resolved,input,output,p,hardware,cts.Token,progress,stamp,resident,fastHardware,autoResident)
                 :hardware is null
                 ?await Encoder.EncodeAsync(resolved.Ffmpeg,resolved.Ffprobe,input,output,p,cts.Token,progress,experimentalSplit:split,encoderThreads:threads,expectedSource:stamp)
                 :await Encoder.EncodeHardwareTrialAsync(resolved,input,output,p,hardware,cts.Token,progress,stamp,resident,fastHardware,autoResident:autoResident);

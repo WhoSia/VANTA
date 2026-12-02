@@ -123,6 +123,8 @@ internal static class UiLanguage
         ("Ui115","Combines strict decode and timeline checks, preserves source and audio checks. Experimental; speed varies. Standard compression remains unchanged.","전체 디코딩과 시간축 검사를 통합하며 원본·오디오 검사는 유지합니다. 실험 기능이며 속도는 달라질 수 있습니다. 일반 압축은 변경되지 않습니다."),
         ("Ui116","Copy performance details","성능 기록 복사"),
         ("Ui117","Copy local JSON with settings and measured times, without source/output paths or names. Review before sharing.","압축 설정과 실측 시간을 JSON으로 복사합니다. 원본·출력 경로와 이름은 포함하지 않습니다. 공유 전 확인하세요."),
+        ("Ui118","GPU + accelerated verification (preview)","GPU 압축 + 가속 검증 (미리보기)"),
+        ("Ui119","Explicit GPU trial with combined CPU verification. Full decode and source/audio checks remain mandatory. Speed varies; physical GPU acceptance pending.","GPU 압축 후 CPU 통합 검증을 사용합니다. 전체 디코딩과 원본·오디오 검사는 유지합니다. 속도는 달라질 수 있으며 실제 GPU 검증이 필요합니다."),
         ("Ui071","One MP4 per ready video; original files are preserved. Individual settings override the shared preset.","준비된 영상마다 별도 MP4를 저장합니다. 원본은 유지되며 개별 설정이 공통 프리셋보다 우선합니다."),
     ];
     public static string Text(bool korean,string en,string ko)=>korean?ko:en;
