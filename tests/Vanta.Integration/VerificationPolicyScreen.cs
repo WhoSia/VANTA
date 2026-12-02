@@ -36,11 +36,11 @@ internal static class VerificationPolicyScreen
         {
             bool Bit(int bit)=>(mask&(1<<bit))!=0;
             bool automatic=Bit(0),singleDecode=Bit(1),parallelDecode=Bit(2),interleaved=Bit(3),fallback=Bit(4),fused=Bit(5),parallelHash=Bit(6),nonContinuous=Bit(7),sourceClock=Bit(8);
-            bool serial=!automatic&&!singleDecode&&!parallelDecode&&!interleaved&&!fallback&&!sourceClock&&!(fused&&parallelHash);
+            bool serialRoute=!automatic&&!singleDecode&&!parallelDecode&&!interleaved&&!fallback&&!sourceClock&&!(fused&&parallelHash);
             bool parallelRoute=!automatic&&!singleDecode&&parallelDecode&&!interleaved&&!fallback&&!fused&&!parallelHash&&!nonContinuous&&!sourceClock;
             bool singleRoute=!automatic&&singleDecode&&!parallelDecode&&!fused&&!parallelHash&&!nonContinuous&&(!fallback||interleaved);
             bool automaticRoute=automatic&&!singleDecode&&!parallelDecode&&!interleaved&&!fallback&&!fused&&!parallelHash&&!nonContinuous&&!sourceClock;
-            bool expected=serial||parallelRoute||singleRoute||automaticRoute;
+            bool expected=serialRoute||parallelRoute||singleRoute||automaticRoute;
             VerificationRequest? request=null;
             try{request=VerificationRequest.FromLegacy(automatic,singleDecode,parallelDecode,interleaved,fallback,fused,parallelHash,nonContinuous,sourceClock);}
             catch(ArgumentException){}

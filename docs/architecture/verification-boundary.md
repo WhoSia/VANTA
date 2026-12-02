@@ -24,3 +24,8 @@ Replace the verifier's boolean input surface with immutable VerificationRequest 
 ## Continuous command construction
 
 Extract ContinuousEncodeCommand with distinct software and hardware factories and immutable prepared argument storage. Preserve exact ordering, argument token boundaries (including spaces and Korean paths), input mapping, rate/preset, source-clock passthrough, audio copy, container tags and no-overwrite. Encoder still owns preflight, scratch, split dispatch, process execution, verifier admission and publication. The preflight remains authoritative; command builder is not a public entrypoint. The preparation and encoding timing boundary remains between preparing command and creating staging-output argv. Seven exact expected argv controls (ordinary AVC, resize+motion, CRF, ten-bit HEVC, QSV CPU decode, QSV resident, NVENC resident), plus repeated-output immutability tests; hardware argv tests do not claim physical device execution. No new public interface or package dependency. Pending full Windows/integration CI.
+
+
+## 2026-12-02 regression repair
+
+Windows 46692447852 (61bb0d8), 46692664540 (fc43a83), throughput 46692447707 and 46692664503 all failed integration-project compilation with CS0136, VerificationPolicyScreen.cs line 39: inner `serial` conflicts with outer local. Desktop/core/real-media steps passed in both Windows runs; no new package. Rename the inner oracle predicate only; no production behavior or test logic changes. Exact rerun required, last fully verified package remains 7d754da. Do not describe the failed runs as runtime regression evidence.
