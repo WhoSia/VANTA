@@ -203,3 +203,8 @@ Exact a2454b9 Windows CI 46681967563 success; artifact 15507406344 320177 bytes 
 ## 2026-12-02 verified architecture milestone
 
 Exact 7d754da Windows CI 46683759888 success; artifact 15507932280, 323189 bytes, SHA256 c7bd48283b5bb4a9b25201100b6937e3cb1dd26a9c5f587785ecb90c8fbc6ce5. Full desktop/core/real media/integration/package tests pass, including policy boundary controls. Synthetic encoder throughput a2454b9 and 7d754da both passed, 66 encodes each and 136 rows each. Same five matched >=15% groups in both; 7d754da AVC fast motion 47.49%, veryfast motion 58.58%, veryfast120 53.28%, subme1 motion 30.18%, texture 32.01%. Not a paired before/after architecture performance experiment; no speed improvement attributed to refactor. Public motion transfer still rejects universal custom mode. Default, version, physical GPU and owner gates unchanged.
+
+
+## Verified repair and evidence export
+
+Exact e0f20ff Windows 46868176088 and d8a5600 Windows 46868458175 completed successfully, including integration and package checks. Repaired local-name collision only; 512 legacy combinations, typed request controls, seven exact command argv cases and real-media regression pass. d8a5600 artifact 15596359881, 329657 bytes, SHA256 6ce59bc9a8a38afed84109ce99a5d9867f313c42f96bae486bab72d158f2b7a7, expires 2026-12-09 11:22:33 UTC. Path-free single-job export passes core and WPF tests. No independent package extraction here, physical GPU or owner-PC measurement yet. Earlier failed throughput runs remain failed; integration success is not a fresh throughput result. Version/default unchanged.

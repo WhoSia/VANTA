@@ -29,3 +29,8 @@ Extract ContinuousEncodeCommand with distinct software and hardware factories an
 ## 2026-12-02 regression repair
 
 Windows 46692447852 (61bb0d8), 46692664540 (fc43a83), throughput 46692447707 and 46692664503 all failed integration-project compilation with CS0136, VerificationPolicyScreen.cs line 39: inner `serial` conflicts with outer local. Desktop/core/real-media steps passed in both Windows runs; no new package. Rename the inner oracle predicate only; no production behavior or test logic changes. Exact rerun required, last fully verified package remains 7d754da. Do not describe the failed runs as runtime regression evidence.
+
+
+## Verified repair and evidence export
+
+Exact e0f20ff Windows 46868176088 and d8a5600 Windows 46868458175 completed successfully, including integration and package checks. Repaired local-name collision only; 512 legacy combinations, typed request controls, seven exact command argv cases and real-media regression pass. d8a5600 artifact 15596359881, 329657 bytes, SHA256 6ce59bc9a8a38afed84109ce99a5d9867f313c42f96bae486bab72d158f2b7a7, expires 2026-12-09 11:22:33 UTC. Path-free single-job export passes core and WPF tests. No independent package extraction here, physical GPU or owner-PC measurement yet. Earlier failed throughput runs remain failed; integration success is not a fresh throughput result. Version/default unchanged.

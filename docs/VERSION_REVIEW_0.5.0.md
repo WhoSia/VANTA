@@ -39,3 +39,8 @@ After a successful single encode, explicitly copy path-free JSON from the result
 
 
 Owner performance procedure and derived break-even budget documented at research/throughput-loop/owner-performance-budget.md. Report export candidate d8a5600 pending CI; no owner test has been performed.
+
+
+## Verified repair and evidence export
+
+Exact e0f20ff Windows 46868176088 and d8a5600 Windows 46868458175 completed successfully, including integration and package checks. Repaired local-name collision only; 512 legacy combinations, typed request controls, seven exact command argv cases and real-media regression pass. d8a5600 artifact 15596359881, 329657 bytes, SHA256 6ce59bc9a8a38afed84109ce99a5d9867f313c42f96bae486bab72d158f2b7a7, expires 2026-12-09 11:22:33 UTC. Path-free single-job export passes core and WPF tests. No independent package extraction here, physical GPU or owner-PC measurement yet. Earlier failed throughput runs remain failed; integration success is not a fresh throughput result. Version/default unchanged.
