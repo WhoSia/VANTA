@@ -106,22 +106,12 @@ public static class Encoder
             :ContinuousEncodeCommand.Hardware(input,plan,source.Codec,source.Height,researchHardwareEncoder,gpuResident,fastHardware,qsvAsyncDepth);
         var preparation=Lap();
         {
-            // Continuous encoding is the default. The explicit experimental path shares every final validation gate.
             // x265 stats paths use encoder-specific escaping; keep two-pass disabled until tested.
             if(plan.TwoPass) throw new NotSupportedException("Two-pass encoding is pending Windows path and timing validation");
-            if(experimentalSplit)
-            {
-                progress?.Report(new("Experimental split",null));
-                await ExperimentalSplit.EncodeVideoAndMuxAsync(ffmpeg,ffprobe,input,temp,details,plan,ct,encoderThreads,splitSegments,splitWorkers,keyframeAligned,researchCrf,longestFirst);
-            }
-            else
-            {
-                var args=command.ForStagingOutput(temp);
-                progress?.Report(new("Encoding",0));
-                var parser=new ProgressParser(source.Seconds,progress);
-                var encoded=await ProcessRunner.RunAsync(ffmpeg,args,ct,parser.Read);
-                if(encoded.ExitCode!=0||!string.IsNullOrWhiteSpace(encoded.Error))throw new InvalidOperationException("Encoding failed: "+encoded.Error);
-            }
+            IEncodeExecution execution=experimentalSplit
+                ?new SegmentedExecution(ffmpeg,ffprobe,input,details,plan,encoderThreads,splitSegments,splitWorkers,keyframeAligned,researchCrf,longestFirst)
+                :new ContinuousExecution(ffmpeg,command,source.Seconds);
+            await execution.ExecuteAsync(temp,progress,ct);
             var encoding=Lap();
             TimeSpan admissionWait=TimeSpan.Zero;
             if(validationGate is not null)progress?.Report(new("Waiting for validation",null));
