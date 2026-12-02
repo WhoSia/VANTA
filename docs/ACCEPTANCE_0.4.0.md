@@ -208,3 +208,8 @@ Exact 7d754da Windows CI 46683759888 success; artifact 15507932280, 323189 bytes
 ## Verified repair and evidence export
 
 Exact e0f20ff Windows 46868176088 and d8a5600 Windows 46868458175 completed successfully, including integration and package checks. Repaired local-name collision only; 512 legacy combinations, typed request controls, seven exact command argv cases and real-media regression pass. d8a5600 artifact 15596359881, 329657 bytes, SHA256 6ce59bc9a8a38afed84109ce99a5d9867f313c42f96bae486bab72d158f2b7a7, expires 2026-12-09 11:22:33 UTC. Path-free single-job export passes core and WPF tests. No independent package extraction here, physical GPU or owner-PC measurement yet. Earlier failed throughput runs remain failed; integration success is not a fresh throughput result. Version/default unchanged.
+
+
+## Owner-reported verification bottleneck (2026-12-02)
+
+Owner reports approximately 1–2 min encoding ~1GB, verification equal or longer; exact route, duration, timing and source metadata not yet recorded. Reprioritize validation on large files and GPU paths. Exact 889c946 Windows 46871164540 success (staging abandon/cancel/collision/stale/commit/ownership tests), synthetic throughput 46871164493 success, artifact 15599780215 330014 bytes SHA256 d5f0ff0aaea4eaaa5403f9d80ac3c5994fe205b31b9698ebfb0c8486599c74d9. 63d3c84 execution strategy CI still in progress at observation. 9161bf7 explicit GPU combined verification candidate, its CI cancelled by superseding f52e828 push; exact latest Windows 46873581175 pending, large immutable replay 46873581139 started, media scale 46873581263 queued. No measured GPU speed or verification replay results yet. See large-verifier-priority.md. Default unchanged, no version promotion.

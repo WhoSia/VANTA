@@ -309,3 +309,8 @@ Exact 7d754da Windows CI 46683759888 success; artifact 15507932280, 323189 bytes
 ## 2026-12-02 owner performance budget
 
 Four old CI runs at 61bb0d8/fc43a83 failed CS0136 in test only. e0f20ff repair, Windows 46868176088 in progress; d8a5600 path-free result export, Windows 46868458175 pending. Derived 20-pair encoding break-even budget, not measured new speed. See owner-performance-budget.md. Separate actual GPU acceptance and source identity confirmation. No default or version change.
+
+
+## Owner-reported verification bottleneck (2026-12-02)
+
+Owner reports approximately 1–2 min encoding ~1GB, verification equal or longer; exact route, duration, timing and source metadata not yet recorded. Reprioritize validation on large files and GPU paths. Exact 889c946 Windows 46871164540 success (staging abandon/cancel/collision/stale/commit/ownership tests), synthetic throughput 46871164493 success, artifact 15599780215 330014 bytes SHA256 d5f0ff0aaea4eaaa5403f9d80ac3c5994fe205b31b9698ebfb0c8486599c74d9. 63d3c84 execution strategy CI still in progress at observation. 9161bf7 explicit GPU combined verification candidate, its CI cancelled by superseding f52e828 push; exact latest Windows 46873581175 pending, large immutable replay 46873581139 started, media scale 46873581263 queued. No measured GPU speed or verification replay results yet. See large-verifier-priority.md. Default unchanged, no version promotion.
