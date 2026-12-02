@@ -304,3 +304,8 @@ Exact a2454b9 public motion transfer run 46681967576 succeeded all four shards (
 ## 2026-12-02 verified architecture milestone
 
 Exact 7d754da Windows CI 46683759888 success; artifact 15507932280, 323189 bytes, SHA256 c7bd48283b5bb4a9b25201100b6937e3cb1dd26a9c5f587785ecb90c8fbc6ce5. Full desktop/core/real media/integration/package tests pass, including policy boundary controls. Synthetic encoder throughput a2454b9 and 7d754da both passed, 66 encodes each and 136 rows each. Same five matched >=15% groups in both; 7d754da AVC fast motion 47.49%, veryfast motion 58.58%, veryfast120 53.28%, subme1 motion 30.18%, texture 32.01%. Not a paired before/after architecture performance experiment; no speed improvement attributed to refactor. Public motion transfer still rejects universal custom mode. Default, version, physical GPU and owner gates unchanged.
+
+
+## 2026-12-02 owner performance budget
+
+Four old CI runs at 61bb0d8/fc43a83 failed CS0136 in test only. e0f20ff repair, Windows 46868176088 in progress; d8a5600 path-free result export, Windows 46868458175 pending. Derived 20-pair encoding break-even budget, not measured new speed. See owner-performance-budget.md. Separate actual GPU acceptance and source identity confirmation. No default or version change.

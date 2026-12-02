@@ -36,3 +36,6 @@ Windows 46678941648 success; artifact 15504757872, 320178 bytes SHA256 ca1cf67a2
 ## Owner performance evidence candidate (2026-12-02)
 
 After a successful single encode, explicitly copy path-free JSON from the result controls. It includes actual reported route, applied settings, source metadata, discovered FFmpeg version, assembly informational build version, logical processor count, timing components and bytes. No source/output path/name or arbitrary diagnostic messages; no telemetry or automatic upload. Build string may omit commit depending on build metadata. The report cannot establish identical source or playback; compare same local clip/settings manually, record the package commit and confirm playback separately. Failed/canceled/new input clears the report. Existing result copy remains unchanged. Candidate pending CI; physical GPU and owner acceptance remain open.
+
+
+Owner performance procedure and derived break-even budget documented at research/throughput-loop/owner-performance-budget.md. Report export candidate d8a5600 pending CI; no owner test has been performed.

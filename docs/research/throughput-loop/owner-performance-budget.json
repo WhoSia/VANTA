@@ -1,0 +1,205 @@
+{
+  "schema": 1,
+  "commit": "fd370eb4abfdae5aa00e2c02ad1859efc2d81bf7",
+  "run": 46678941881,
+  "target": 0.15,
+  "scope": "derived sensitivity, not a measured candidate",
+  "results": [
+    {
+      "id": "animation-bbb",
+      "pairs": [
+        {
+          "rep": 0,
+          "baselineSeconds": 2.7943046,
+          "previewSeconds": 2.6667197,
+          "previewEncodingSeconds": 1.9487078,
+          "previewReduction": 0.04565890919694293,
+          "additionalEncodingReductionRequired": 0.14961750037640334
+        },
+        {
+          "rep": 1,
+          "baselineSeconds": 2.7500085,
+          "previewSeconds": 2.8450352,
+          "previewEncodingSeconds": 2.1175776,
+          "previewReduction": -0.03455505682982429,
+          "additionalEncodingReductionRequired": 0.23967384949670786
+        },
+        {
+          "rep": 2,
+          "baselineSeconds": 2.7219926,
+          "previewSeconds": 2.5307655,
+          "previewEncodingSeconds": 1.8661303,
+          "previewReduction": 0.07025261567573704,
+          "additionalEncodingReductionRequired": 0.11632188277528095
+        },
+        {
+          "rep": 3,
+          "baselineSeconds": 2.9124509,
+          "previewSeconds": 2.7604672,
+          "previewEncodingSeconds": 2.0514739,
+          "previewReduction": 0.05218412437442299,
+          "additionalEncodingReductionRequired": 0.13886793051571356
+        },
+        {
+          "rep": 4,
+          "baselineSeconds": 2.6816602,
+          "previewSeconds": 2.5190632,
+          "previewEncodingSeconds": 1.8442101,
+          "previewReduction": 0.060632961625786796,
+          "additionalEncodingReductionRequired": 0.12994833397778283
+        }
+      ],
+      "medianRequired": 0.13886793051571356,
+      "minRequired": 0.11632188277528095,
+      "maxRequired": 0.23967384949670786,
+      "medianCurrentReduction": 0.05218412437442299
+    },
+    {
+      "id": "waterfall-portrait",
+      "pairs": [
+        {
+          "rep": 0,
+          "baselineSeconds": 8.8680105,
+          "previewSeconds": 7.8502884,
+          "previewEncodingSeconds": 5.7624445,
+          "previewReduction": 0.11476329442776378,
+          "additionalEncodingReductionRequired": 0.05422689537400316
+        },
+        {
+          "rep": 1,
+          "baselineSeconds": 8.1438594,
+          "previewSeconds": 7.8409935,
+          "previewEncodingSeconds": 5.7628907,
+          "previewReduction": 0.03718948045689496,
+          "additionalEncodingReductionRequired": 0.1594187809253435
+        },
+        {
+          "rep": 2,
+          "baselineSeconds": 8.2098543,
+          "previewSeconds": 7.8442178,
+          "previewEncodingSeconds": 5.7019952,
+          "previewReduction": 0.04453629585119434,
+          "additionalEncodingReductionRequired": 0.15184889054273504
+        },
+        {
+          "rep": 3,
+          "baselineSeconds": 8.1918422,
+          "previewSeconds": 7.7964942,
+          "previewEncodingSeconds": 5.6773952,
+          "previewReduction": 0.04826118354672415,
+          "additionalEncodingReductionRequired": 0.1467976599550442
+        },
+        {
+          "rep": 4,
+          "baselineSeconds": 8.1439485,
+          "previewSeconds": 7.7925018,
+          "previewEncodingSeconds": 5.7150425,
+          "previewReduction": 0.04315433723580153,
+          "additionalEncodingReductionRequired": 0.152255311312208
+        }
+      ],
+      "medianRequired": 0.15184889054273504,
+      "minRequired": 0.05422689537400316,
+      "maxRequired": 0.1594187809253435,
+      "medianCurrentReduction": 0.04453629585119434
+    },
+    {
+      "id": "screen-recording",
+      "pairs": [
+        {
+          "rep": 0,
+          "baselineSeconds": 8.5052499,
+          "previewSeconds": 5.2269582,
+          "previewEncodingSeconds": 4.37323,
+          "previewReduction": 0.38544331307655055,
+          "additionalEncodingReductionRequired": 0
+        },
+        {
+          "rep": 1,
+          "baselineSeconds": 5.3440228,
+          "previewSeconds": 5.0763634,
+          "previewEncodingSeconds": 4.2609707,
+          "previewReduction": 0.050085751879651474,
+          "additionalEncodingReductionRequired": 0.12531041811669813
+        },
+        {
+          "rep": 2,
+          "baselineSeconds": 5.3219125,
+          "previewSeconds": 4.9630764,
+          "previewEncodingSeconds": 4.1696473,
+          "previewReduction": 0.0674261555408886,
+          "additionalEncodingReductionRequired": 0.10539279305470295
+        },
+        {
+          "rep": 3,
+          "baselineSeconds": 6.102831,
+          "previewSeconds": 5.024004,
+          "previewEncodingSeconds": 4.1827021,
+          "previewReduction": 0.17677484433044277,
+          "additionalEncodingReductionRequired": 0
+        },
+        {
+          "rep": 4,
+          "baselineSeconds": 5.3472921,
+          "previewSeconds": 4.9836265,
+          "previewEncodingSeconds": 4.1641288,
+          "previewReduction": 0.06800930138078676,
+          "additionalEncodingReductionRequired": 0.10528690058770518
+        }
+      ],
+      "medianRequired": 0.10528690058770518,
+      "minRequired": 0,
+      "maxRequired": 0.12531041811669813,
+      "medianCurrentReduction": 0.06800930138078676
+    },
+    {
+      "id": "slow-motion-drops",
+      "pairs": [
+        {
+          "rep": 0,
+          "baselineSeconds": 14.6683441,
+          "previewSeconds": 12.1466248,
+          "previewEncodingSeconds": 10.5534151,
+          "previewReduction": 0.17191574473631288,
+          "additionalEncodingReductionRequired": 0
+        },
+        {
+          "rep": 1,
+          "baselineSeconds": 11.4402613,
+          "previewSeconds": 10.9255365,
+          "previewEncodingSeconds": 9.3632365,
+          "previewReduction": 0.04499239890613338,
+          "additionalEncodingReductionRequired": 0.12830119104649346
+        },
+        {
+          "rep": 2,
+          "baselineSeconds": 11.4161943,
+          "previewSeconds": 10.9123723,
+          "previewEncodingSeconds": 9.3405033,
+          "previewReduction": 0.04413222013924567,
+          "additionalEncodingReductionRequired": 0.12939422065189982
+        },
+        {
+          "rep": 3,
+          "baselineSeconds": 11.4924678,
+          "previewSeconds": 10.9976145,
+          "previewEncodingSeconds": 9.4363712,
+          "previewReduction": 0.0430589242112126,
+          "additionalEncodingReductionRequired": 0.1302425311543487
+        },
+        {
+          "rep": 4,
+          "baselineSeconds": 11.5058575,
+          "previewSeconds": 11.0339153,
+          "previewEncodingSeconds": 9.475478,
+          "previewReduction": 0.04101755996891143,
+          "additionalEncodingReductionRequired": 0.13233489909427268
+        }
+      ],
+      "medianRequired": 0.12939422065189982,
+      "minRequired": 0,
+      "maxRequired": 0.13233489909427268,
+      "medianCurrentReduction": 0.04413222013924567
+    }
+  ]
+}
