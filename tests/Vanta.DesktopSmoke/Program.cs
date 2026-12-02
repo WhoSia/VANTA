@@ -29,7 +29,7 @@ internal static class DesktopSmoke
         Get<ComboBox>(main,"HardwareBox").SelectedItem="hevc_nvenc";Check(Get<Button>(main,"HardwareBenchButton").IsEnabled,"Synthetic benchmark does not need user source");Get<ComboBox>(main,"HardwareBox").SelectedIndex=-1;
         Check(Get<TextBlock>(main,"ActivePlanSummary").Visibility==Visibility.Collapsed,"No applied settings before source");
         Check(Get<FrameworkElement>(main,"ProgressCard").Visibility==Visibility.Collapsed&&Get<TextBlock>(main,"EtaText").Text==""&&Get<TextBlock>(main,"ThroughputText").Text=="","No stale ETA or speed on startup");
-        Check(!Get<Button>(main,"ResultFolderButton").IsEnabled&&!Get<Button>(main,"CopyResultButton").IsEnabled&&!Get<Button>(main,"PlayResultButton").IsEnabled&&Get<TextBlock>(main,"ResultSummary").Visibility==Visibility.Collapsed,"No result before successful encode");
+        Check(!Get<Button>(main,"CopyPerformanceButton").IsEnabled&&main.CompletedPerformanceEvidence is null&&!Get<Button>(main,"ResultFolderButton").IsEnabled&&!Get<Button>(main,"CopyResultButton").IsEnabled&&!Get<Button>(main,"PlayResultButton").IsEnabled&&Get<TextBlock>(main,"ResultSummary").Visibility==Visibility.Collapsed,"No result before successful encode");
         Check(Get<CheckBox>(main,"SplitBox").IsChecked!=true,"Split disabled initially");
         var media=new MediaInfo(10_000_000,60,1920,1080,30,"h264",0,0);
         var dialog=new BatchPlanDialog(media,["libx264","libx265"],new Plan("Custom","libx264",720,300_000,0,"fast",false));
@@ -250,6 +250,13 @@ internal static class DesktopSmoke
             language.SelectedIndex=0;
             Check(Get<FrameworkElement>(main,"ProgressCard").Visibility==Visibility.Collapsed&&Get<TextBlock>(main,"EtaText").Text==""&&Get<TextBlock>(main,"ThroughputText").Text==""&&Get<TextBlock>(main,"PreflightEta").Text.Contains("Previous same-setting total"),"Live ETA cleared and same-setting total retained");
             Check(File.Exists(output)&&Get<Button>(main,"ResultFolderButton").IsEnabled&&Get<Button>(main,"CopyResultButton").IsEnabled&&Get<TextBlock>(main,"ResultPath").Text==output&&encode.IsEnabled,"Validated output reaches real desktop controls");
+            Check(Get<Button>(main,"CopyPerformanceButton").IsEnabled&&main.CompletedPerformanceEvidence is not null,"Completed performance evidence available");
+            using(var evidence=System.Text.Json.JsonDocument.Parse(main.CompletedPerformanceEvidence!))
+            {
+                var data=evidence.RootElement;
+                Check(data.GetProperty("ffmpegVersion").ValueKind==System.Text.Json.JsonValueKind.String&&!data.GetProperty("execution").GetProperty("singleDecodeValidation").GetBoolean(),"Ordinary evidence reflects actual route and discovered version");
+                Check(!main.CompletedPerformanceEvidence!.Contains(System.IO.Path.GetFileName(source))&&!main.CompletedPerformanceEvidence.Contains(System.IO.Path.GetFileName(output)),"Evidence omits source and output names");
+            }
             Check(Get<Button>(main,"PlayResultButton").IsEnabled&&Get<TextBlock>(main,"ResultSummary").Text.Contains("actual savings")&&Get<TextBlock>(main,"ResultSummary").Text.Contains("encoding")&&Get<TextBlock>(main,"ResultSummary").Text.Contains("libx264"),"Playable output and persistent actual summary");
             var outputBytes=await File.ReadAllBytesAsync(output);
             await main.EncodeToAsync(output);
@@ -388,6 +395,7 @@ internal static class DesktopSmoke
             await singlePreviewRun;
             Check(File.Exists(singlePreviewOutput)&&Get<TextBlock>(main,"ResultSummary").Text.Contains("통합 검증 미리보기"),"Actual single preview output and localized route");
             Check(Get<TextBlock>(main,"PreflightEta").Text==ordinaryReference,"Single preview does not overwrite ordinary timing reference");
+            using(var evidence=System.Text.Json.JsonDocument.Parse(main.CompletedPerformanceEvidence!))Check(evidence.RootElement.GetProperty("execution").GetProperty("singleDecodeValidation").GetBoolean(),"Preview evidence reflects actual route");
             Check((await File.ReadAllBytesAsync(source)).SequenceEqual(before),"Single preview preserves original bytes");
             var canceledSingle=Path.Combine(root,"single preview canceled.mp4");
             var cancelSingleRun=main.EncodeToAsync(canceledSingle,acceleratedVerification:true);
@@ -395,7 +403,7 @@ internal static class DesktopSmoke
             await cancelSingleRun;
             Check(!File.Exists(canceledSingle)&&!Directory.EnumerateFileSystemEntries(root,".vanta-*").Any(),"Canceled single preview publishes nothing and cleans staging");
             await main.LoadAsync(second);
-            Check(Get<TextBlock>(main,"ResultSummary").Visibility==Visibility.Collapsed&&!Get<Button>(main,"PlayResultButton").IsEnabled,"New source clears completed result");
+            Check(Get<TextBlock>(main,"ResultSummary").Visibility==Visibility.Collapsed&&!Get<Button>(main,"PlayResultButton").IsEnabled&&!Get<Button>(main,"CopyPerformanceButton").IsEnabled&&main.CompletedPerformanceEvidence is null,"New source clears completed result and evidence");
         }
         finally {main.Close();Directory.Delete(root,true);}
     }

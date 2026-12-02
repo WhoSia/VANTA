@@ -2,6 +2,8 @@ using System.Text.RegularExpressions;
 namespace Vanta.Core;
 public sealed record Toolchain(string Ffmpeg,string Ffprobe,IReadOnlyList<string> Codecs)
 {
+    // Version already observed by discovery; no extra child process for reports.
+    public string? Version {get;init;}
     public static async Task<Toolchain> DiscoverAsync(CancellationToken ct=default)
     {
         var candidates=new List<string>();
@@ -33,7 +35,7 @@ public sealed record Toolchain(string Ffmpeg,string Ffprobe,IReadOnlyList<string
                 var av=Regex.Match(a.Output,@"^ffmpeg version (\S+)");var bv=Regex.Match(b.Output,@"^ffprobe version (\S+)");
                 if(a.ExitCode!=0||b.ExitCode!=0||enc.ExitCode!=0||!av.Success||!bv.Success||av.Groups[1].Value!=bv.Groups[1].Value)continue;
                 var codecs=PlanRules.Codecs.Where(c=>Regex.IsMatch(enc.Output,@"(?m)^\s*V\S*\s+"+Regex.Escape(c)+@"\s")).ToArray();
-                if(codecs.Length>0)return new(ff,fp,Array.AsReadOnly(codecs));
+                if(codecs.Length>0)return new(ff,fp,Array.AsReadOnly(codecs)){Version=av.Groups[1].Value};
             }
             catch(OperationCanceledException) when(!ct.IsCancellationRequested){}
             catch(System.ComponentModel.Win32Exception){}

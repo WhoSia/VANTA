@@ -103,6 +103,7 @@ public partial class MainWindow : Window
         finally{applying=false;}
     }
     private EncodeReport? completedReport;
+    internal string? CompletedPerformanceEvidence {get;private set;}
     private string[] qualifiedDevices=[];
     private readonly bool automaticGpuCheck;
     private string? lastGpuToolchain;
@@ -161,7 +162,7 @@ public partial class MainWindow : Window
     private PlanRow MakeRow(Plan p,MediaInfo m)=>new(p,UiLanguage.Tier(korean,p.Name),$"{p.EstimateBytes(m)/1e6:F1} MB",$"{p.Height}p · {(p.Codec=="libx265"?"HEVC":"H.264")} · {UiLanguage.Preset(korean,p.Preset)} · {p.VideoBitsPerSecond/1000d:F0} kbps",T($"{p.Savings(m):P1} budget savings",$"예산 절감률 {p.Savings(m):P1}"),TimingText(p,true),UiLanguage.PlanPurpose(korean,p.Name,p.Height<m.Height));
     private void ClearResult()
     {
-        completedOutput=null;completedReport=null;RefreshResult();
+        completedOutput=null;completedReport=null;CompletedPerformanceEvidence=null;RefreshResult();
     }
     private string ResultText(EncodeReport r)=>T(
         $"{r.InputBytes/1e6:F2} → {r.OutputBytes/1e6:F2} MB · {1-r.OutputBytes/(double)r.InputBytes:P1} actual savings · {r.Total.TotalSeconds:F1}s (encoding {r.Encoding.TotalSeconds:F1}s, validation {r.Validation.TotalSeconds:F1}s)",
@@ -174,6 +175,7 @@ public partial class MainWindow : Window
         bool available=completedOutput is not null&&System.IO.File.Exists(completedOutput);
         PlayResultButton.IsEnabled=ResultFolderButton.IsEnabled=available;
         CopyResultButton.IsEnabled=completedReport is not null;
+        CopyPerformanceButton.IsEnabled=CompletedPerformanceEvidence is not null;
     }
     private void OnPlayResult(object sender,RoutedEventArgs e)
     {
@@ -198,6 +200,12 @@ public partial class MainWindow : Window
             Clipboard.SetText($"{completedOutput}\n{ResultText(r)}");
             SetStatus("Completed result copied.","완료 결과를 복사했습니다.");
         }
+        catch(Exception ex){SetStatus(ex.Message);}
+    }
+    private void OnCopyPerformance(object sender,RoutedEventArgs e)
+    {
+        if(CompletedPerformanceEvidence is not string evidence)return;
+        try{Clipboard.SetText(evidence);SetStatus("Path-free performance details copied. Review before sharing.","파일 경로 없는 성능 기록을 복사했습니다. 공유하기 전에 내용을 확인하세요.");}
         catch(Exception ex){SetStatus(ex.Message);}
     }
     private void OnClosing(object? sender,CancelEventArgs e)
@@ -667,6 +675,9 @@ public partial class MainWindow : Window
                 ?await Encoder.EncodeAsync(resolved.Ffmpeg,resolved.Ffprobe,input,output,p,cts.Token,progress,experimentalSplit:split,encoderThreads:threads,expectedSource:stamp)
                 :await Encoder.EncodeHardwareTrialAsync(resolved,input,output,p,hardware,cts.Token,progress,stamp,resident,fastHardware,autoResident:autoResident);
             completedOutput=System.IO.Path.GetFullPath(output);completedReport=report;
+            // Optional reporting must never turn a published output into a failed job.
+            try{if(media is MediaInfo completedSource)CompletedPerformanceEvidence=CompletedRunEvidence.Json(completedSource,report,resolved.Version,split);}
+            catch(Exception){CompletedPerformanceEvidence=null;}
             if(timingKey is not null){if(timings.Count>=16&&!timings.ContainsKey(timingKey))timings.Remove(timings.Keys.First());timings[timingKey]=report;
                 if(!split&&media is MediaInfo measured)timingHistory.Record(new(timingKey.Path,measured,timingKey.Plan,timingKey.Threads,timingKey.Ffmpeg+"|"+timingKey.Ffprobe,report.Total));}
             RefreshPlanTimes();

@@ -2,6 +2,19 @@ using Vanta.Core;
 static void Check(bool condition,string name){if(!condition)throw new Exception(name);}
 var source=new MediaInfo(2400000000,1800,1920,1080,59.94,"h264",1,128000);
 var plans=Planner.Propose(source);
+// Path-free allowlist, independent of WPF/FFmpeg and locale.
+var evidencePlan=new Plan("PRIVATE-plan-name","libx264",720,2_000_000,0,"veryfast",false);
+var evidenceReport=new EncodeReport(TimeSpan.FromSeconds(1),TimeSpan.FromSeconds(5),TimeSpan.FromSeconds(.5),TimeSpan.FromSeconds(1),TimeSpan.FromSeconds(.25),TimeSpan.FromSeconds(1),TimeSpan.FromSeconds(.25),TimeSpan.FromSeconds(9),100,200){AppliedPlan=evidencePlan,SingleDecodeValidation=true,RequestedEncoderThreads=4,ResidentQualification="PRIVATE-path"};
+var evidence=CompletedRunEvidence.Json(source,evidenceReport,"9.1-test",false);
+using(var parsed=System.Text.Json.JsonDocument.Parse(evidence))
+{
+    var root=parsed.RootElement;
+    Check(root.GetProperty("schema").GetInt32()==1&&root.GetProperty("ffmpegVersion").GetString()=="9.1-test","Performance evidence schema/version");
+    Check(root.GetProperty("seconds").GetProperty("total").GetDouble()==9&&root.GetProperty("seconds").GetProperty("validation").GetDouble()==2.75,"Performance evidence timing");
+    Check(root.GetProperty("execution").GetProperty("singleDecodeValidation").GetBoolean()&&root.GetProperty("settings").GetProperty("requestedEncoderThreads").GetInt32()==4&&root.GetProperty("outputBytes").GetInt64()==100,"Performance evidence execution/size");
+    Check(!evidence.Contains("PRIVATE-")&&!evidence.Contains("path",StringComparison.OrdinalIgnoreCase),"Performance evidence omits arbitrary plan name and diagnostic paths");
+}
+
 Check(plans.Count==3,"Three candidates");
 Check(plans.All(p=>p.Savings(source)>0),"Positive savings");
 var avcPlans=Planner.Propose(source,["libx264"]);
