@@ -133,6 +133,7 @@ try
 {
     VerificationPolicyScreen.Run();
     ContinuousCommandScreen.Run();
+    OutputStagingScreen.Run(root);
     await BoundedTextScreen.RunAsync();
     var resolved=await Toolchain.DiscoverAsync(ct);
     Check(Path.IsPathFullyQualified(resolved.Ffmpeg)&&Path.IsPathFullyQualified(resolved.Ffprobe)&&resolved.Codecs.Contains("libx264")&&resolved.Codecs.Contains("libx265"),"Toolchain resolution");

@@ -99,12 +99,12 @@ public static class Encoder
         var dir=Path.GetDirectoryName(output)!;
         // ABR estimate only; CRF research has no bitrate-derived size contract.
         using var reservation=researchCrf.HasValue?null:ScratchBudget.Shared.Reserve(dir,plan.EstimateBytes(source),experimentalSplit);
-        var temp=Path.Combine(dir,$".vanta-{Guid.NewGuid():N}.mp4");
+        using var staging=new OutputStaging(output);
+        var temp=staging.Path;
         var command=researchHardwareEncoder is null
             ?ContinuousEncodeCommand.Software(input,plan,source.Height,encoderThreads,researchCrf,motionSearch,tenBitSdr)
             :ContinuousEncodeCommand.Hardware(input,plan,source.Codec,source.Height,researchHardwareEncoder,gpuResident,fastHardware,qsvAsyncDepth);
         var preparation=Lap();
-        try
         {
             // Continuous encoding is the default. The explicit experimental path shares every final validation gate.
             // x265 stats paths use encoder-specific escaping; keep two-pass disabled until tested.
@@ -133,10 +133,7 @@ public static class Encoder
             void VerifyPhase(VerificationPhase phase)=>progress?.Report(new EncodeProgress("Validating",null){Verification=phase});
             var measured=await OutputVerifier.VerifyAsync(ffmpeg,ffprobe,input,temp,plan,details,verification,tenBitSdr,extendedAudioResearch,sourceClockSnapshot,VerifyPhase,Lap,ct);
             VerifyPhase(VerificationPhase.Publishing);
-            var bytes=new FileInfo(temp).Length;
-            ct.ThrowIfCancellationRequested();
-            stamp.RequireUnchanged(input);
-            File.Move(temp,output,false);
+            var bytes=staging.Publish(input,stamp,ct);
             var publication=Lap();
             var report=new EncodeReport(preparation,encoding,measured.OutputProbe,measured.Timeline,measured.AudioHash,measured.Decode,publication,mark,bytes,source.Bytes){ConcurrentTimelineDecode=measured.Overlap,SingleDecodeValidation=verification.SingleDecode,RequestedEncoderThreads=encoderThreads,InterleavedAudioPeakPending=measured.AudioPending,InterleavedAudioFallbackUsed=verification.InterleavedFallback&&measured.AudioPending is null,ValidationAdmissionWait=admissionWait,AppliedPlan=plan,HardwareEncoder=researchHardwareEncoder,GpuResident=gpuResident,HardwarePreset=researchHardwareEncoder is string device?HardwareEncoderPolicy.FastPreset(device,fastHardware):null,QsvAsyncDepth=qsvAsyncDepth,ResidentQualification=residentCheck,HardwareQualification=residentQualification};
             // Publication is the commit point. A completion observer cannot turn
@@ -145,7 +142,6 @@ public static class Encoder
             catch(Exception) { }
             return report;
         }
-        finally { if(File.Exists(temp)) File.Delete(temp); }
     }
     // Compatibility entrypoint for existing independent research callers.
     internal static Task ValidateAudioAsync(string exe,string source,string output,CancellationToken ct,bool parallel=false)
