@@ -112,6 +112,84 @@ internal static class ScaleScreen
         }
         finally{Directory.Delete(root,true);}
     }
+    // Repeat only verification on one immutable large source/output pair.
+    // This measures the bottleneck without repeating the costly encode or
+    // attributing encoder variance to a verifier.
+    internal static async Task RunVerifierReplayAsync(string reportPath,CancellationToken ct)
+    {
+        var tools=await Toolchain.DiscoverAsync(ct);
+        var f=new Fixture("1080p30-1GB",1920,1080,"30",240,7200,1,40_000_000,1_000_000_000);
+        string root=Path.Combine(Path.GetTempPath(),"VANTA-large-verifier-"+Guid.NewGuid().ToString("N"));Directory.CreateDirectory(root);
+        Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(reportPath))!);
+        using var writer=new StreamWriter(reportPath,false){AutoFlush=true};
+        void Row(object value){string line=JsonSerializer.Serialize(value);writer.WriteLine(line);Console.WriteLine("LARGE_VERIFY "+line);}
+        try
+        {
+            var version=await ProcessRunner.RunAsync(tools.Ffmpeg,["-version"],ct);
+            Check(version.ExitCode==0&&string.IsNullOrWhiteSpace(version.Error),"Tool version");
+            Row(new{kind="environment",commit=Environment.GetEnvironmentVariable("GITHUB_SHA"),ffmpeg=version.Output.Split('\n')[0],cpus=Environment.ProcessorCount,scope="synthetic physical storage; verification only"});
+            string source=Path.Combine(root,"source.mp4"),output=Path.Combine(root,"output.mp4");
+            await Generate(tools,f,source,ct);
+            var details=await Probe.InspectAsync(tools.Ffprobe,source,ct);
+            Check(details.Supported&&details.Info.AudioTracks==1&&await Count(tools,source,ct)==f.ExpectedFrames,"Large source eligibility");
+            var stamp=SourceStamp.Capture(source);
+            var sourceSha=await Hash(source,ct);
+            var plan=new Plan("Large replay","libx265",1080,8_000_000,0,"veryfast",false);
+            var initial=await Encoder.EncodeAsync(tools.Ffmpeg,tools.Ffprobe,source,output,plan,ct,encoderThreads:4,expectedSource:stamp);
+            await SingleDecodeScreen.ReferenceAsync(tools,source,output,1,ct);
+            await Encoder.ValidateAudioAsync(tools.Ffmpeg,source,output,ct);
+            var target=await Probe.InspectAsync(tools.Ffprobe,output,ct);
+            Check(target.Supported&&target.Info.AudioTracks==1&&await Count(tools,output,ct)==f.ExpectedFrames,"Large output eligibility");
+            string outputSha=await Hash(output,ct);
+            Check(await Hash(source,ct)==sourceSha,"Source changed during setup");
+            Row(new{kind="fixture",sourceBytes=stamp.Bytes,outputBytes=initial.OutputBytes,sourceSha,outputSha,f.ExpectedFrames,f.Seconds,sourceCodec=details.Info.Codec,outputCodec=target.Info.Codec,initialEncoding=initial.Encoding.TotalSeconds,initialValidation=initial.Validation.TotalSeconds,initialTotal=initial.Total.TotalSeconds});
+            using var sourceLease=new FileStream(source,FileMode.Open,FileAccess.Read,FileShare.Read);
+            using var outputLease=new FileStream(output,FileMode.Open,FileAccess.Read,FileShare.Read);
+            string[] modes=["ordinary","single-decode","interleaved"];
+            var gains=new Dictionary<string,List<double>>{{"single-decode",[]},{"interleaved",[]}};
+            for(int rep=0;rep<3;rep++)
+            {
+                var times=new Dictionary<string,double>();
+                foreach(var mode in modes.Skip(rep).Concat(modes.Take(rep)))
+                {
+                    var clock=Stopwatch.StartNew();TimeSpan timeline,hash=TimeSpan.Zero,decode=TimeSpan.Zero;int? pending=null;
+                    if(mode=="ordinary")
+                    {
+                        await PacketTimeline.ValidateAsync(tools.Ffprobe,source,output,1,ct);timeline=clock.Elapsed;
+                        await Encoder.ValidateAudioAsync(tools.Ffmpeg,source,output,ct);hash=clock.Elapsed-timeline;
+                        var strict=await ProcessRunner.RunAsync(tools.Ffmpeg,["-v","error","-xerror","-nostdin","-i",output,"-map","0:V:0","-map","0:a?","-f","null","-"],ct);
+                        Check(strict.ExitCode==0&&string.IsNullOrWhiteSpace(strict.Error),"Ordinary strict decode");
+                        decode=clock.Elapsed-timeline-hash;
+                    }
+                    else if(mode=="single-decode")
+                    {
+                        await PacketTimeline.ValidateSingleDecodeAsync(tools.Ffmpeg,tools.Ffprobe,source,output,1,ct);timeline=clock.Elapsed;
+                        await Encoder.ValidateAudioAsync(tools.Ffmpeg,source,output,ct);hash=clock.Elapsed-timeline;
+                    }
+                    else
+                    {
+                        pending=await PacketTimeline.ValidateSingleDecodeInterleavedWithFallbackAsync(tools.Ffmpeg,tools.Ffprobe,source,output,details.AudioStreamIndices,target.AudioStreamIndices,ct);timeline=clock.Elapsed;
+                    }
+                    double seconds=clock.Elapsed.TotalSeconds;times.Add(mode,seconds);
+                    // Keep integrity checks outside the timing window in every lane.
+                    Check(await Hash(source,ct)==sourceSha&&await Hash(output,ct)==outputSha,"Immutable replay bytes changed");
+                    Row(new{kind="trial",rep,mode,seconds,timeline=timeline.TotalSeconds,audioHash=hash.TotalSeconds,fullDecode=decode.TotalSeconds,pending,fallback=mode=="interleaved"&&pending is null,exact=true});
+                }
+                foreach(string mode in modes.Skip(1))
+                {
+                    double reduction=1-times[mode]/times["ordinary"];gains[mode].Add(reduction);
+                    Row(new{kind="pair",rep,mode,baseline=times["ordinary"],candidate=times[mode],reduction});
+                }
+            }
+            foreach(var pair in gains)
+            {
+                var values=pair.Value.Order().ToArray();
+                Row(new{kind="summary",mode=pair.Key,pairs=values.Length,median=values[1],min=values[0],max=values[^1],scope="verification-only; not full-job speed or hardware validation"});
+            }
+        }
+        finally{Directory.Delete(root,true);}
+    }
+
     internal static async Task RunOffsetsAsync(string[] sources,string reportPath,CancellationToken ct)
     {
         Check(sources.Length==3,"Three offset fixtures required");

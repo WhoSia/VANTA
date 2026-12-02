@@ -1,0 +1,7 @@
+# Large-file validation priority — 2026-12-02
+
+Owner observation: around 1GB compresses in 1–2 min, verification takes as long or longer. Actual source duration, codecs, hardware route, timing and selected verification mode are unknown. No paired owner data yet. Do not conflate byte size with decoded frame count or complexity. If verification is >=50% of total, reducing it by 30% yields >=15% total reduction assuming other phases fixed.
+
+Product candidate 9161bf7 enables explicit single GPU + combined CPU verification, same qualification and full checks, no default change. No physical GPU claim. Existing CPU preview remains available.
+
+Predeclared large replay: one physically stored >=1GB synthetic CBR-filler 1080p30 240s AVC source, 7200 frames, one AAC; one 8 Mbps HEVC veryfast output at four requested threads. Ordinary verified encode and independent reference before timing. Hold both read leases, record SHA-256, rotate three blocks of ordinary serial timeline+streamhash+strict decode, single-decode+streamhash, single-decode interleaved audio with bounded fallback. Nine verification-only runs, all input/output hashes checked outside timing. Log phase times and fallback; report paired medians/ranges. Metadata probe and file publication excluded equally. This isolates repeated validation cost; no claim of total time improvement, representative natural footage or GPU throughput. No weaker validation and no version promotion. Separate workflow; initial encode and fixture generation can be expensive. Previous large-file experiments remain intact.

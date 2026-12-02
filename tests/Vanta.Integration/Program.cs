@@ -71,6 +71,12 @@ if(args.Length==3&&args[0]=="--native-bench")
     await NativeKernelScreen.RunAsync(args[1],args[2],nativeTimeout.Token);
     return;
 }
+if(args.Length==2&&args[0]=="--large-verifier-replay")
+{
+    using var replayTimeout=new CancellationTokenSource(TimeSpan.FromMinutes(32));
+    await ScaleScreen.RunVerifierReplayAsync(args[1],replayTimeout.Token);
+    return;
+}
 if(args.Length==3&&args[0]=="--scale")
 {
     using var scaleTimeout=new CancellationTokenSource(TimeSpan.FromMinutes(28));
