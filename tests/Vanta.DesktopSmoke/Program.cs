@@ -20,6 +20,14 @@ internal static class DesktopSmoke
         Check((string)Get<Button>(workspace,"StartButton").Content=="영상을 추가하세요"&&!Get<Button>(workspace,"StartButton").IsEnabled,"Primary workspace starts empty and explains next action");
         CheckLayout(workspace,"Summary","StartButton",720,580);
         CheckLayout(workspace,"Summary","AddButton",720,580);
+        Check(Get<TextBlock>(workspace,"BatchHardwareStatus").Text.Contains("표시된 자동 경로"), "Unified GPU help matches primary action");
+        foreach (string stage in new[] { "Preparing", "Encoding", "Encoding 12%", "Validating", "Waiting for encoder", "Waiting for validation", "Qualifying hardware", "Checking GPU path", "GPU resident selected", "GPU encoder selected" })
+            Check(BatchStage.IsRunning(stage) && BatchStage.IsUnfinishedRun(stage) && !BatchStage.IsSettled(stage), "Running stage classification: " + stage);
+        foreach (string stage in new[] { "Complete", "Failed", "Canceled" })
+            Check(BatchStage.IsSettled(stage) && !BatchStage.IsRunning(stage) && !BatchStage.IsUnfinishedRun(stage), "Terminal stage classification: " + stage);
+        Check(BatchStage.IsUnfinishedRun("Queued") && !BatchStage.IsRunning("Queued") && !BatchStage.IsSettled("Queued"), "Queued is unfinished, not active");
+        foreach (string stage in new[] { "Ready", "Analyzing", "Skipped" })
+            Check(!BatchStage.IsUnfinishedRun(stage) && !BatchStage.IsSettled(stage), "Non-admitted stage classification: " + stage);
         Check(!Get<Button>(workspace,"CopyPerformanceButton").IsEnabled,"Empty workspace has no performance evidence");
         var legacy=Vanta.App.App.CreateWorkspace(["--single"],false,persistLanguage:false);
         Check(legacy is MainWindow,"Explicit legacy single compatibility path");

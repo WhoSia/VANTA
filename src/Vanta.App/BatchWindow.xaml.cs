@@ -53,7 +53,7 @@ public partial class BatchWindow:Window
         public TimeSpan VerificationElapsed {get;set;}
         public string? PerformanceEvidence {get;set;}
         public TimeSpan? AdmittedAt {get;set;}
-        public string DisplayDetail=>State.StartsWith("Encoding",StringComparison.Ordinal)?(Remaining is TimeSpan remain?UiLanguage.Text(Korean,"Encoding ETA ≈ ","압축 예상 잔여 ≈ ")+UiLanguage.Duration(remain):UiLanguage.Text(Korean,"Estimating encoding time","압축 예상 시간 계산 중"))+(Rate is double speed?" · "+UiLanguage.Rate(Korean,speed):""):State=="Validating"?UiLanguage.Verification(Korean,Verification)+UiLanguage.Text(Korean," · checking "," · 검증 경과 ")+UiLanguage.Duration(VerificationElapsed)+UiLanguage.Text(Korean," · ETA unknown"," · 잔여 미정"):State=="Ready"?UiLanguage.Text(Korean,ManualPlan is null?"Shared profile; size not guaranteed.":"Individual override; size not guaranteed.",ManualPlan is null?"공통 플랜 · 용량 보장 없음":"개별 설정 · 용량 보장 없음"):State=="Complete"&&Report is EncodeReport r?UiLanguage.Text(Korean,Detail,$"{r.OutputBytes/1e6:F2} MB · 실제 절감률 {1-r.OutputBytes/(double)r.InputBytes:P1} · {r.Total.TotalSeconds:F1}초 (인코딩 {r.Encoding.TotalSeconds:F1}초, 검증 {r.Validation.TotalSeconds:F1}초)")+(r.HardwareEncoder is null?"":" · "+UiLanguage.HardwarePath(Korean,r))+(r.SingleDecodeValidation?UiLanguage.Text(Korean," · combined verification preview"," · 통합 검증 미리보기"):""):Detail;
+        public string DisplayDetail=>BatchStage.IsEncoding(State)?(Remaining is TimeSpan remain?UiLanguage.Text(Korean,"Encoding ETA ≈ ","압축 예상 잔여 ≈ ")+UiLanguage.Duration(remain):UiLanguage.Text(Korean,"Estimating encoding time","압축 예상 시간 계산 중"))+(Rate is double speed?" · "+UiLanguage.Rate(Korean,speed):""):State=="Validating"?UiLanguage.Verification(Korean,Verification)+UiLanguage.Text(Korean," · checking "," · 검증 경과 ")+UiLanguage.Duration(VerificationElapsed)+UiLanguage.Text(Korean," · ETA unknown"," · 잔여 미정"):State=="Ready"?UiLanguage.Text(Korean,ManualPlan is null?"Shared profile; size not guaranteed.":"Individual override; size not guaranteed.",ManualPlan is null?"공통 플랜 · 용량 보장 없음":"개별 설정 · 용량 보장 없음"):State=="Complete"&&Report is EncodeReport r?UiLanguage.Text(Korean,Detail,$"{r.OutputBytes/1e6:F2} MB · 실제 절감률 {1-r.OutputBytes/(double)r.InputBytes:P1} · {r.Total.TotalSeconds:F1}초 (인코딩 {r.Encoding.TotalSeconds:F1}초, 검증 {r.Validation.TotalSeconds:F1}초)")+(r.HardwareEncoder is null?"":" · "+UiLanguage.HardwarePath(Korean,r))+(r.SingleDecodeValidation?UiLanguage.Text(Korean," · combined verification preview"," · 통합 검증 미리보기"):""):Detail;
         public string RowTooltip=>Paths+"\n"+Budget+"\n"+DisplayState+" · "+DisplayDetail;
         public string State {get;set;}="Analyzing";
         public string DisplayState=>UiLanguage.Stage(Korean,State);
@@ -326,7 +326,15 @@ public partial class BatchWindow:Window
         BatchGuidedGpuButton.Visibility=guided is null||primaryWorkspace?Visibility.Collapsed:Visibility.Visible;
         BatchGuidedGpuButton.Content=guided is null?"":T($"Compress {ready.Length} with {UiLanguage.DeviceName(guided)}",$"{UiLanguage.DeviceName(guided)}로 영상 {ready.Length}개 압축");
         BatchGuidedGpuButton.ToolTip=T("Passed short check; actual speed and size unknown. Full GPU path checked per video.","짧은 검사 통과 · 실제 속도와 용량 미측정 · 영상별 GPU 연속 처리 확인");
-        BatchHardwareStatus.Text=idle?(AutoGpuPending&&backend is null?T("Checking GPU availability; CPU batch is available now.","GPU 사용 가능 여부 확인 중 · CPU 일괄 압축은 시작할 수 있습니다."):problem??T("GPU batch chooses a compatible path per video before encoding. Same selected GPU; the bottom start button uses CPU. No CPU-only fallback or CPU time estimate.","GPU 일괄 압축은 영상마다 호환되는 경로를 먼저 확인합니다. 선택한 GPU는 유지되며 하단 시작 버튼은 CPU를 사용합니다. CPU 전용 자동 전환 및 CPU 예상 시간 적용은 하지 않습니다.")):T("Settings locked during processing.","작업 중 설정 변경 불가.");
+        BatchHardwareStatus.Text = !idle
+            ? T("Settings locked during processing.", "작업 중 설정 변경 불가.")
+            : primaryWorkspace
+                ? T("Bottom action uses the displayed automatic route. Choose a device here for the explicit GPU actions. No CPU-only retry after GPU failure.", "하단 버튼은 표시된 자동 경로를 사용합니다. 장치를 직접 선택하려면 이 영역의 GPU 압축 버튼을 사용하세요. GPU 실패 후 CPU 전용 재시도는 하지 않습니다.")
+                    + (AutoGpuPending ? T(" Checking GPUs.", " GPU 검사 중.") : "")
+                    + (problem is null || backend is null ? "" : " " + problem)
+                : AutoGpuPending && backend is null
+                    ? T("Checking GPU availability; CPU batch is available now.", "GPU 사용 가능 여부 확인 중 · CPU 일괄 압축은 시작할 수 있습니다.")
+                    : problem ?? T("GPU batch chooses a compatible path per video before encoding. Same selected GPU; the bottom start button uses CPU. No CPU-only fallback or CPU time estimate.", "GPU 일괄 압축은 영상마다 호환되는 경로를 먼저 확인합니다. 선택한 GPU는 유지되며 하단 시작 버튼은 CPU를 사용합니다. CPU 전용 자동 전환 및 CPU 예상 시간 적용은 하지 않습니다.");
     }
     private void SetBusy(bool busy)
     {
@@ -403,7 +411,7 @@ public partial class BatchWindow:Window
         RefreshPrimaryAction(ready);
         var pending=rows.Where(r=>r.State=="Ready"&&r.Plan is not null&&r.Media is not null).ToArray();
         double inputBytes=pending.Sum(r=>(double)r.Media!.Bytes), budget=pending.Sum(r=>r.Plan!.EstimateBytes(r.Media!));
-        int running=rows.Count(r=>r.State.StartsWith("Encoding")||r.State is "Preparing" or "Validating" or "Waiting for encoder" or "Waiting for validation" or "Qualifying hardware" or "Checking GPU path" or "GPU resident selected" or "GPU encoder selected"), queued=rows.Count(r=>r.State=="Queued"), analyzing=rows.Count(r=>r.State=="Analyzing");
+        int running=rows.Count(r=>BatchStage.IsRunning(r.State)), queued=rows.Count(r=>r.State=="Queued"), analyzing=rows.Count(r=>r.State=="Analyzing");
         int complete=rows.Count(r=>r.State=="Complete"), failed=rows.Count(r=>r.State=="Failed"), canceled=rows.Count(r=>r.State=="Canceled"), skipped=rows.Count(r=>r.State=="Skipped");
         Summary.Text=T($"{rows.Count} videos · {ready} ready · {complete} complete · {running} running · {queued} queued · {analyzing} analyzing · {failed} failed · {canceled} canceled · {skipped} skipped",$"영상 {rows.Count}개 · 준비 {ready} · 완료 {complete} · 진행 {running} · 대기 {queued} · 분석 {analyzing} · 실패 {failed} · 취소 {canceled} · 건너뜀 {skipped}");
         if(pending.Length>0)Summary.Text+=T($" | Ready: {inputBytes/1e6:F1} MB → {budget/1e6:F1} MB bitrate budget (not guaranteed)",$" | 대기: {inputBytes/1e6:F1} MB → {budget/1e6:F1} MB 용량 예산 (보장 없음)");
@@ -443,7 +451,7 @@ public partial class BatchWindow:Window
             var rate=current?.IsCancellationRequested==true?null:estimator.RealtimeRate(batchClock.Elapsed);
             if(row.Remaining!=remaining||row.Rate!=rate){row.Remaining=remaining;row.Rate=rate;row.Refresh();}
         }
-        int settled=run.Count(r=>r.State is "Complete" or "Failed" or "Canceled");
+        int settled=run.Count(r=>BatchStage.IsSettled(r.State));
         int complete=run.Count(r=>r.State=="Complete");
         BatchProgressBar.Maximum=run.Length;BatchProgressBar.Value=settled;
         BatchProgressText.Text=T($"Settled {settled}/{run.Length} · verified {complete}",$"처리 종료 {settled}/{run.Length} · 검증 완료 {complete}");
@@ -453,7 +461,7 @@ public partial class BatchWindow:Window
         if(activeAcceleratedVerification){BatchEtaText.Text=T("Preview queue ETA unknown · standard references excluded","가속 검증 전체 ETA 미정 · 일반 압축 참고값 미적용");return;}
         if(run.Length>100){BatchEtaText.Text=T("Queue ETA unknown · large queue","전체 ETA 미정 · 대규모 대기열");return;}
         var active=new List<DurationRange?>();var queued=new List<DurationRange?>();
-        foreach(var r in run.Where(r=>r.State is not ("Complete" or "Failed" or "Canceled")))
+        foreach(var r in run.Where(r=>!BatchStage.IsSettled(r.State)))
         {
             DurationRange? reference=Reference(r,activeThreads,activeToolKey);
             if(r.AdmittedAt is TimeSpan start)active.Add(QueueTiming.Remaining(reference,batchClock.Elapsed-start));
@@ -595,7 +603,7 @@ public partial class BatchWindow:Window
                 r.Eta?.Observe(new(x.Stage,x.Fraction),batchClock.Elapsed);
                 var remaining=r.Eta?.Remaining(batchClock.Elapsed);
                 var rate=cts.IsCancellationRequested?null:r.Eta?.RealtimeRate(batchClock.Elapsed);
-                if(x.Stage is "Complete" or "Failed" or "Canceled")r.Eta=null;
+                if(BatchStage.IsSettled(x.Stage))r.Eta=null;
                 if(r.State==state&&r.Detail==(x.Detail??"")&&r.Report==x.Report&&r.Remaining==remaining&&r.Rate==rate&&r.Verification==x.Verification)return;
                 r.Remaining=remaining;r.Rate=rate;r.Verification=x.Verification;
                 r.State=state;r.Detail=x.Detail??"";r.Report=x.Report;r.Refresh();
@@ -612,7 +620,7 @@ public partial class BatchWindow:Window
         catch(Exception ex){MessageBox.Show(this,ex.Message,"VANTA");}
         finally
         {
-            foreach(var r in ready.Where(r=>r.State is "Queued" or "Preparing" or "Validating" or "Waiting for encoder" or "Waiting for validation" or "Qualifying hardware" or "Checking GPU path" or "GPU resident selected" or "GPU encoder selected"||r.State.StartsWith("Encoding")))
+            foreach(var r in ready.Where(r=>BatchStage.IsUnfinishedRun(r.State)))
             {r.State=cts.IsCancellationRequested?"Canceled":"Failed";r.Refresh();}
             foreach(var r in ready){r.Eta=null;r.Remaining=null;r.Rate=null;r.Verification=null;r.VerificationStartedAt=null;r.VerificationElapsed=TimeSpan.Zero;r.AdmittedAt=null;r.Refresh();}
             batchTimer.Stop();batchClock.Stop();lastBatchElapsed=batchClock.Elapsed;activeRun=null;activeHardware=false;activeAcceleratedVerification=false;
