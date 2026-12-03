@@ -16,6 +16,9 @@ public partial class App:Application
             catch(Exception){Shutdown(2);}
             return;
         }
-        MainWindow=new MainWindow();MainWindow.Show();
+        MainWindow=CreateWorkspace(e.Args,UiLanguage.Load());MainWindow.Show();
     }
+    // Normal startup owns exactly one workspace; the old window is an explicit compatibility option.
+    internal static Window CreateWorkspace(string[] args,bool korean,bool persistLanguage=true)
+        =>args.Length==1&&args[0]=="--single"?new MainWindow(korean,persistLanguage,true):new BatchWindow(args.Length==0?null:args,korean,automaticGpuCheck:true,primaryWorkspace:true,persistLanguage:persistLanguage);
 }

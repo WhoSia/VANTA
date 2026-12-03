@@ -23,6 +23,9 @@ public partial class BatchWindow:Window
     private string activeToolKey="";
     private string? destinationDirectory;
     private readonly bool automaticGpuCheck;
+    private readonly bool primaryWorkspace;
+    private readonly bool persistLanguage;
+    internal bool IsPrimaryWorkspace=>primaryWorkspace;
     private readonly Func<Toolchain,IReadOnlyCollection<string>,CancellationToken,Task<IReadOnlyList<EncoderDiagnostic>>> gpuCheck;
     private string? gpuEvidenceKey;
     private EncoderDiagnostic[] gpuEvidence=[];
@@ -64,12 +67,13 @@ public partial class BatchWindow:Window
     internal bool IsKorean=>korean;
     private string T(string en,string ko)=>UiLanguage.Text(korean,en,ko);
     private sealed record ProfileChoice(string Key,string Label){public override string ToString()=>Label;}
-    public BatchWindow(string[]? paths=null,bool korean=false,TimingHistory? sessionHistory=null,bool automaticGpuCheck=false,string? gpuEvidenceKey=null,IReadOnlyList<EncoderDiagnostic>? gpuEvidence=null,Func<Toolchain,IReadOnlyCollection<string>,CancellationToken,Task<IReadOnlyList<EncoderDiagnostic>>>? diagnostic=null)
+    public BatchWindow(string[]? paths=null,bool korean=false,TimingHistory? sessionHistory=null,bool automaticGpuCheck=false,string? gpuEvidenceKey=null,IReadOnlyList<EncoderDiagnostic>? gpuEvidence=null,Func<Toolchain,IReadOnlyCollection<string>,CancellationToken,Task<IReadOnlyList<EncoderDiagnostic>>>? diagnostic=null,bool primaryWorkspace=false,bool persistLanguage=false)
     {
-        initial=paths??[];this.korean=korean;batchHistory=sessionHistory??new TimingHistory();
+        initial=paths??[];this.korean=korean;batchHistory=sessionHistory??new TimingHistory();this.primaryWorkspace=primaryWorkspace;this.persistLanguage=persistLanguage;
         this.automaticGpuCheck=automaticGpuCheck;this.gpuEvidenceKey=gpuEvidenceKey;this.gpuEvidence=gpuEvidence?.ToArray()??[];
         gpuCheck=diagnostic??((t,c,ct)=>EncoderDiagnostics.CheckAsync(t,c,ct,quick:true));
         InitializeComponent();ApplyLanguageResources();
+        if(primaryWorkspace)WindowStartupLocation=WindowStartupLocation.CenterScreen;
         batchTimer.Tick+=(_,_)=>RefreshBatchProgress();
         Queue.ItemsSource=rows;
         ProfileBox.ItemsSource=new[]{"Quality","Balanced","Compact"}.Select(p=>new ProfileChoice(p,UiLanguage.Tier(korean,p))).ToArray();
@@ -102,6 +106,7 @@ public partial class BatchWindow:Window
         UiLanguage.Apply(this,korean);
         // DataGridColumn is not in the window's visual tree; assign translated headers explicitly.
         for(int i=0;i<Queue.Columns.Count;i++)Queue.Columns[i].Header=Resources[$"Ui{46+i:000}"];
+        if(primaryWorkspace){Title=T("VANTA · Video compression","VANTA · 영상 압축");WorkspaceHeading.Text=T("Video compression","영상 압축");}
     }
     private void OnLanguage(object sender,System.Windows.Controls.SelectionChangedEventArgs e)
     {
@@ -126,6 +131,7 @@ public partial class BatchWindow:Window
         }
         finally{initialized=true;}
         UpdateSummary();RefreshBatchProgress();
+        if(persistLanguage){try{UiLanguage.Save(korean);}catch(Exception ex){Summary.Text=T("Could not save language: ","언어 설정을 저장하지 못했습니다: ")+ex.Message;}}
     }
     private async void OnAdd(object sender,RoutedEventArgs e)
     {

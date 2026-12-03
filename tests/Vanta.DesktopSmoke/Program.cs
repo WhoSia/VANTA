@@ -14,6 +14,11 @@ internal static class DesktopSmoke
         // Construct real WPF controls and exercise routed events on an STA thread.
         var app=new Application{ShutdownMode=ShutdownMode.OnExplicitShutdown};
         if(args.Contains("--media")){RunMediaWorkflow(app);return;}
+        var workspace=Vanta.App.App.CreateWorkspace([],true,persistLanguage:false);
+        Check(workspace is BatchWindow {IsPrimaryWorkspace:true}&&workspace.WindowStartupLocation==WindowStartupLocation.CenterScreen&&workspace.Title=="VANTA · 영상 압축","Normal startup uses one list workspace");
+        var legacy=Vanta.App.App.CreateWorkspace(["--single"],false,persistLanguage:false);
+        Check(legacy is MainWindow,"Explicit legacy single compatibility path");
+        workspace.Close();legacy.Close();
         var main=new MainWindow(false);
         Check(!Get<Button>(main,"EncodeButton").IsEnabled,"No encode before source");
         Check(Get<Button>(main,"GuidedGpuButton").Visibility==Visibility.Collapsed&&main.GuidedBackend() is null,"No untested shortcut");

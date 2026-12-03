@@ -44,3 +44,8 @@ Use docs/decision/README.md, inputs.json, model.mjs, results.json and EMPIRICAL.
 ## Universal media requirement (owner 2026-11-27)
 
 Treat ordinary hundreds-of-MB to tens-of-GB workloads, typical 1080p and common fractional/integer rates through 120 fps including VFR, common containers and audio as required product coverage, not optional utility. Do not require owner-specific hardware or clip information to continue general engineering. Distinguish sparse offset proof, physical byte throughput, decoded duration and independent content coverage. Preserve all safety/integrity gates, explicit unsupported handling, finite approved version and verified release requirements.
+
+
+## 2026-12-03 owner-directed unified workspace
+
+Owner screenshot shows three QSV HEVC jobs with first in video/audio timeline validation, two queued, 7:26 elapsed. Exact route selection and per-stage durations not known; ordinary timeline label is consistent with ordinary verification but does not prove settings/build. Owner explicitly requests list workspace as default, no separate normal single window, automatic GPU features integrated. Normal App startup now creates one BatchWindow with language persistence and automatic advisory GPU discovery; one file is a queue of one. Existing --check-dependencies remains windowless; --single is explicit legacy compatibility option, no normal navigation to second workspace. Existing BatchPlanDialog retains per-file target/rate/preset/height/codec. No removal of legacy research controls yet; parity audit required. Do not change version. CI pending.
