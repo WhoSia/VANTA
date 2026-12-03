@@ -1,0 +1,209 @@
+{
+  "scope": "Local source-clock-only FFmpeg proxy; synthetic 4s 1080p 30000/1001 AVC silent sources, 18 timed subprocesses, not full validation or promotion",
+  "ffmpeg": "ffmpeg version 7.1.5-0+deb13u1",
+  "cpuQuota": "400000 100000",
+  "sourceGeneration": [
+    "-f",
+    "lavfi",
+    "-i",
+    "testsrc2=s=1920x1080:r=30000/1001:d=4",
+    "-fps_mode",
+    "passthrough",
+    "-c:v",
+    "libx264",
+    "-preset",
+    "ultrafast",
+    "-threads",
+    "4",
+    "-pix_fmt",
+    "yuv420p",
+    "-an"
+  ],
+  "vfrFilter": "select=not(mod(n\\,3))+not(mod(n\\,5))",
+  "probeArgs": [
+    "-v",
+    "error",
+    "-select_streams",
+    "v:0",
+    "-show_frames",
+    "-show_entries",
+    "frame=best_effort_timestamp_time",
+    "-of",
+    "compact=p=0:nk=0",
+    "SOURCE"
+  ],
+  "ffmpegArgs": [
+    "-v",
+    "error",
+    "-xerror",
+    "-nostdin",
+    "-copyts",
+    "[optional -threads 2]",
+    "-i",
+    "SOURCE",
+    "-map",
+    "0:V:0",
+    "-an",
+    "-fps_mode",
+    "passthrough",
+    "-stats_enc_pre:v",
+    "pipe:1",
+    "-stats_enc_pre_fmt:v",
+    "{n} {ptsi} {tbi}",
+    "-f",
+    "null",
+    "-"
+  ],
+  "results": [
+    {
+      "fixture": "cfr",
+      "bytes": 7751209,
+      "sha256": "3d0dec36c0eee90008b1fdec487aae2f518499fa0b6b12a71efbc4c3424f9503",
+      "frames": 120,
+      "rows": [
+        {
+          "rep": 0,
+          "mode": "probe",
+          "seconds": 0.3976262699999893,
+          "frames": 120,
+          "maxDriftSeconds": 0
+        },
+        {
+          "rep": 0,
+          "mode": "ffmpeg-auto",
+          "seconds": 0.269802436999953,
+          "frames": 120,
+          "maxDriftSeconds": 0
+        },
+        {
+          "rep": 0,
+          "mode": "ffmpeg-2",
+          "seconds": 0.33565321399998993,
+          "frames": 120,
+          "maxDriftSeconds": 0
+        },
+        {
+          "rep": 1,
+          "mode": "ffmpeg-auto",
+          "seconds": 0.26381548099999463,
+          "frames": 120,
+          "maxDriftSeconds": 0
+        },
+        {
+          "rep": 1,
+          "mode": "ffmpeg-2",
+          "seconds": 0.2715006760000165,
+          "frames": 120,
+          "maxDriftSeconds": 0
+        },
+        {
+          "rep": 1,
+          "mode": "probe",
+          "seconds": 0.43594654600002514,
+          "frames": 120,
+          "maxDriftSeconds": 0
+        },
+        {
+          "rep": 2,
+          "mode": "ffmpeg-2",
+          "seconds": 0.28738311299997576,
+          "frames": 120,
+          "maxDriftSeconds": 0
+        },
+        {
+          "rep": 2,
+          "mode": "probe",
+          "seconds": 0.38995028599998705,
+          "frames": 120,
+          "maxDriftSeconds": 0
+        },
+        {
+          "rep": 2,
+          "mode": "ffmpeg-auto",
+          "seconds": 0.2869682660000308,
+          "frames": 120,
+          "maxDriftSeconds": 0
+        }
+      ],
+      "pairedMedianReduction": {
+        "ffmpeg-auto": 0.3214672737795713,
+        "ffmpeg-2": 0.26302627971406256
+      }
+    },
+    {
+      "fixture": "vfr",
+      "bytes": 4238900,
+      "sha256": "5685f7337755a1934ec2e04d901178f6b6adbebbae9ffca28610abe457b00b17",
+      "frames": 56,
+      "rows": [
+        {
+          "rep": 0,
+          "mode": "probe",
+          "seconds": 0.25697983700001714,
+          "frames": 56,
+          "maxDriftSeconds": 0
+        },
+        {
+          "rep": 0,
+          "mode": "ffmpeg-auto",
+          "seconds": 0.18971572600003128,
+          "frames": 56,
+          "maxDriftSeconds": 0
+        },
+        {
+          "rep": 0,
+          "mode": "ffmpeg-2",
+          "seconds": 0.19657048999999915,
+          "frames": 56,
+          "maxDriftSeconds": 0
+        },
+        {
+          "rep": 1,
+          "mode": "ffmpeg-auto",
+          "seconds": 0.34163227499999493,
+          "frames": 56,
+          "maxDriftSeconds": 0
+        },
+        {
+          "rep": 1,
+          "mode": "ffmpeg-2",
+          "seconds": 0.23528529399999343,
+          "frames": 56,
+          "maxDriftSeconds": 0
+        },
+        {
+          "rep": 1,
+          "mode": "probe",
+          "seconds": 0.264460296999971,
+          "frames": 56,
+          "maxDriftSeconds": 0
+        },
+        {
+          "rep": 2,
+          "mode": "ffmpeg-2",
+          "seconds": 0.2094176530000027,
+          "frames": 56,
+          "maxDriftSeconds": 0
+        },
+        {
+          "rep": 2,
+          "mode": "probe",
+          "seconds": 0.2428235719999634,
+          "frames": 56,
+          "maxDriftSeconds": 0
+        },
+        {
+          "rep": 2,
+          "mode": "ffmpeg-auto",
+          "seconds": 0.2179574349999598,
+          "frames": 56,
+          "maxDriftSeconds": 0
+        }
+      ],
+      "pairedMedianReduction": {
+        "ffmpeg-auto": 0.10240413150667005,
+        "ffmpeg-2": 0.13757280121044324
+      }
+    }
+  ]
+}
