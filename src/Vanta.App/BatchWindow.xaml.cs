@@ -33,7 +33,6 @@ public partial class BatchWindow:Window
     private Task? gpuTask;
     internal bool AutoGpuPending=>gpuCancellation is not null;
     internal Task AutoGpuCompletion=>gpuTask??Task.CompletedTask;
-    private static string GpuKey(Toolchain t)=>t.Ffmpeg+"|"+t.Ffprobe;
     private static string PreferencesPath=>System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"VANTA","batch-defaults.json");
     private sealed class Row(string input,bool korean):INotifyPropertyChanged
     {
@@ -270,13 +269,14 @@ public partial class BatchWindow:Window
     }
     private void BeginAutoGpu(Toolchain resolved)
     {
-        if(!automaticGpuCheck||AutoGpuPending||gpuEvidenceKey==GpuKey(resolved))return;
+        if(!automaticGpuCheck||AutoGpuPending||GpuEvidenceIdentity.Matches(gpuEvidenceKey,resolved))return;
         var cts=new CancellationTokenSource();gpuCancellation=cts;
         gpuTask=RunAutoGpuAsync(resolved,cts);
         UpdateSelection();
     }
     private async Task RunAutoGpuAsync(Toolchain resolved,CancellationTokenSource cts)
     {
+        string? identity = GpuEvidenceIdentity.Capture(resolved);
         try
         {
             var codecs=rows.Where(r=>r.State=="Ready").Select(r=>r.Plan?.Codec).Distinct().ToArray();
@@ -284,8 +284,11 @@ public partial class BatchWindow:Window
             var ordered=EncoderDiagnostics.HardwareCandidates.OrderByDescending(c=>family is not null&&c.StartsWith(family,StringComparison.Ordinal)).ToArray();
             var results=await gpuCheck(resolved,ordered,cts.Token);
             cts.Token.ThrowIfCancellationRequested();
-            if(ReferenceEquals(gpuCancellation,cts)&&ReferenceEquals(tools,resolved)&&current is null)
-            {gpuEvidenceKey=GpuKey(resolved);gpuEvidence=results.ToArray();}
+            if (ReferenceEquals(gpuCancellation,cts) && ReferenceEquals(tools,resolved) && current is null && GpuEvidenceIdentity.Matches(identity,resolved))
+            {
+                gpuEvidenceKey = identity;
+                gpuEvidence = results.ToArray();
+            }
         }
         catch(OperationCanceledException){}
         catch(Exception){/* advisory only: manual device selection remains available */}
@@ -301,7 +304,7 @@ public partial class BatchWindow:Window
     }
     internal string? GuidedBackend()
     {
-        if(current is not null||tools is null||gpuEvidenceKey!=GpuKey(tools))return null;
+        if(current is not null||tools is null||!GpuEvidenceIdentity.Matches(gpuEvidenceKey,tools))return null;
         var ready=rows.Where(r=>r.State=="Ready"&&r.Plan is not null).ToArray();
         var choices=gpuEvidence.Where(r=>r.State=="Sample passed"&&HardwareProblem(r.Encoder,false,false,ready) is null).Select(r=>r.Encoder).Distinct().ToArray();
         return choices.Length==1?choices[0]:null;

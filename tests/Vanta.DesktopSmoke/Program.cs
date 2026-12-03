@@ -14,6 +14,30 @@ internal static class DesktopSmoke
         // Construct real WPF controls and exercise routed events on an STA thread.
         var app=new Application{ShutdownMode=ShutdownMode.OnExplicitShutdown};
         if(args.Contains("--media")){RunMediaWorkflow(app);return;}
+        var identityRoot = Path.Combine(Path.GetTempPath(), "vanta-gpu-key-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(identityRoot);
+        try
+        {
+            var encoderPath = Path.Combine(identityRoot, "ffmpeg.exe");
+            var probePath = Path.Combine(identityRoot, "ffprobe.exe");
+            File.WriteAllText(encoderPath, "encoder");
+            File.WriteAllText(probePath, "probe");
+            var identityTools = new Toolchain(encoderPath, probePath, ["libx264"]) { Version = "test" };
+            var captured = GpuEvidenceIdentity.Capture(identityTools);
+            Check(captured is not null && GpuEvidenceIdentity.Matches(captured, identityTools), "Stable GPU tool identity");
+            Check(!GpuEvidenceIdentity.Matches(captured, identityTools with { Version = "different" }), "Version changes invalidate evidence");
+            File.AppendAllText(encoderPath, "replacement");
+            Check(!GpuEvidenceIdentity.Matches(captured, identityTools), "Same-path encoder replacement invalidates evidence");
+            captured = GpuEvidenceIdentity.Capture(identityTools);
+            File.SetLastWriteTimeUtc(probePath, File.GetLastWriteTimeUtc(probePath).AddMinutes(-5));
+            Check(!GpuEvidenceIdentity.Matches(captured, identityTools), "Same-size probe timestamp change invalidates evidence");
+            File.Delete(probePath);
+            Check(GpuEvidenceIdentity.Capture(identityTools) is null && !GpuEvidenceIdentity.Matches(null, identityTools), "Missing tools cannot match absent evidence");
+        }
+        finally
+        {
+            Directory.Delete(identityRoot, true);
+        }
         var workspace=Vanta.App.App.CreateWorkspace([],true,persistLanguage:false);
         Check(workspace is BatchWindow {IsPrimaryWorkspace:true}&&workspace.WindowStartupLocation==WindowStartupLocation.CenterScreen&&workspace.Title=="VANTA · 영상 압축","Normal startup uses one list workspace");
         Check(WorkspaceRoute.Select(true,"hevc_qsv",2)==new WorkspaceRoute("hevc_qsv",true,true)&&WorkspaceRoute.Select(true,"hevc_qsv",1)==new WorkspaceRoute("hevc_qsv",true,false)&&WorkspaceRoute.Select(true,null,3)==new WorkspaceRoute(null,true,false)&&WorkspaceRoute.Select(false,"hevc_qsv",3)==new WorkspaceRoute(null,false,false),"Primary route selection and bounded overlap");

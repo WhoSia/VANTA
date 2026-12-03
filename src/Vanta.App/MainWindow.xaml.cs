@@ -108,6 +108,7 @@ public partial class MainWindow : Window
     private string[] qualifiedDevices=[];
     private readonly bool automaticGpuCheck;
     private string? lastGpuToolchain;
+    private string? qualifiedDeviceIdentity;
     private EncoderDiagnostic[] sessionGpuEvidence=[];
     private CancellationTokenSource? autoGpuCancellation;
     private Task? autoGpuTask;
@@ -246,22 +247,23 @@ public partial class MainWindow : Window
     private void BeginAutoGpuCheck(Toolchain resolved)
     {
         if(AutoGpuPending)return;
-        if(lastGpuToolchain==GpuToolchainKey(resolved)){SetDeviceEvidence(sessionGpuEvidence);return;}
+        if(GpuEvidenceIdentity.Matches(lastGpuToolchain,resolved)){SetDeviceEvidence(sessionGpuEvidence);return;}
         var cts=new CancellationTokenSource();autoGpuCancellation=cts;
         RefreshGuidedGpu();
         autoGpuTask=RunAutoGpuCheckAsync(resolved,cts);
     }
     private async Task RunAutoGpuCheckAsync(Toolchain resolved,CancellationTokenSource cts)
     {
+        string? identity = GpuEvidenceIdentity.Capture(resolved);
         try
         {
             string? family=activePlan?.Codec=="libx265"?"hevc_":activePlan?.Codec=="libx264"?"h264_":null;
             var ordered=EncoderDiagnostics.HardwareCandidates.OrderByDescending(c=>family is not null&&c.StartsWith(family,StringComparison.Ordinal)).ToArray();
             var results=await gpuCheck(resolved,ordered,cts.Token);
             cts.Token.ThrowIfCancellationRequested();
-            if(ReferenceEquals(autoGpuCancellation,cts)&&ReferenceEquals(tools,resolved)&&current is null&&!encoding)
+            if(ReferenceEquals(autoGpuCancellation,cts)&&ReferenceEquals(tools,resolved)&&current is null&&!encoding&&GpuEvidenceIdentity.Matches(identity,resolved))
             {
-                lastGpuToolchain=GpuToolchainKey(resolved);sessionGpuEvidence=results.ToArray();
+                lastGpuToolchain=identity;sessionGpuEvidence=results.ToArray();
                 GpuDiagnosticDetail.Text=string.Join(Environment.NewLine,results.Select(r=>UiLanguage.DeviceName(r.Encoder)+": "+r.State+" — "+r.Detail));
                 SetDeviceEvidence(results);
             }
@@ -278,7 +280,6 @@ public partial class MainWindow : Window
         autoGpuCancellation?.Cancel();
         if(autoGpuTask is Task pending)await pending;
     }
-    private static string GpuToolchainKey(Toolchain t)=>t.Ffmpeg+"|"+t.Ffprobe;
     private async Task CheckGpuAsync(bool automatic)
     {
         if(current is not null||encoding)return;
@@ -294,11 +295,17 @@ public partial class MainWindow : Window
         {
             await StopAutoGpuAsync();cts.Token.ThrowIfCancellationRequested();
             var resolved=tools??await Toolchain.DiscoverAsync(cts.Token);
+            string? identity = GpuEvidenceIdentity.Capture(resolved);
             string? family=activePlan?.Codec=="libx265"?"hevc_":activePlan?.Codec=="libx264"?"h264_":null;
             var ordered=EncoderDiagnostics.HardwareCandidates.OrderByDescending(c=>!automatic&&c==preferredDevice).ThenByDescending(c=>family is not null&&c.StartsWith(family,StringComparison.Ordinal)).ToArray();
             var results=await gpuCheck(resolved,ordered,cts.Token);
             cts.Token.ThrowIfCancellationRequested();
-            lastGpuToolchain=GpuToolchainKey(resolved);sessionGpuEvidence=results.ToArray();SetDeviceEvidence(results);
+            if (!GpuEvidenceIdentity.Matches(identity,resolved))
+            {
+                SetStatus("FFmpeg tools changed during the check. Retry diagnostics.", "검사 중 FFmpeg 실행 파일이 변경되었습니다. 다시 검사하세요.");
+                return;
+            }
+            lastGpuToolchain=identity;sessionGpuEvidence=results.ToArray();SetDeviceEvidence(results);
             var passed=results.Where(r=>r.State=="Sample passed").ToArray();
             GpuDiagnosticDetail.Text=string.Join(Environment.NewLine,results.Select(r=>UiLanguage.DeviceName(r.Encoder)+": "+r.State+" — "+r.Detail));
             var matching=passed.Where(r=>activePlan is Plan p&&p.Codec==(r.Encoder.StartsWith("hevc_",StringComparison.Ordinal)?"libx265":"libx264")).ToArray();
@@ -410,11 +417,13 @@ public partial class MainWindow : Window
     // Short synthetic test evidence is session/source scoped, never a speed ranking.
     internal void SetDeviceEvidence(IEnumerable<EncoderDiagnostic> results)
     {
+        qualifiedDeviceIdentity = tools is null ? null : GpuEvidenceIdentity.Capture(tools);
         qualifiedDevices=results.Where(r=>r.State=="Sample passed"&&EncoderDiagnostics.HardwareCandidates.Contains(r.Encoder)).Select(r=>r.Encoder).Distinct().ToArray();
         RefreshGuidedGpu();
     }
     internal string? GuidedBackend()
     {
+        if (current is not null || encoding || tools is null || !GpuEvidenceIdentity.Matches(qualifiedDeviceIdentity,tools)) return null;
         var eligible=qualifiedDevices.Where(HardwareAllowed).ToArray();
         return eligible.Length==1?eligible[0]:null;
     }
@@ -428,11 +437,11 @@ public partial class MainWindow : Window
         GuidedGpuHint.Text=backend is null?"":T(UiLanguage.DeviceName(backend)+" passed. Full-GPU compatibility checked at save; otherwise same GPU with CPU decoding. Speed and size unknown.",UiLanguage.DeviceName(backend)+" 검사 통과. 저장 시 GPU 연속 처리를 확인하고, 불가능하면 같은 GPU와 CPU 디코딩을 사용합니다. 속도·용량 미측정.");
         if(GpuChoiceGuide is not null)
         {
-            var eligible=qualifiedDevices.Where(HardwareAllowed).ToArray();
+            var eligible=tools is not null && GpuEvidenceIdentity.Matches(qualifiedDeviceIdentity,tools) ? qualifiedDevices.Where(HardwareAllowed).ToArray() : [];
             GpuChoiceGuide.Text=current is not null||encoding?T("Finish or cancel the current task before choosing a device.","현재 작업을 마치거나 취소한 뒤 장치를 선택하세요.")
                 :media is null?T("Open a video to choose its size and speed. Checking your GPU is optional.","영상을 열고 용량과 속도를 선택하세요. GPU 확인은 선택 사항입니다.")
                 :AutoGpuPending?T("Checking GPU availability. CPU compression is ready now.","GPU 사용 가능 여부를 확인 중입니다. CPU 압축은 바로 시작할 수 있습니다.")
-                :qualifiedDevices.Length==0?T("No passed GPU test is recorded for this video. Check your GPU, or use CPU compression now.","이 영상에 대한 GPU 검사 통과 기록이 없습니다. GPU를 확인하거나 CPU로 바로 압축하세요.")
+                :(qualifiedDevices.Length==0||tools is null||!GpuEvidenceIdentity.Matches(qualifiedDeviceIdentity,tools))?T("No passed GPU test is recorded for this video. Check your GPU, or use CPU compression now.","이 영상에 대한 GPU 검사 통과 기록이 없습니다. GPU를 확인하거나 CPU로 바로 압축하세요.")
                 :activePlan is not Plan p?T("Choose or apply a valid size plan before using a tested GPU.","검사를 통과한 GPU를 쓰려면 유효한 압축 설정을 먼저 선택하거나 적용하세요.")
                 :eligible.Length==1?T("Use the tested GPU button at the bottom to try "+UiLanguage.DeviceName(eligible[0])+". Actual speed and size are unknown.","하단의 검사 통과 GPU 버튼으로 "+UiLanguage.DeviceName(eligible[0])+"를 사용할 수 있습니다. 실제 속도와 용량은 미측정입니다.")
                 :eligible.Length>1?T("More than one matching GPU passed. Open GPU settings to choose: "+string.Join(", ",eligible.Select(UiLanguage.DeviceName))+". No speed ranking yet.","현재 설정에 맞는 GPU가 여러 개 통과했습니다. GPU 설정에서 선택하세요: "+string.Join(", ",eligible.Select(UiLanguage.DeviceName))+". 속도 순위는 아직 모릅니다.")
