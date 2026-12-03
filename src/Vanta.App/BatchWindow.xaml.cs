@@ -305,6 +305,7 @@ public partial class BatchWindow:Window
         var ready=rows.Where(r=>r.State=="Ready"&&r.Plan is not null).ToArray();
         string? problem=HardwareProblem(backend,BatchResidentBox.IsChecked==true,BatchHardwareFastBox.IsChecked==true,ready);
         BatchHardwareStartButton.IsEnabled=idle&&tools is not null&&problem is null;
+        BatchGpuVerificationPreviewButton.IsEnabled=BatchHardwareStartButton.IsEnabled;
         string? guided=GuidedBackend();
         BatchGuidedGpuButton.IsEnabled=guided is not null;
         BatchGuidedGpuButton.Visibility=guided is null?Visibility.Collapsed:Visibility.Visible;
@@ -503,9 +504,13 @@ public partial class BatchWindow:Window
     {
         if(BatchHardwareBox.SelectedItem is string backend)await StartAsync(backend,BatchResidentBox.IsChecked==true,BatchHardwareFastBox.IsChecked==true,BatchOverlapBox.IsChecked==true,autoResident:BatchResidentBox.IsChecked!=true);
     }
+    private async void OnGpuVerificationPreview(object sender,RoutedEventArgs e)
+    {
+        if(BatchHardwareBox.SelectedItem is string backend)await StartAsync(backend,BatchResidentBox.IsChecked==true,BatchHardwareFastBox.IsChecked==true,BatchOverlapBox.IsChecked==true,autoResident:BatchResidentBox.IsChecked!=true,acceleratedVerification:true);
+    }
     internal async Task StartAsync(string? backend=null,bool resident=false,bool fast=false,bool overlap=false,bool autoResident=false,bool acceleratedVerification=false)
     {
-        if(acceleratedVerification&&(backend is not null||resident||fast||overlap||autoResident))throw new ArgumentException("Verification preview is CPU-only.");
+        if(acceleratedVerification&&backend is null&&(resident||fast||overlap||autoResident))throw new ArgumentException("CPU verification preview cannot use device options.");
         if(current is not null||tools is null)return;
         var ready=rows.Where(r=>r.State=="Ready"&&r.Plan is not null).ToArray();
         if(ready.Length==0)return;
@@ -543,7 +548,9 @@ public partial class BatchWindow:Window
                 r.State=state;r.Detail=x.Detail??"";r.Report=x.Report;r.Refresh();
             }
             var progress=new UiProgress(x=>Dispatcher.Invoke(()=>{ApplyUpdate(x);UpdateSummary();RefreshBatchProgress();}));
-            var terminal=acceleratedVerification?await BatchEncoder.RunAcceleratedVerificationPreviewAsync(tools,jobs,parallel,progress,cts.Token,totalThreads)
+            var terminal=acceleratedVerification
+                ?backend is null?await BatchEncoder.RunAcceleratedVerificationPreviewAsync(tools,jobs,parallel,progress,cts.Token,totalThreads)
+                :await BatchEncoder.RunHardwareVerificationPreviewAsync(tools,jobs,backend,progress,cts.Token,overlap,resident,fast,autoResident)
                 :backend is null?await BatchEncoder.RunAsync(tools,jobs,parallel,progress,cts.Token,totalEncoderThreads:totalThreads)
                 :await BatchEncoder.RunHardwareTrialAsync(tools,jobs,backend,progress,cts.Token,overlap,resident,fast,autoResident);
             foreach(var result in terminal)ApplyUpdate(result);

@@ -285,6 +285,7 @@ internal static class DesktopSmoke
                 Check(Get<ComboBox>(batch,"RecommendationBox").SelectedItem?.ToString()=="H.264"&&Get<ComboBox>(batch,"SharedPresetBox").SelectedValue as string=="veryfast","Batch fast path selects AVC veryfast");
                 var gpuBox=Get<ComboBox>(batch,"BatchHardwareBox");
                 var gpuStart=Get<Button>(batch,"BatchHardwareStartButton");
+                var gpuCombined=Get<Button>(batch,"BatchGpuVerificationPreviewButton");
                 var batchGuide=Get<Button>(batch,"BatchGuidedGpuButton");
                 Check(batch.AutoGpuPending&&Get<Button>(batch,"StartButton").IsEnabled&&batchGuide.Visibility==Visibility.Collapsed,"Pending automatic batch GPU check leaves CPU available");
                 gpuResult.SetResult(new[]{new EncoderDiagnostic("h264_qsv","Sample passed","injected"),new EncoderDiagnostic("hevc_qsv","Sample passed","injected"),new EncoderDiagnostic("hevc_nvenc","Sample passed","injected")});
@@ -295,14 +296,15 @@ internal static class DesktopSmoke
                 Check(batch.GuidedBackend() is null&&batchGuide.Visibility==Visibility.Collapsed,"Multiple matching devices have no arbitrary recommendation");
                 batchFast.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                 Check(!gpuStart.IsEnabled,"GPU batch requires explicit device");
-                gpuBox.SelectedItem="hevc_qsv";Check(!gpuStart.IsEnabled,"Mismatched family disables GPU batch");
+                gpuBox.SelectedItem="hevc_qsv";Check(!gpuStart.IsEnabled&&!gpuCombined.IsEnabled,"Mismatched family disables both GPU batch actions");
                 await batch.StartAsync("hevc_qsv",true,true,true);
+                await batch.StartAsync("hevc_qsv",true,true,true,acceleratedVerification:true);
                 Check(!File.Exists(Path.Combine(root,"source clip_vanta.mp4")),"Mismatched direct call does not publish");
-                gpuBox.SelectedItem="h264_qsv";Check(gpuStart.IsEnabled,"Matching GPU batch available");
+                gpuBox.SelectedItem="h264_qsv";Check(gpuStart.IsEnabled&&gpuCombined.IsEnabled,"Matching GPU batch actions available");
                 Get<CheckBox>(batch,"BatchResidentBox").IsChecked=true;
-                Get<ComboBox>(batch,"ThreadsBox").SelectedIndex=1;Check(!gpuStart.IsEnabled,"GPU batch requires auto threads");
-                Get<ComboBox>(batch,"ThreadsBox").SelectedIndex=0;Check(gpuStart.IsEnabled,"Auto threads restore GPU trial");
-                gpuBox.SelectedIndex=-1;Check(!gpuStart.IsEnabled,"Device deselection disables GPU trial");
+                Get<ComboBox>(batch,"ThreadsBox").SelectedIndex=1;Check(!gpuStart.IsEnabled&&!gpuCombined.IsEnabled,"GPU batch requires auto threads");
+                Get<ComboBox>(batch,"ThreadsBox").SelectedIndex=0;Check(gpuStart.IsEnabled&&gpuCombined.IsEnabled,"Auto threads restore GPU trials");
+                gpuBox.SelectedIndex=-1;Check(!gpuStart.IsEnabled&&!gpuCombined.IsEnabled,"Device deselection disables GPU trials");
                 // Restore the initial shared codec to keep the prior timing-context scenario comparable.
                 Get<ComboBox>(batch,"RecommendationBox").SelectedIndex=0;
                 var start=Get<Button>(batch,"StartButton");
@@ -321,7 +323,7 @@ internal static class DesktopSmoke
                 Check(ReferenceEquals(orderGrid.Items[0],secondRow),"Move up changes submission order");
                 var batchRun=batch.StartAsync();
                 Check(!Get<Button>(batch,"QueueDownButton").IsEnabled,"Running queue cannot reorder");
-                Check(!batchGuide.IsEnabled&&!batchFast.IsEnabled&&!Get<Button>(batch,"BatchHevcButton").IsEnabled&&!gpuStart.IsEnabled&&!gpuBox.IsEnabled,"Running batch disables shared fast paths and device selection");
+                Check(!batchGuide.IsEnabled&&!batchFast.IsEnabled&&!Get<Button>(batch,"BatchHevcButton").IsEnabled&&!gpuStart.IsEnabled&&!gpuCombined.IsEnabled&&!gpuBox.IsEnabled,"Running batch disables shared fast paths and device selection");
                 Get<Button>(batch,"QueueDownButton").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                 Check(ReferenceEquals(orderGrid.Items[0],secondRow),"Routed reorder event cannot bypass running guard");
                 Check(batchLanguage.IsEnabled&&!start.IsEnabled,"Language available during batch encode");

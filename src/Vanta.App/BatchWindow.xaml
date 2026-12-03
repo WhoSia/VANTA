@@ -17,6 +17,7 @@
 <CheckBox x:Name="BatchOverlapBox" Content="{DynamicResource Ui103}" Foreground="#15263C" VerticalAlignment="Center" Margin="0,0,10,4"/>
 </StackPanel></Expander>
 <Button x:Name="BatchHardwareStartButton" Content="{DynamicResource Ui104}" Click="OnHardwareStart" IsEnabled="False" FontWeight="SemiBold" Background="#70DED0" Foreground="#14243B" BorderBrush="#70DED0" Padding="12,5" Margin="0,0,0,4"/>
+<Button x:Name="BatchGpuVerificationPreviewButton" Content="{DynamicResource Ui118}" ToolTip="{DynamicResource Ui119}" Click="OnGpuVerificationPreview" IsEnabled="False" Padding="12,5" Margin="0,0,0,4"/>
 </WrapPanel>
 <TextBlock x:Name="BatchHardwareStatus" AutomationProperties.LiveSetting="Polite" Foreground="#526071" FontSize="12" TextWrapping="Wrap"/>
 </StackPanel></Border></Expander>

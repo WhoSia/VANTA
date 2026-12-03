@@ -49,12 +49,21 @@ public static class BatchEncoder
         if(jobs.Any(j=>j.Plan.Codec!=family))throw new ArgumentException("All ready jobs must match the selected hardware codec.");
         return RunPipelineResearchAsync(tools,jobs,progress,ct,overlap,backend:backend,resident:resident,fast:fast,autoResident:autoResident);
     }
+    // Explicit combined verification for the same qualified device path. The
+    // queue retains the existing admission limits and no CPU fallback contract.
+    public static Task<IReadOnlyList<BatchUpdate>> RunHardwareVerificationPreviewAsync(Toolchain tools,IReadOnlyList<BatchJob> jobs,string backend,IProgress<BatchUpdate> progress,CancellationToken ct=default,bool overlap=false,bool resident=false,bool fast=false,bool autoResident=false)
+    {
+        string family=HardwareEncoderPolicy.SoftwareFamily(backend);
+        if(jobs.Any(j=>j.Plan.Codec!=family))throw new ArgumentException("All ready jobs must match the selected hardware codec.");
+        return RunPipelineResearchAsync(tools,jobs,progress,ct,overlap,backend:backend,resident:resident,fast:fast,autoResident:autoResident,hardwareCombinedVerification:true);
+    }
     // Explicit research only. At most two in-flight jobs, one encoder (including
     // device qualification) and one verifier. No automatic backend fallback.
-    internal static Task<IReadOnlyList<BatchUpdate>> RunPipelineResearchAsync(Toolchain tools,IReadOnlyList<BatchJob> jobs,IProgress<BatchUpdate> progress,CancellationToken ct,bool overlap,int? threads=null,string? backend=null,bool resident=false,bool fast=false,bool autoResident=false,bool combinedValidation=false)
+    internal static Task<IReadOnlyList<BatchUpdate>> RunPipelineResearchAsync(Toolchain tools,IReadOnlyList<BatchJob> jobs,IProgress<BatchUpdate> progress,CancellationToken ct,bool overlap,int? threads=null,string? backend=null,bool resident=false,bool fast=false,bool autoResident=false,bool combinedValidation=false,bool hardwareCombinedVerification=false)
     {
         if(autoResident&&resident)throw new ArgumentException("Choose automatic or required resident mode, not both.");
         if(combinedValidation&&backend is not null)throw new ArgumentException("Combined pipeline factorial requires CPU encoding.");
+        if(hardwareCombinedVerification&&(backend is null||combinedValidation))throw new ArgumentException("Hardware combined verification requires an explicit GPU only.");
         if(backend is not null)
         {
             _=HardwareEncoderPolicy.SoftwareFamily(backend);
@@ -63,9 +72,9 @@ public static class BatchEncoder
             if(threads.HasValue)throw new ArgumentException("Device trials require automatic threads.");
         }
         else if(resident||fast||autoResident)throw new ArgumentException("Device options require an explicit backend.");
-        return RunCoreAsync(tools,jobs,overlap?2:1,progress,ct,threads,false,overlap,overlap,backend,resident,fast,autoResident,combinedValidation);
+        return RunCoreAsync(tools,jobs,overlap?2:1,progress,ct,threads,false,overlap,overlap,backend,resident,fast,autoResident,combinedValidation,hardwareCombinedVerification);
     }
-    private static async Task<IReadOnlyList<BatchUpdate>> RunCoreAsync(Toolchain tools,IReadOnlyList<BatchJob> jobs,int parallelism,IProgress<BatchUpdate> progress,CancellationToken ct,int? totalEncoderThreads,bool adaptive,bool serializeValidation=false,bool stagePipeline=false,string? backend=null,bool resident=false,bool fast=false,bool autoResident=false,bool combinedValidation=false)
+    private static async Task<IReadOnlyList<BatchUpdate>> RunCoreAsync(Toolchain tools,IReadOnlyList<BatchJob> jobs,int parallelism,IProgress<BatchUpdate> progress,CancellationToken ct,int? totalEncoderThreads,bool adaptive,bool serializeValidation=false,bool stagePipeline=false,string? backend=null,bool resident=false,bool fast=false,bool autoResident=false,bool combinedValidation=false,bool hardwareCombinedVerification=false)
     {
         if(parallelism is <1 or >2)throw new ArgumentOutOfRangeException(nameof(parallelism));
         var jobThreads=ThreadBudget.PerJob(totalEncoderThreads,stagePipeline?1:parallelism);
@@ -105,7 +114,7 @@ public static class BatchEncoder
                         if(x.Stage!="Complete")Notify(new BatchUpdate(i,x.Stage,x.Fraction){Verification=x.Verification});
                     });
                     if(backend is not null)
-                        report=await Encoder.EncodeHardwareTrialCoreAsync(tools,j.Input,j.Output,j.Plan,backend,token,forwarded,j.ExpectedSource,resident,fast,null,encoderGate,validationGate,autoResident);
+                        report=await Encoder.EncodeHardwareTrialCoreAsync(tools,j.Input,j.Output,j.Plan,backend,token,forwarded,j.ExpectedSource,resident,fast,null,encoderGate,validationGate,autoResident,acceleratedVerification:hardwareCombinedVerification);
                     else
                     {
                         if(encoderGate is not null)Notify(new(i,"Waiting for encoder",null));

@@ -49,3 +49,8 @@ Introduce internal IEncodeExecution with two implementations: ContinuousExecutio
 ## GPU combined-verification preview
 
 Owner reports roughly 1–2 minutes encoding ~1GB files and validation comparable or longer (unpaired observation; codec, route, duration and exact timings unknown). Prior CPU-only preview excludes GPU. Add explicit single-job GPU+combined-verification button and narrow VerificationPreview.EncodeHardwareAsync facade. Existing device qualification and resident selection run unchanged; the typed automatic policy is passed only by the qualified hardware wrapper; legacy incompatible research flags remain rejected. CPU verifier still fully decodes output and compares independent source clock and copied audio. No new GPU decoder or skipped checks, no automatic default change. UI guards for wrong codec, split, threads and pending target are tested; actual device throughput/acceptance remains owner-only. No new version. Pending Windows CI.
+
+
+## GPU batch combined preview (2026-12-03)
+
+Extend the verified single-job qualified GPU preview through the existing queue admission model. Separate public facade RunHardwareVerificationPreviewAsync; ordinary GPU/CPU actions unchanged. Same per-source qualification, device family, optional resident and overlap settings, source and output gates, and common CPU verifier. No silent CPU encoder fallback. Distinct internal flag from CPU factorial avoids widening its contract. UI guards for device, family, thread budget and running state share ordinary GPU policy; direct mismatched preview call refused. No physical GPU execution measured. Pending exact Windows and stage-pipeline CI.
