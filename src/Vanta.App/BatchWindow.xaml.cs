@@ -313,8 +313,8 @@ public partial class BatchWindow:Window
         BatchHardwareStartButton.IsEnabled=idle&&tools is not null&&problem is null;
         BatchGpuVerificationPreviewButton.IsEnabled=BatchHardwareStartButton.IsEnabled;
         string? guided=GuidedBackend();
-        BatchGuidedGpuButton.IsEnabled=guided is not null;
-        BatchGuidedGpuButton.Visibility=guided is null?Visibility.Collapsed:Visibility.Visible;
+        BatchGuidedGpuButton.IsEnabled=guided is not null&&!primaryWorkspace;
+        BatchGuidedGpuButton.Visibility=guided is null||primaryWorkspace?Visibility.Collapsed:Visibility.Visible;
         BatchGuidedGpuButton.Content=guided is null?"":T($"Compress {ready.Length} with {UiLanguage.DeviceName(guided)}",$"{UiLanguage.DeviceName(guided)}로 영상 {ready.Length}개 압축");
         BatchGuidedGpuButton.ToolTip=T("Passed short check; actual speed and size unknown. Full GPU path checked per video.","짧은 검사 통과 · 실제 속도와 용량 미측정 · 영상별 GPU 연속 처리 확인");
         BatchHardwareStatus.Text=idle?(AutoGpuPending&&backend is null?T("Checking GPU availability; CPU batch is available now.","GPU 사용 가능 여부 확인 중 · CPU 일괄 압축은 시작할 수 있습니다."):problem??T("GPU batch chooses a compatible path per video before encoding. Same selected GPU; the bottom start button uses CPU. No CPU-only fallback or CPU time estimate.","GPU 일괄 압축은 영상마다 호환되는 경로를 먼저 확인합니다. 선택한 GPU는 유지되며 하단 시작 버튼은 CPU를 사용합니다. CPU 전용 자동 전환 및 CPU 예상 시간 적용은 하지 않습니다.")):T("Settings locked during processing.","작업 중 설정 변경 불가.");
@@ -358,6 +358,9 @@ public partial class BatchWindow:Window
             readyCount++;
         }
         BatchVerificationPreviewButton.IsEnabled=idle&&tools is not null&&readyCount>0;
+        StandardCpuButton.Visibility=primaryWorkspace?Visibility.Visible:Visibility.Collapsed;
+        StandardCpuButton.IsEnabled=primaryWorkspace&&BatchVerificationPreviewButton.IsEnabled;
+        RefreshPrimaryAction(readyCount);
         QueueFirstButton.IsEnabled=QueueUpButton.IsEnabled=idle&&readyIndex>0;
         QueueDownButton.IsEnabled=idle&&readyIndex>=0&&readyIndex<readyCount-1;
         SelectedVideoText.Text=row is null?T("No video selected","선택된 영상 없음"):$"{row.InputName} — {row.DisplayState}";
@@ -387,8 +390,7 @@ public partial class BatchWindow:Window
     {
         UpdateSelection();
         int ready=rows.Count(r=>r.State=="Ready");
-        StartButton.IsEnabled=current is null&&ready>0;
-        StartButton.Content=current is not null?T("Processing…","작업 중…"):ready>0?T($"Start CPU compression · {ready} video(s)",$"CPU로 영상 {ready}개 압축 시작"):T("Start CPU batch compression","CPU 일괄 압축 시작");
+        RefreshPrimaryAction(ready);
         var pending=rows.Where(r=>r.State=="Ready"&&r.Plan is not null&&r.Media is not null).ToArray();
         double inputBytes=pending.Sum(r=>(double)r.Media!.Bytes), budget=pending.Sum(r=>r.Plan!.EstimateBytes(r.Media!));
         int running=rows.Count(r=>r.State.StartsWith("Encoding")||r.State is "Preparing" or "Validating" or "Waiting for encoder" or "Waiting for validation" or "Qualifying hardware" or "Checking GPU path" or "GPU resident selected" or "GPU encoder selected"), queued=rows.Count(r=>r.State=="Queued"), analyzing=rows.Count(r=>r.State=="Analyzing");
@@ -411,12 +413,12 @@ public partial class BatchWindow:Window
                     else
                     {
                         var refs=pending.Select(r=>Reference(r,count,ToolScope(parallel))).ToArray();
-                        BatchPreflightText.Text=QueueReferenceText(QueueTiming.Estimate(parallel,[],refs),refs.Count(r=>r is not null),refs.Length,true);
+                        BatchPreflightText.Text=(primaryWorkspace?T("Ordinary CPU reference · not the combined route: ","일반 CPU 참고값 · 통합 검증 경로와 다름: "):"")+QueueReferenceText(QueueTiming.Estimate(parallel,[],refs),refs.Count(r=>r is not null),refs.Length,true);
                     }
                 }
                 Summary.Text+=count is int n?T($" | {n} requested encoder threads/job (not a CPU cap)",$" | 작업당 인코더 스레드 {n}개 요청 (CPU 상한 아님)"):T(" | Automatic encoder threads"," | 자동 인코더 스레드");
             }
-            catch(ArgumentException ex){Summary.Text+=" | "+ex.Message;StartButton.IsEnabled=BatchVerificationPreviewButton.IsEnabled=false;}
+            catch(ArgumentException ex){Summary.Text+=" | "+ex.Message;StartButton.IsEnabled=BatchVerificationPreviewButton.IsEnabled=StandardCpuButton.IsEnabled=false;}
         }
     }
     private void RefreshBatchProgress()
@@ -504,7 +506,34 @@ public partial class BatchWindow:Window
         if(!cts.IsCancellationRequested&&tools is Toolchain resolved&&rows.Any(r=>r.State=="Ready"))BeginAutoGpu(resolved);
     }
     private void OnCancel(object sender,RoutedEventArgs e)=>current?.Cancel();
-    private async void OnStart(object sender,RoutedEventArgs e)=>await StartAsync();
+    // The caption and click use the same decision; no device switch after failure.
+    private WorkspaceRoute PrimaryRoute(int readyCount)=>WorkspaceRoute.Select(primaryWorkspace,GuidedBackend(),readyCount);
+    private void RefreshPrimaryAction(int readyCount)
+    {
+        StartButton.IsEnabled=current is null&&tools is not null&&readyCount>0;
+        if(StartButton.IsEnabled)
+        {
+            try{_=ThreadBudget.PerJob((ThreadsBox.SelectedItem as ThreadChoice)?.Count,(int)ParallelBox.SelectedItem);}
+            catch(ArgumentException){StartButton.IsEnabled=false;}
+        }
+        var route=PrimaryRoute(readyCount);
+        StartButton.Content=current is not null?T("Processing…","작업 중…"):!primaryWorkspace
+            ?readyCount>0?T($"Start CPU compression · {readyCount} video(s)",$"CPU로 영상 {readyCount}개 압축 시작"):T("Start CPU batch compression","CPU 일괄 압축 시작")
+            :readyCount==0?T("Add videos to start","영상을 추가하세요")
+            :route.Backend is string backend?T($"{UiLanguage.DeviceName(backend)} + combined verification · {readyCount}",$"{UiLanguage.DeviceName(backend)} + 통합 검증 · {readyCount}개")
+            :T($"CPU + combined verification · {readyCount}",$"CPU + 통합 검증 · {readyCount}개");
+        StartButton.ToolTip=!primaryWorkspace?null:route.Backend is not null
+            ?T("Unique compatible GPU passed the short check. Combined verification; next encode may overlap verification. No CPU-only retry.","호환 GPU 한 개가 짧은 검사에 통과했습니다. 통합 검증을 사용하며 다음 압축과 검증을 중첩할 수 있습니다. CPU 전용 재시도는 하지 않습니다.")
+            :T("CPU selected now; GPU checking may still be running or no unique matching device was found. Combined verification; ordinary CPU is in resource settings.","현재 CPU를 선택했습니다. GPU 검사 중이거나 호환 GPU를 하나로 확정하지 못했습니다. 통합 검증을 사용하며 일반 CPU 압축은 자원 설정에 있습니다.");
+    }
+    internal Task StartPrimaryAsync()
+    {
+        if(!StartButton.IsEnabled||current is not null)return Task.CompletedTask;
+        var route=PrimaryRoute(rows.Count(r=>r.State=="Ready"));
+        return StartAsync(route.Backend,overlap:route.Overlap,autoResident:route.Backend is not null,acceleratedVerification:route.Combined);
+    }
+    private async void OnStart(object sender,RoutedEventArgs e)=>await StartPrimaryAsync();
+    private async void OnStandardCpu(object sender,RoutedEventArgs e)=>await StartAsync();
     private async void OnVerificationPreview(object sender,RoutedEventArgs e)=>await StartAsync(acceleratedVerification:true);
     private async void OnHardwareStart(object sender,RoutedEventArgs e)
     {

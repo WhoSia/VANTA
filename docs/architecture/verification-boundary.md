@@ -54,3 +54,8 @@ Owner reports roughly 1–2 minutes encoding ~1GB files and validation comparabl
 ## GPU batch combined preview (2026-12-03)
 
 Extend the verified single-job qualified GPU preview through the existing queue admission model. Separate public facade RunHardwareVerificationPreviewAsync; ordinary GPU/CPU actions unchanged. Same per-source qualification, device family, optional resident and overlap settings, source and output gates, and common CPU verifier. No silent CPU encoder fallback. Distinct internal flag from CPU factorial avoids widening its contract. UI guards for device, family, thread budget and running state share ordinary GPU policy; direct mismatched preview call refused. No physical GPU execution measured. Pending exact Windows and stage-pipeline CI.
+
+
+## Unified primary action (2026-12-03)
+
+Normal list workspace exposes one primary action with actual device and combined-verification caption. Unique matching passed GPU uses existing mandatory per-file qualification and automatic resident selection; overlap enabled for two or more ready videos. No unique result (including pending diagnostics/mixed codec/manual threads) means explicitly labeled CPU combined path, never an automatic CPU retry after failed GPU. Ordinary CPU retained under resource settings, explicit CPU and GPU choices retained. Legacy --single and legacy modal batch behavior unchanged. Policy isolated in WorkspaceRoute. New tests cover selection and one actual primary CPU job; no physical GPU execution. This changes the primary UX route per owner request, not old core API defaults. Combined preview still experimental; CI pending.

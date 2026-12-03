@@ -16,6 +16,9 @@ internal static class DesktopSmoke
         if(args.Contains("--media")){RunMediaWorkflow(app);return;}
         var workspace=Vanta.App.App.CreateWorkspace([],true,persistLanguage:false);
         Check(workspace is BatchWindow {IsPrimaryWorkspace:true}&&workspace.WindowStartupLocation==WindowStartupLocation.CenterScreen&&workspace.Title=="VANTA · 영상 압축","Normal startup uses one list workspace");
+        Check(WorkspaceRoute.Select(true,"hevc_qsv",2)==new WorkspaceRoute("hevc_qsv",true,true)&&WorkspaceRoute.Select(true,"hevc_qsv",1)==new WorkspaceRoute("hevc_qsv",true,false)&&WorkspaceRoute.Select(true,null,3)==new WorkspaceRoute(null,true,false)&&WorkspaceRoute.Select(false,"hevc_qsv",3)==new WorkspaceRoute(null,false,false),"Primary route selection and bounded overlap");
+        Check((string)Get<Button>(workspace,"StartButton").Content=="영상을 추가하세요"&&!Get<Button>(workspace,"StartButton").IsEnabled,"Primary workspace starts empty and explains next action");
+        CheckLayout(workspace,"Summary","StartButton",720,580);
         var legacy=Vanta.App.App.CreateWorkspace(["--single"],false,persistLanguage:false);
         Check(legacy is MainWindow,"Explicit legacy single compatibility path");
         workspace.Close();legacy.Close();
@@ -411,6 +414,18 @@ internal static class DesktopSmoke
             Get<Button>(main,"CancelButton").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             await cancelSingleRun;
             Check(!File.Exists(canceledSingle)&&!Directory.EnumerateFileSystemEntries(root,".vanta-*").Any(),"Canceled single preview publishes nothing and cleans staging");
+            var unifiedSource=Path.Combine(root,"unified workspace.mp4");File.Copy(source,unifiedSource);
+            var unified=new BatchWindow(korean:true,automaticGpuCheck:true,primaryWorkspace:true,diagnostic:(_,_,_)=>Task.FromResult<IReadOnlyList<EncoderDiagnostic>>([]));
+            try
+            {
+                await unified.AddAsync([unifiedSource]);await unified.AutoGpuCompletion;
+                Check(((string)Get<Button>(unified,"StartButton").Content).Contains("CPU + 통합 검증"),"Unified CPU route clearly labeled without matching GPU");
+                await unified.StartPrimaryAsync();
+                var row=Get<DataGrid>(unified,"Queue").Items[0];
+                var report=row.GetType().GetProperty("Report")?.GetValue(row) as EncodeReport;
+                Check(report is {SingleDecodeValidation:true,HardwareEncoder:null}&&File.Exists(Path.Combine(root,"unified workspace_vanta.mp4")),"Primary one-row workflow uses actual combined CPU verification");
+            }
+            finally{unified.Close();}
             await main.LoadAsync(second);
             Check(Get<TextBlock>(main,"ResultSummary").Visibility==Visibility.Collapsed&&!Get<Button>(main,"PlayResultButton").IsEnabled&&!Get<Button>(main,"CopyPerformanceButton").IsEnabled&&main.CompletedPerformanceEvidence is null,"New source clears completed result and evidence");
         }
