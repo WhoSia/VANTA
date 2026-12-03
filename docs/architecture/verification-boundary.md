@@ -64,3 +64,6 @@ Normal list workspace exposes one primary action with actual device and combined
 ## List usability and validation observability
 
 Move add/clear out of scrollable settings so file intake stays reachable, reduce output name column allocation and expand plan column. Show elapsed validation time per row starting at first validation event, independent of encoding progress; no invented percent or ETA. Completed row captures path-free JSON through the existing CompletedRunEvidence allowlist at completion; separate button, no clipboard action in tests, no telemetry. Report generation cannot fail a published job. New run clears evidence; completed row retains it when other jobs run. New smoke tests cover primary Add visibility and completed row evidence. Pending Windows CI; no owner visual/DPI acceptance yet.
+
+
+Exact 332ccd6 Windows 47096787306 succeeded all steps; artifact 15713819310, 335987 bytes, SHA256 df83db1c7364babcf7d37392df01e4075b0410283b38cf264d852a7cd9234ed4. Startup 1b6b3e2 also passed 47096355335. Intermediate b4c7940 canceled; changes included in verified final candidate. See targeted audit and engineering standard; no owner-PC acceptance or new version.

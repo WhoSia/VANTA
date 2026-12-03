@@ -49,3 +49,8 @@ Treat ordinary hundreds-of-MB to tens-of-GB workloads, typical 1080p and common 
 ## 2026-12-03 owner-directed unified workspace
 
 Owner screenshot shows three QSV HEVC jobs with first in video/audio timeline validation, two queued, 7:26 elapsed. Exact route selection and per-stage durations not known; ordinary timeline label is consistent with ordinary verification but does not prove settings/build. Owner explicitly requests list workspace as default, no separate normal single window, automatic GPU features integrated. Normal App startup now creates one BatchWindow with language persistence and automatic advisory GPU discovery; one file is a queue of one. Existing --check-dependencies remains windowless; --single is explicit legacy compatibility option, no normal navigation to second workspace. Existing BatchPlanDialog retains per-file target/rate/preset/height/codec. No removal of legacy research controls yet; parity audit required. Do not change version. CI pending.
+
+
+## Engineering rules
+
+New and materially changed source follows root AGENTS.md, docs/ENGINEERING_STANDARD.md and .editorconfig. Keep behavioral fixes separate from repository-wide formatting; record concrete audit findings with severity and exact source revision. Do not treat a style check as runtime verification.
