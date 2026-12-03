@@ -1,0 +1,41 @@
+{
+  "commit": "f52e8288ccd5f4bb9472636697498673f0cabae7",
+  "run": 46873581263,
+  "job": 143433838831,
+  "rows": [
+    {
+      "kind": "offset",
+      "index": 0,
+      "logicalBytes": 875184,
+      "sourceSha": "4A9ED184F7F1BF5ADDAB2CCE2E2215E8662963CA7A552DC301A5F6CA06FB26C3",
+      "outputSha": "328E42AF383A692E780BB8EE84C6CE36905B68CD9575D52E8C80AD613BA871D7",
+      "frames": 120,
+      "seconds": 1.0874959,
+      "scope": "sparse media offsets, not physical payload throughput"
+    },
+    {
+      "kind": "offset",
+      "index": 1,
+      "logicalBytes": 5369585064,
+      "sourceSha": "FC9E73967C3F77F38083C6416CF741A102F7D58EF09407FFE63638FB5F54A06C",
+      "outputSha": "328E42AF383A692E780BB8EE84C6CE36905B68CD9575D52E8C80AD613BA871D7",
+      "frames": 120,
+      "seconds": 0.7612321,
+      "scope": "sparse media offsets, not physical payload throughput"
+    },
+    {
+      "kind": "offset",
+      "index": 2,
+      "logicalBytes": 21475712424,
+      "sourceSha": "D47E2DF9B1322AEEDF423A451D2B534722BEE6E61AA78E44AF076B93D58DC380",
+      "outputSha": "328E42AF383A692E780BB8EE84C6CE36905B68CD9575D52E8C80AD613BA871D7",
+      "frames": 120,
+      "seconds": 0.7541968,
+      "scope": "sparse media offsets, not physical payload throughput"
+    },
+    {
+      "kind": "summary",
+      "completed": 3
+    }
+  ]
+}

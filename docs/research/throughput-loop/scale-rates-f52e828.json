@@ -1,0 +1,609 @@
+{
+  "commit": "f52e8288ccd5f4bb9472636697498673f0cabae7",
+  "run": 46873581263,
+  "job": 143433839309,
+  "rows": [
+    {
+      "kind": "environment",
+      "mode": "rates",
+      "commit": "f52e8288ccd5f4bb9472636697498673f0cabae7",
+      "ffmpeg": "ffmpeg version 9.1-essentials_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers\r",
+      "cpus": 4,
+      "storageStress": "short frame-rate coverage"
+    },
+    {
+      "kind": "fixture",
+      "Id": "23.976",
+      "Width": 1920,
+      "Height": 1080,
+      "Rate": "24000/1001",
+      "Seconds": 1,
+      "ExpectedFrames": 24,
+      "Tracks": 1,
+      "Vfr": false,
+      "sourceBytes": 2024097,
+      "sourceSha": "73B6CED27894B6CD7EEDDD10E3FF245CCF5F46F713F63228FE0A2C55EC2092C2",
+      "rate": 8000000,
+      "storageFiller": false
+    },
+    {
+      "kind": "pair",
+      "Id": "23.976",
+      "baseline": {
+        "Bytes": 1086095,
+        "Sha": "8B71EB1FFF75C2794694DB2E54617E1CB467E44B9E8646695C31A06438EE68BA",
+        "Total": 0.7242329,
+        "Encoding": 0.2815293,
+        "Validation": 0.3879866,
+        "Frames": 24,
+        "Mean": 0.9985368333333334,
+        "Worst": 0.9985368333333334
+      },
+      "candidate": {
+        "Bytes": 1086095,
+        "Sha": "8B71EB1FFF75C2794694DB2E54617E1CB467E44B9E8646695C31A06438EE68BA",
+        "Total": 0.556122,
+        "Encoding": 0.3307071,
+        "Validation": 0.192908,
+        "Frames": 24,
+        "Mean": 0.9985368333333334,
+        "Worst": 0.9985368333333334
+      },
+      "exact": true,
+      "matched": true,
+      "timeReduction": 0.2321227052789233
+    },
+    {
+      "kind": "fixture",
+      "Id": "24",
+      "Width": 1920,
+      "Height": 1080,
+      "Rate": "24",
+      "Seconds": 1,
+      "ExpectedFrames": 24,
+      "Tracks": 1,
+      "Vfr": false,
+      "sourceBytes": 2025081,
+      "sourceSha": "01B4458F3252A1C2A1CF433D6072DE066DF9BBFCD4D59AA02548B938246FBBCF",
+      "rate": 8000000,
+      "storageFiller": false
+    },
+    {
+      "kind": "pair",
+      "Id": "24",
+      "baseline": {
+        "Bytes": 1085397,
+        "Sha": "5479DD6D7308B256C2CE362FEE6ADB12EAC6321AE326CB944A4C03F46617E900",
+        "Total": 0.6982758,
+        "Encoding": 0.2841243,
+        "Validation": 0.3812197,
+        "Frames": 24,
+        "Mean": 0.9985526666666664,
+        "Worst": 0.9985526666666664
+      },
+      "candidate": {
+        "Bytes": 1085397,
+        "Sha": "5479DD6D7308B256C2CE362FEE6ADB12EAC6321AE326CB944A4C03F46617E900",
+        "Total": 0.5440702,
+        "Encoding": 0.3035713,
+        "Validation": 0.2046237,
+        "Frames": 24,
+        "Mean": 0.9985526666666664,
+        "Worst": 0.9985526666666664
+      },
+      "exact": true,
+      "matched": true,
+      "timeReduction": 0.22083766901273116
+    },
+    {
+      "kind": "fixture",
+      "Id": "25",
+      "Width": 1920,
+      "Height": 1080,
+      "Rate": "25",
+      "Seconds": 1,
+      "ExpectedFrames": 25,
+      "Tracks": 1,
+      "Vfr": false,
+      "sourceBytes": 2132331,
+      "sourceSha": "77F477289546721E32C11C8B9C45992C28072172FADA5334EAB2A22146502B76",
+      "rate": 8000000,
+      "storageFiller": false
+    },
+    {
+      "kind": "pair",
+      "Id": "25",
+      "baseline": {
+        "Bytes": 1097968,
+        "Sha": "56E71C0B5291D4B1AA4DC7DE77BA69AB546361064F80A9A5A2C955BD5088341C",
+        "Total": 0.7040398,
+        "Encoding": 0.2689652,
+        "Validation": 0.4013153,
+        "Frames": 25,
+        "Mean": 0.9984453600000001,
+        "Worst": 0.9984453600000001
+      },
+      "candidate": {
+        "Bytes": 1097968,
+        "Sha": "56E71C0B5291D4B1AA4DC7DE77BA69AB546361064F80A9A5A2C955BD5088341C",
+        "Total": 0.5148697,
+        "Encoding": 0.2807522,
+        "Validation": 0.1993859,
+        "Frames": 25,
+        "Mean": 0.9984453600000001,
+        "Worst": 0.9984453600000001
+      },
+      "exact": true,
+      "matched": true,
+      "timeReduction": 0.2686923381320204
+    },
+    {
+      "kind": "fixture",
+      "Id": "29.97",
+      "Width": 1920,
+      "Height": 1080,
+      "Rate": "30000/1001",
+      "Seconds": 1,
+      "ExpectedFrames": 30,
+      "Tracks": 1,
+      "Vfr": false,
+      "sourceBytes": 2501478,
+      "sourceSha": "291B816965554B8FC2D0B35DAB54FE60B2D641BA5D97B13594E1DEAECE7D5C53",
+      "rate": 8000000,
+      "storageFiller": false
+    },
+    {
+      "kind": "pair",
+      "Id": "29.97",
+      "baseline": {
+        "Bytes": 1073313,
+        "Sha": "391594218DAFE7B173F9F23BBDD5E9EE1C476EDB033E2101090F70F64891F809",
+        "Total": 0.7833089,
+        "Encoding": 0.3313014,
+        "Validation": 0.4170494,
+        "Frames": 30,
+        "Mean": 0.9976249666666668,
+        "Worst": 0.9976249666666668
+      },
+      "candidate": {
+        "Bytes": 1073313,
+        "Sha": "391594218DAFE7B173F9F23BBDD5E9EE1C476EDB033E2101090F70F64891F809",
+        "Total": 0.5575231,
+        "Encoding": 0.3228843,
+        "Validation": 0.2011416,
+        "Frames": 30,
+        "Mean": 0.9976249666666668,
+        "Worst": 0.9976249666666668
+      },
+      "exact": true,
+      "matched": true,
+      "timeReduction": 0.28824618231709087
+    },
+    {
+      "kind": "fixture",
+      "Id": "30",
+      "Width": 1920,
+      "Height": 1080,
+      "Rate": "30",
+      "Seconds": 1,
+      "ExpectedFrames": 30,
+      "Tracks": 1,
+      "Vfr": false,
+      "sourceBytes": 2503502,
+      "sourceSha": "B6F327C1EF4971F7D84A0EC7EFB49140C5314BC4A06C89D8B6E1478BFE26B549",
+      "rate": 8000000,
+      "storageFiller": false
+    },
+    {
+      "kind": "pair",
+      "Id": "30",
+      "baseline": {
+        "Bytes": 1049264,
+        "Sha": "87D2C47CB681C9891A2BD92DFAD4ED69C9C30B79608CA6B7B6FC0BCEE9F0D142",
+        "Total": 0.8003696,
+        "Encoding": 0.3278498,
+        "Validation": 0.4391024,
+        "Frames": 30,
+        "Mean": 0.9975172333333333,
+        "Worst": 0.9975172333333333
+      },
+      "candidate": {
+        "Bytes": 1049264,
+        "Sha": "87D2C47CB681C9891A2BD92DFAD4ED69C9C30B79608CA6B7B6FC0BCEE9F0D142",
+        "Total": 0.6029731,
+        "Encoding": 0.3554187,
+        "Validation": 0.2130775,
+        "Frames": 30,
+        "Mean": 0.9975172333333333,
+        "Worst": 0.9975172333333333
+      },
+      "exact": true,
+      "matched": true,
+      "timeReduction": 0.24663168116330247
+    },
+    {
+      "kind": "fixture",
+      "Id": "50",
+      "Width": 1920,
+      "Height": 1080,
+      "Rate": "50",
+      "Seconds": 1,
+      "ExpectedFrames": 50,
+      "Tracks": 1,
+      "Vfr": false,
+      "sourceBytes": 3804441,
+      "sourceSha": "95A3184947075BE5252F7C260D071CA16DA20D16590292E1B8DE631691680432",
+      "rate": 8000000,
+      "storageFiller": false
+    },
+    {
+      "kind": "pair",
+      "Id": "50",
+      "baseline": {
+        "Bytes": 994758,
+        "Sha": "6F8E0251CF92D6BE8747C6C80ECD6EF821656210F150143C53A9D3FF3238B2C3",
+        "Total": 0.9326547,
+        "Encoding": 0.4636253,
+        "Validation": 0.4347785,
+        "Frames": 50,
+        "Mean": 0.9941266999999998,
+        "Worst": 0.9941266999999998
+      },
+      "candidate": {
+        "Bytes": 994758,
+        "Sha": "6F8E0251CF92D6BE8747C6C80ECD6EF821656210F150143C53A9D3FF3238B2C3",
+        "Total": 0.8759176,
+        "Encoding": 0.573979,
+        "Validation": 0.2638848,
+        "Frames": 50,
+        "Mean": 0.9941266999999998,
+        "Worst": 0.9941266999999998
+      },
+      "exact": true,
+      "matched": true,
+      "timeReduction": 0.060833982823439325
+    },
+    {
+      "kind": "fixture",
+      "Id": "59.94",
+      "Width": 1920,
+      "Height": 1080,
+      "Rate": "60000/1001",
+      "Seconds": 1,
+      "ExpectedFrames": 60,
+      "Tracks": 1,
+      "Vfr": false,
+      "sourceBytes": 4528856,
+      "sourceSha": "2F60A2D12FD55ECE712A5E5BD282ADAE9B6EE5478734DA541F3396711EAB2350",
+      "rate": 8000000,
+      "storageFiller": false
+    },
+    {
+      "kind": "pair",
+      "Id": "59.94",
+      "baseline": {
+        "Bytes": 986565,
+        "Sha": "D8E8982A4DAE081FF27569D1F3F2A66574FADC6516C63E3D11AFB2B006FDE8BC",
+        "Total": 1.0249291,
+        "Encoding": 0.5365331,
+        "Validation": 0.4560122,
+        "Frames": 60,
+        "Mean": 0.9925556333333334,
+        "Worst": 0.9925556333333334
+      },
+      "candidate": {
+        "Bytes": 986565,
+        "Sha": "D8E8982A4DAE081FF27569D1F3F2A66574FADC6516C63E3D11AFB2B006FDE8BC",
+        "Total": 0.8172617,
+        "Encoding": 0.5296456,
+        "Validation": 0.2553458,
+        "Frames": 60,
+        "Mean": 0.9925556333333334,
+        "Worst": 0.9925556333333334
+      },
+      "exact": true,
+      "matched": true,
+      "timeReduction": 0.2026163565850555
+    },
+    {
+      "kind": "fixture",
+      "Id": "60",
+      "Width": 1920,
+      "Height": 1080,
+      "Rate": "60",
+      "Seconds": 1,
+      "ExpectedFrames": 60,
+      "Tracks": 1,
+      "Vfr": false,
+      "sourceBytes": 4526878,
+      "sourceSha": "9A6BA9B86C315BE8130CC36BDB8B4B7FC90D1A98DBDC640BA52980F482718539",
+      "rate": 8000000,
+      "storageFiller": false
+    },
+    {
+      "kind": "pair",
+      "Id": "60",
+      "baseline": {
+        "Bytes": 980612,
+        "Sha": "B8188D56DC94F2C3809380E594CE9823BF4E17203C43A85F5872A04FC68E699F",
+        "Total": 1.0350712,
+        "Encoding": 0.5457388,
+        "Validation": 0.4572777,
+        "Frames": 60,
+        "Mean": 0.9924736,
+        "Worst": 0.9924736
+      },
+      "candidate": {
+        "Bytes": 980612,
+        "Sha": "B8188D56DC94F2C3809380E594CE9823BF4E17203C43A85F5872A04FC68E699F",
+        "Total": 0.8168426,
+        "Encoding": 0.5247846,
+        "Validation": 0.2594605,
+        "Frames": 60,
+        "Mean": 0.9924736,
+        "Worst": 0.9924736
+      },
+      "exact": true,
+      "matched": true,
+      "timeReduction": 0.21083438511283092
+    },
+    {
+      "kind": "fixture",
+      "Id": "119.88",
+      "Width": 1920,
+      "Height": 1080,
+      "Rate": "120000/1001",
+      "Seconds": 1,
+      "ExpectedFrames": 120,
+      "Tracks": 1,
+      "Vfr": false,
+      "sourceBytes": 8055315,
+      "sourceSha": "29339BBC58D02BD60B023AF01DC2B52AEC844682FA02D11604704E419354F35D",
+      "rate": 8000000,
+      "storageFiller": false
+    },
+    {
+      "kind": "pair",
+      "Id": "119.88",
+      "baseline": {
+        "Bytes": 971455,
+        "Sha": "4765548E7C81D01D7B41AD8A64AD68346EC0A24EAB5D904E4EADF5EE169F82B3",
+        "Total": 1.5901105,
+        "Encoding": 0.9494831,
+        "Validation": 0.6081556,
+        "Frames": 120,
+        "Mean": 0.9866212000000001,
+        "Worst": 0.9866212000000001
+      },
+      "candidate": {
+        "Bytes": 971455,
+        "Sha": "4765548E7C81D01D7B41AD8A64AD68346EC0A24EAB5D904E4EADF5EE169F82B3",
+        "Total": 1.3841282,
+        "Encoding": 0.9596698,
+        "Validation": 0.3882255,
+        "Frames": 120,
+        "Mean": 0.9866212000000001,
+        "Worst": 0.9866212000000001
+      },
+      "exact": true,
+      "matched": true,
+      "timeReduction": 0.12953961375640255
+    },
+    {
+      "kind": "fixture",
+      "Id": "120",
+      "Width": 1920,
+      "Height": 1080,
+      "Rate": "120",
+      "Seconds": 1,
+      "ExpectedFrames": 120,
+      "Tracks": 1,
+      "Vfr": false,
+      "sourceBytes": 8051720,
+      "sourceSha": "013DE0AB6323B6799CC375FF1814B16A49BC84B5E5E43132AAD5B88A6FE69FC4",
+      "rate": 8000000,
+      "storageFiller": false
+    },
+    {
+      "kind": "pair",
+      "Id": "120",
+      "baseline": {
+        "Bytes": 970280,
+        "Sha": "DE28A8A98FAD2D7E858F93F7BB23EBEF117E05E7CC11F235D3160C0E1924021D",
+        "Total": 1.6324804,
+        "Encoding": 0.9743082,
+        "Validation": 0.6226275,
+        "Frames": 120,
+        "Mean": 0.9866483833333333,
+        "Worst": 0.9866483833333333
+      },
+      "candidate": {
+        "Bytes": 970280,
+        "Sha": "DE28A8A98FAD2D7E858F93F7BB23EBEF117E05E7CC11F235D3160C0E1924021D",
+        "Total": 1.3988487,
+        "Encoding": 0.9692639,
+        "Validation": 0.393124,
+        "Frames": 120,
+        "Mean": 0.9866483833333333,
+        "Worst": 0.9866483833333333
+      },
+      "exact": true,
+      "matched": true,
+      "timeReduction": 0.14311455132937578
+    },
+    {
+      "kind": "fixture",
+      "Id": "VFR",
+      "Width": 1920,
+      "Height": 1080,
+      "Rate": "120",
+      "Seconds": 1,
+      "ExpectedFrames": 56,
+      "Tracks": 1,
+      "Vfr": true,
+      "sourceBytes": 4159496,
+      "sourceSha": "71A80FC1EBAFF7F67DD5EF237A4C4170F1134D2A60693EEECBCD82B1DCC54B3D",
+      "rate": 8000000,
+      "storageFiller": false
+    },
+    {
+      "kind": "pair",
+      "Id": "VFR",
+      "baseline": {
+        "Bytes": 962829,
+        "Sha": "44030893911BAA58D644B6D44E16F582D391653CD95DAC62C36184FF5489DB86",
+        "Total": 0.9970345,
+        "Encoding": 0.510075,
+        "Validation": 0.4535545,
+        "Frames": 56,
+        "Mean": 0.9921469285714284,
+        "Worst": 0.9921469285714284
+      },
+      "candidate": {
+        "Bytes": 962829,
+        "Sha": "44030893911BAA58D644B6D44E16F582D391653CD95DAC62C36184FF5489DB86",
+        "Total": 0.8055438,
+        "Encoding": 0.5262359,
+        "Validation": 0.2443227,
+        "Frames": 56,
+        "Mean": 0.9921469285714284,
+        "Worst": 0.9921469285714284
+      },
+      "exact": true,
+      "matched": true,
+      "timeReduction": 0.19206025468526922
+    },
+    {
+      "kind": "fixture",
+      "Id": "portrait-60",
+      "Width": 1080,
+      "Height": 1920,
+      "Rate": "60",
+      "Seconds": 2,
+      "ExpectedFrames": 120,
+      "Tracks": 2,
+      "Vfr": false,
+      "sourceBytes": 9012193,
+      "sourceSha": "5EBC3872479FBEC3E57211F065B724D54F191674A329722C669037E03C8E8564",
+      "rate": 8000000,
+      "storageFiller": false
+    },
+    {
+      "kind": "pair",
+      "Id": "portrait-60",
+      "baseline": {
+        "Bytes": 2010956,
+        "Sha": "D68A9AB03EF9AE72DCF8A4AD0FCB0B4A12F4FED0247AE4EDC96759415368B929",
+        "Total": 1.8401027,
+        "Encoding": 1.0830479,
+        "Validation": 0.7235039,
+        "Frames": 120,
+        "Mean": 0.9915308916666669,
+        "Worst": 0.9914462833333333
+      },
+      "candidate": {
+        "Bytes": 2010956,
+        "Sha": "D68A9AB03EF9AE72DCF8A4AD0FCB0B4A12F4FED0247AE4EDC96759415368B929",
+        "Total": 1.5695222,
+        "Encoding": 1.1102992,
+        "Validation": 0.428366,
+        "Frames": 120,
+        "Mean": 0.9915308916666669,
+        "Worst": 0.9914462833333333
+      },
+      "exact": true,
+      "matched": true,
+      "timeReduction": 0.14704641213775738
+    },
+    {
+      "kind": "fixture",
+      "Id": "1440p-30",
+      "Width": 2560,
+      "Height": 1440,
+      "Rate": "30",
+      "Seconds": 2,
+      "ExpectedFrames": 60,
+      "Tracks": 0,
+      "Vfr": false,
+      "sourceBytes": 8301291,
+      "sourceSha": "DC0E413A6A489305D0913BCE37BFA98E134EDD24DA8877A82B26B8E1EB4E2AA1",
+      "rate": 8000000,
+      "storageFiller": false
+    },
+    {
+      "kind": "pair",
+      "Id": "1440p-30",
+      "baseline": {
+        "Bytes": 2074897,
+        "Sha": "1B88783F1FB1EACD3A57A6A501E26D2128912E41D984D16F87AF14377D329B18",
+        "Total": 1.5975099,
+        "Encoding": 0.9863235,
+        "Validation": 0.5737353,
+        "Frames": 60,
+        "Mean": 0.99328735,
+        "Worst": 0.9925107
+      },
+      "candidate": {
+        "Bytes": 2074897,
+        "Sha": "1B88783F1FB1EACD3A57A6A501E26D2128912E41D984D16F87AF14377D329B18",
+        "Total": 1.5145182,
+        "Encoding": 1.1097259,
+        "Validation": 0.3706221,
+        "Frames": 60,
+        "Mean": 0.99328735,
+        "Worst": 0.9925107
+      },
+      "exact": true,
+      "matched": true,
+      "timeReduction": 0.051950663967716304
+    },
+    {
+      "kind": "fixture",
+      "Id": "4k-60",
+      "Width": 3840,
+      "Height": 2160,
+      "Rate": "60",
+      "Seconds": 2,
+      "ExpectedFrames": 120,
+      "Tracks": 1,
+      "Vfr": false,
+      "sourceBytes": 35237099,
+      "sourceSha": "B79AEF5059EFDE95CE4B8F826102AAF9C94B3BBAC3E617E50AD7408B2D21202C",
+      "rate": 8000000,
+      "storageFiller": false
+    },
+    {
+      "kind": "pair",
+      "Id": "4k-60",
+      "baseline": {
+        "Bytes": 2008822,
+        "Sha": "08DB3067E3A9C909BA599A95CDF6DF27FDF24E963096215400A259828589D0FA",
+        "Total": 5.8213943,
+        "Encoding": 4.1392612,
+        "Validation": 1.6425019,
+        "Frames": 120,
+        "Mean": 0.9821471500000002,
+        "Worst": 0.9821283166666668
+      },
+      "candidate": {
+        "Bytes": 2008822,
+        "Sha": "08DB3067E3A9C909BA599A95CDF6DF27FDF24E963096215400A259828589D0FA",
+        "Total": 5.6043737,
+        "Encoding": 4.2406969,
+        "Validation": 1.322434,
+        "Frames": 120,
+        "Mean": 0.9821471500000002,
+        "Worst": 0.9821283166666668
+      },
+      "exact": true,
+      "matched": true,
+      "timeReduction": 0.037279831740653524
+    },
+    {
+      "kind": "summary",
+      "completed": 14,
+      "required": 14,
+      "scope": "one pair per fixture; coverage not speed acceptance"
+    }
+  ]
+}

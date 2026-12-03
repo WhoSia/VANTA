@@ -1,0 +1,202 @@
+{
+  "commit": "f52e8288ccd5f4bb9472636697498673f0cabae7",
+  "run": 46873581139,
+  "job": 143433839251,
+  "rows": [
+    {
+      "kind": "environment",
+      "commit": "f52e8288ccd5f4bb9472636697498673f0cabae7",
+      "ffmpeg": "ffmpeg version 9.1-essentials_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers\r",
+      "cpus": 4,
+      "scope": "synthetic physical storage; verification only"
+    },
+    {
+      "kind": "fixture",
+      "sourceBytes": 1202603329,
+      "outputBytes": 243882641,
+      "sourceSha": "AD14D8C1775F95F77733D49BCF6FAFFDE50CE8FA68FB157F8848414D4B1D5941",
+      "outputSha": "BBC17FAD6772C296ADCE8EFB28EF133AD574790C5F99DF5D41CD2B42FC263414",
+      "ExpectedFrames": 7200,
+      "Seconds": 240,
+      "sourceCodec": "h264",
+      "outputCodec": "hevc",
+      "initialEncoding": 251.4572226,
+      "initialValidation": 67.0405511,
+      "initialTotal": 318.5676791
+    },
+    {
+      "kind": "trial",
+      "rep": 0,
+      "mode": "ordinary",
+      "seconds": 68.5953834,
+      "timeline": 48.3513771,
+      "audioHash": 0.3480135,
+      "fullDecode": 19.895992,
+      "pending": null,
+      "fallback": false,
+      "exact": true
+    },
+    {
+      "kind": "trial",
+      "rep": 0,
+      "mode": "single-decode",
+      "seconds": 38.7150307,
+      "timeline": 38.3530279,
+      "audioHash": 0.3620018,
+      "fullDecode": 0,
+      "pending": null,
+      "fallback": false,
+      "exact": true
+    },
+    {
+      "kind": "trial",
+      "rep": 0,
+      "mode": "interleaved",
+      "seconds": 37.6263164,
+      "timeline": 37.6263161,
+      "audioHash": 0,
+      "fullDecode": 0,
+      "pending": 1,
+      "fallback": false,
+      "exact": true
+    },
+    {
+      "kind": "pair",
+      "rep": 0,
+      "mode": "single-decode",
+      "baseline": 68.5953834,
+      "candidate": 38.7150307,
+      "reduction": 0.43560296945581334
+    },
+    {
+      "kind": "pair",
+      "rep": 0,
+      "mode": "interleaved",
+      "baseline": 68.5953834,
+      "candidate": 37.6263164,
+      "reduction": 0.45147450841422077
+    },
+    {
+      "kind": "trial",
+      "rep": 1,
+      "mode": "single-decode",
+      "seconds": 38.1918049,
+      "timeline": 37.8600325,
+      "audioHash": 0.3317712,
+      "fullDecode": 0,
+      "pending": null,
+      "fallback": false,
+      "exact": true
+    },
+    {
+      "kind": "trial",
+      "rep": 1,
+      "mode": "interleaved",
+      "seconds": 37.7513715,
+      "timeline": 37.7513711,
+      "audioHash": 0,
+      "fullDecode": 0,
+      "pending": 1,
+      "fallback": false,
+      "exact": true
+    },
+    {
+      "kind": "trial",
+      "rep": 1,
+      "mode": "ordinary",
+      "seconds": 67.4960886,
+      "timeline": 47.3285113,
+      "audioHash": 0.3339973,
+      "fullDecode": 19.8335792,
+      "pending": null,
+      "fallback": false,
+      "exact": true
+    },
+    {
+      "kind": "pair",
+      "rep": 1,
+      "mode": "single-decode",
+      "baseline": 67.4960886,
+      "candidate": 38.1918049,
+      "reduction": 0.434162694577238
+    },
+    {
+      "kind": "pair",
+      "rep": 1,
+      "mode": "interleaved",
+      "baseline": 67.4960886,
+      "candidate": 37.7513715,
+      "reduction": 0.44068801195688845
+    },
+    {
+      "kind": "trial",
+      "rep": 2,
+      "mode": "interleaved",
+      "seconds": 37.9092609,
+      "timeline": 37.9092604,
+      "audioHash": 0,
+      "fullDecode": 0,
+      "pending": 1,
+      "fallback": false,
+      "exact": true
+    },
+    {
+      "kind": "trial",
+      "rep": 2,
+      "mode": "ordinary",
+      "seconds": 68.3524702,
+      "timeline": 48.0671071,
+      "audioHash": 0.330471,
+      "fullDecode": 19.9548095,
+      "pending": null,
+      "fallback": false,
+      "exact": true
+    },
+    {
+      "kind": "trial",
+      "rep": 2,
+      "mode": "single-decode",
+      "seconds": 37.8422222,
+      "timeline": 37.504884,
+      "audioHash": 0.3373375,
+      "fullDecode": 0,
+      "pending": null,
+      "fallback": false,
+      "exact": true
+    },
+    {
+      "kind": "pair",
+      "rep": 2,
+      "mode": "single-decode",
+      "baseline": 68.3524702,
+      "candidate": 37.8422222,
+      "reduction": 0.44636642846596053
+    },
+    {
+      "kind": "pair",
+      "rep": 2,
+      "mode": "interleaved",
+      "baseline": 68.3524702,
+      "candidate": 37.9092609,
+      "reduction": 0.44538564898858624
+    },
+    {
+      "kind": "summary",
+      "mode": "single-decode",
+      "pairs": 3,
+      "median": 0.43560296945581334,
+      "min": 0.434162694577238,
+      "max": 0.44636642846596053,
+      "scope": "verification-only; not full-job speed or hardware validation"
+    },
+    {
+      "kind": "summary",
+      "mode": "interleaved",
+      "pairs": 3,
+      "median": 0.44538564898858624,
+      "min": 0.44068801195688845,
+      "max": 0.45147450841422077,
+      "scope": "verification-only; not full-job speed or hardware validation"
+    }
+  ]
+}

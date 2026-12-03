@@ -1,0 +1,105 @@
+{
+  "commit": "f52e8288ccd5f4bb9472636697498673f0cabae7",
+  "run": 46873581263,
+  "job": 143433839627,
+  "rows": [
+    {
+      "kind": "environment",
+      "mode": "physical",
+      "commit": "f52e8288ccd5f4bb9472636697498673f0cabae7",
+      "ffmpeg": "ffmpeg version 9.1-essentials_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers\r",
+      "cpus": 4,
+      "storageStress": "CBR filler, actual stored bytes; not representative natural footage"
+    },
+    {
+      "kind": "fixture",
+      "Id": "1080p60-300MB",
+      "Width": 1920,
+      "Height": 1080,
+      "Rate": "60",
+      "Seconds": 120,
+      "ExpectedFrames": 7200,
+      "Tracks": 2,
+      "Vfr": false,
+      "sourceBytes": 364133771,
+      "sourceSha": "D2DBCF7B62543EC2841CA3E5EB3240939CB9C84B9FFEB91487D79EA4BA12D1D9",
+      "rate": 8000000,
+      "storageFiller": true
+    },
+    {
+      "kind": "pair",
+      "Id": "1080p60-300MB",
+      "baseline": {
+        "Bytes": 123183404,
+        "Sha": "6030843288B764FBFDD4A45B3F8C7A9D086B7CBC2E5DC7D1E03D14B2F3413B42",
+        "Total": 126.4937375,
+        "Encoding": 83.6424455,
+        "Validation": 42.7809286,
+        "Frames": 7200,
+        "Mean": 0.9919917973611099,
+        "Worst": 0.9906922333333333
+      },
+      "candidate": {
+        "Bytes": 123183404,
+        "Sha": "6030843288B764FBFDD4A45B3F8C7A9D086B7CBC2E5DC7D1E03D14B2F3413B42",
+        "Total": 110.0702306,
+        "Encoding": 83.8696239,
+        "Validation": 26.1514268,
+        "Frames": 7200,
+        "Mean": 0.9919917973611099,
+        "Worst": 0.9906922333333333
+      },
+      "exact": true,
+      "matched": true,
+      "timeReduction": 0.12983652174875449
+    },
+    {
+      "kind": "fixture",
+      "Id": "1080p30-1GB",
+      "Width": 1920,
+      "Height": 1080,
+      "Rate": "30",
+      "Seconds": 240,
+      "ExpectedFrames": 7200,
+      "Tracks": 1,
+      "Vfr": false,
+      "sourceBytes": 1202603329,
+      "sourceSha": "C3E3C1F7AB67B822D9961C14C55D27AD8A56647907D99F1345C193872EC86285",
+      "rate": 8000000,
+      "storageFiller": true
+    },
+    {
+      "kind": "pair",
+      "Id": "1080p30-1GB",
+      "baseline": {
+        "Bytes": 243188742,
+        "Sha": "3CBF2EAB5078F50AB7B44D607A5C019544A63A7FE8B9EF2FB8FA9B2131B5E6AB",
+        "Total": 138.8322738,
+        "Encoding": 86.3234319,
+        "Validation": 52.4565116,
+        "Frames": 7200,
+        "Mean": 0.9972257106944451,
+        "Worst": 0.9970286333333331
+      },
+      "candidate": {
+        "Bytes": 243188742,
+        "Sha": "3CBF2EAB5078F50AB7B44D607A5C019544A63A7FE8B9EF2FB8FA9B2131B5E6AB",
+        "Total": 138.1913116,
+        "Encoding": 95.5911356,
+        "Validation": 42.5503624,
+        "Frames": 7200,
+        "Mean": 0.9972257106944451,
+        "Worst": 0.9970286333333331
+      },
+      "exact": true,
+      "matched": true,
+      "timeReduction": 0.004616809783893228
+    },
+    {
+      "kind": "summary",
+      "completed": 2,
+      "required": 2,
+      "scope": "one pair per fixture; coverage not speed acceptance"
+    }
+  ]
+}
