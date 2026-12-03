@@ -45,6 +45,8 @@ public static class BatchEncoder
     // Reject mixed families up front, rather than partially publishing a mismatched queue.
     public static Task<IReadOnlyList<BatchUpdate>> RunHardwareTrialAsync(Toolchain tools,IReadOnlyList<BatchJob> jobs,string backend,IProgress<BatchUpdate> progress,CancellationToken ct=default,bool overlap=false,bool resident=false,bool fast=false,bool autoResident=false)
     {
+        // The family gate and queue execution must see the same job set.
+        jobs = jobs.ToArray();
         string family=HardwareEncoderPolicy.SoftwareFamily(backend);
         if(jobs.Any(j=>j.Plan.Codec!=family))throw new ArgumentException("All ready jobs must match the selected hardware codec.");
         return RunPipelineResearchAsync(tools,jobs,progress,ct,overlap,backend:backend,resident:resident,fast:fast,autoResident:autoResident);
@@ -53,6 +55,8 @@ public static class BatchEncoder
     // queue retains the existing admission limits and no CPU fallback contract.
     public static Task<IReadOnlyList<BatchUpdate>> RunHardwareVerificationPreviewAsync(Toolchain tools,IReadOnlyList<BatchJob> jobs,string backend,IProgress<BatchUpdate> progress,CancellationToken ct=default,bool overlap=false,bool resident=false,bool fast=false,bool autoResident=false)
     {
+        // The family gate and queue execution must see the same job set.
+        jobs = jobs.ToArray();
         string family=HardwareEncoderPolicy.SoftwareFamily(backend);
         if(jobs.Any(j=>j.Plan.Codec!=family))throw new ArgumentException("All ready jobs must match the selected hardware codec.");
         return RunPipelineResearchAsync(tools,jobs,progress,ct,overlap,backend:backend,resident:resident,fast:fast,autoResident:autoResident,hardwareCombinedVerification:true);
@@ -77,6 +81,9 @@ public static class BatchEncoder
     private static async Task<IReadOnlyList<BatchUpdate>> RunCoreAsync(Toolchain tools,IReadOnlyList<BatchJob> jobs,int parallelism,IProgress<BatchUpdate> progress,CancellationToken ct,int? totalEncoderThreads,bool adaptive,bool serializeValidation=false,bool stagePipeline=false,string? backend=null,bool resident=false,bool fast=false,bool autoResident=false,bool combinedValidation=false,bool hardwareCombinedVerification=false)
     {
         if(parallelism is <1 or >2)throw new ArgumentOutOfRangeException(nameof(parallelism));
+        // IReadOnlyList does not guarantee that its backing collection is immutable.
+        // Freeze the queue before admission, collision checks, or any callback.
+        jobs = jobs.ToArray();
         var jobThreads=ThreadBudget.PerJob(totalEncoderThreads,stagePipeline?1:parallelism);
         using var encoderGate=stagePipeline?new SemaphoreSlim(1,1):null;
         using var validationGate=serializeValidation?new SemaphoreSlim(1,1):null;

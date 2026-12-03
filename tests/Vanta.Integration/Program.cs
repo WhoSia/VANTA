@@ -351,6 +351,28 @@ try
     Check(File.Exists(notificationOutput)&&notifications.Count(x=>x.Stage=="Complete")==1&&!notifications.Any(x=>x.Stage=="Failed"),"Published batch output cannot become failed due to observer");
     Check(terminalNotifications.Count==1&&terminalNotifications[0].Stage=="Complete"&&terminalNotifications[0].Report is not null,"Published outcome independent of observer");
     Console.WriteLine("Batch post-publication observer exception does not produce a false failure.");
+
+    var frozenFirst = Path.Combine(root, "frozen first.mp4");
+    var frozenSecond = Path.Combine(root, "frozen second.mp4");
+    var injectedOutput = Path.Combine(root, "injected after admission.mp4");
+    var callerJobs = new List<BatchJob>
+    {
+        new(silent, frozenFirst, perFile),
+        new(silent, frozenSecond, perFile)
+    };
+    var frozenTerminal = await BatchEncoder.RunAsync(resolved, callerJobs, 1, new BatchProgress(update =>
+    {
+        if (update.Index == 0 && update.Stage == "Preparing")
+        {
+            callerJobs.Clear();
+            callerJobs.Add(new(silent, injectedOutput, perFile));
+        }
+    }), ct, totalEncoderThreads: 2);
+    Check(callerJobs.Count == 1 && callerJobs[0].Output == injectedOutput, "Caller mutation actually occurred");
+    Check(frozenTerminal.Count == 2 && frozenTerminal.All(update => update.Stage == "Complete" && update.Report is not null), "Admitted queue remains immutable during callbacks");
+    Check(File.Exists(frozenFirst) && File.Exists(frozenSecond) && !File.Exists(injectedOutput), "Only the admitted output paths are published");
+    Console.WriteLine("Batch caller-list mutation cannot change admitted jobs.");
+
     using(var stopAfterFirst=CancellationTokenSource.CreateLinkedTokenSource(ct))
     {
         var kept=Path.Combine(root,"batch kept.mp4");
