@@ -27,6 +27,7 @@ public partial class BatchWindow:Window
     private readonly bool persistLanguage;
     internal bool IsPrimaryWorkspace=>primaryWorkspace;
     private readonly Func<Toolchain,IReadOnlyCollection<string>,CancellationToken,Task<IReadOnlyList<EncoderDiagnostic>>> gpuCheck;
+    private WorkspaceStartSelection? displayedSelection;
     private string? gpuEvidenceKey;
     private EncoderDiagnostic[] gpuEvidence=[];
     private CancellationTokenSource? gpuCancellation;
@@ -540,6 +541,7 @@ public partial class BatchWindow:Window
             catch(ArgumentException){StartButton.IsEnabled=false;}
         }
         var route=PrimaryRoute(readyCount);
+        displayedSelection = new WorkspaceStartSelection(route, readyCount);
         StartButton.Content=current is not null?T("Processing…","작업 중…"):!primaryWorkspace
             ?readyCount>0?T($"Start CPU compression · {readyCount} video(s)",$"CPU로 영상 {readyCount}개 압축 시작"):T("Start CPU batch compression","CPU 일괄 압축 시작")
             :readyCount==0?T("Add videos to start","영상을 추가하세요")
@@ -552,8 +554,18 @@ public partial class BatchWindow:Window
     internal Task StartPrimaryAsync()
     {
         if(!StartButton.IsEnabled||current is not null)return Task.CompletedTask;
-        var route=PrimaryRoute(rows.Count(r=>r.State=="Ready"));
-        return StartAsync(route.Backend,overlap:route.Overlap,autoResident:route.Backend is not null,acceleratedVerification:route.Combined);
+        int readyCount = rows.Count(r => r.State == "Ready");
+        var route = PrimaryRoute(readyCount);
+        if (displayedSelection != new WorkspaceStartSelection(route, readyCount))
+        {
+            RefreshPrimaryAction(readyCount);
+            Summary.Text = T("The available route changed. Review the start button and click again.",
+                "사용 가능한 실행 경로가 변경되었습니다. 시작 버튼을 확인한 후 다시 누르세요.");
+            return Task.CompletedTask;
+        }
+
+        return StartAsync(route.Backend, overlap: route.Overlap, autoResident: route.Backend is not null,
+            acceleratedVerification: route.Combined);
     }
     private async void OnStart(object sender,RoutedEventArgs e)=>await StartPrimaryAsync();
     private async void OnStandardCpu(object sender,RoutedEventArgs e)=>await StartAsync();

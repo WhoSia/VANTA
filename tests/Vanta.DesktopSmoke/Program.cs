@@ -454,6 +454,11 @@ internal static class DesktopSmoke
             {
                 await unified.AddAsync([unifiedSource]);await unified.AutoGpuCompletion;
                 Check(((string)Get<Button>(unified,"StartButton").Content).Contains("CPU + 통합 검증"),"Unified CPU route clearly labeled without matching GPU");
+                // Simulate a stale rendered device choice without changing the actual FFmpeg tools.
+                var displayed = typeof(BatchWindow).GetField("displayedSelection", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!;
+                displayed.SetValue(unified, new WorkspaceStartSelection(new WorkspaceRoute("hevc_qsv", true, false), 1));
+                await unified.StartPrimaryAsync();
+                Check(!File.Exists(Path.Combine(root, "unified workspace_vanta.mp4")) && Get<TextBlock>(unified, "Summary").Text.Contains("실행 경로가 변경"), "Stale GPU caption cannot silently start CPU");
                 await unified.StartPrimaryAsync();
                 var row=Get<DataGrid>(unified,"Queue").Items[0];
                 var report=row.GetType().GetProperty("Report")?.GetValue(row) as EncodeReport;
