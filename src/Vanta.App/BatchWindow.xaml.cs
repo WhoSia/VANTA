@@ -49,8 +49,11 @@ public partial class BatchWindow:Window
         public TimeSpan? Remaining {get;set;}
         public double? Rate {get;set;}
         public VerificationPhase? Verification {get;set;}
+        public TimeSpan? VerificationStartedAt {get;set;}
+        public TimeSpan VerificationElapsed {get;set;}
+        public string? PerformanceEvidence {get;set;}
         public TimeSpan? AdmittedAt {get;set;}
-        public string DisplayDetail=>State.StartsWith("Encoding",StringComparison.Ordinal)?(Remaining is TimeSpan remain?UiLanguage.Text(Korean,"Encoding ETA ≈ ","압축 예상 잔여 ≈ ")+UiLanguage.Duration(remain):UiLanguage.Text(Korean,"Estimating encoding time","압축 예상 시간 계산 중"))+(Rate is double speed?" · "+UiLanguage.Rate(Korean,speed):""):State=="Validating"?UiLanguage.Verification(Korean,Verification)+UiLanguage.Text(Korean," · time unknown"," · 시간 미정"):State=="Ready"?UiLanguage.Text(Korean,ManualPlan is null?"Shared profile; size not guaranteed.":"Individual override; size not guaranteed.",ManualPlan is null?"공통 플랜 · 용량 보장 없음":"개별 설정 · 용량 보장 없음"):State=="Complete"&&Report is EncodeReport r?UiLanguage.Text(Korean,Detail,$"{r.OutputBytes/1e6:F2} MB · 실제 절감률 {1-r.OutputBytes/(double)r.InputBytes:P1} · {r.Total.TotalSeconds:F1}초 (인코딩 {r.Encoding.TotalSeconds:F1}초, 검증 {r.Validation.TotalSeconds:F1}초)")+(r.HardwareEncoder is null?"":" · "+UiLanguage.HardwarePath(Korean,r))+(r.SingleDecodeValidation?UiLanguage.Text(Korean," · combined verification preview"," · 통합 검증 미리보기"):""):Detail;
+        public string DisplayDetail=>State.StartsWith("Encoding",StringComparison.Ordinal)?(Remaining is TimeSpan remain?UiLanguage.Text(Korean,"Encoding ETA ≈ ","압축 예상 잔여 ≈ ")+UiLanguage.Duration(remain):UiLanguage.Text(Korean,"Estimating encoding time","압축 예상 시간 계산 중"))+(Rate is double speed?" · "+UiLanguage.Rate(Korean,speed):""):State=="Validating"?UiLanguage.Verification(Korean,Verification)+UiLanguage.Text(Korean," · checking "," · 검증 경과 ")+UiLanguage.Duration(VerificationElapsed)+UiLanguage.Text(Korean," · ETA unknown"," · 잔여 미정"):State=="Ready"?UiLanguage.Text(Korean,ManualPlan is null?"Shared profile; size not guaranteed.":"Individual override; size not guaranteed.",ManualPlan is null?"공통 플랜 · 용량 보장 없음":"개별 설정 · 용량 보장 없음"):State=="Complete"&&Report is EncodeReport r?UiLanguage.Text(Korean,Detail,$"{r.OutputBytes/1e6:F2} MB · 실제 절감률 {1-r.OutputBytes/(double)r.InputBytes:P1} · {r.Total.TotalSeconds:F1}초 (인코딩 {r.Encoding.TotalSeconds:F1}초, 검증 {r.Validation.TotalSeconds:F1}초)")+(r.HardwareEncoder is null?"":" · "+UiLanguage.HardwarePath(Korean,r))+(r.SingleDecodeValidation?UiLanguage.Text(Korean," · combined verification preview"," · 통합 검증 미리보기"):""):Detail;
         public string RowTooltip=>Paths+"\n"+Budget+"\n"+DisplayState+" · "+DisplayDetail;
         public string State {get;set;}="Analyzing";
         public string DisplayState=>UiLanguage.Stage(Korean,State);
@@ -205,6 +208,12 @@ public partial class BatchWindow:Window
     {
         if(Queue.SelectedItem is not Row r)return;
         try{Clipboard.SetText($"{r.Paths}\n{r.DisplayState}\n{r.DisplayDetail}");Summary.Text=T("Selected job details copied.","선택한 작업의 상세 정보를 복사했습니다.");}
+        catch(Exception ex){Summary.Text=ex.Message;}
+    }
+    private void OnCopyPerformance(object sender,RoutedEventArgs e)
+    {
+        if(Queue.SelectedItem is not Row {State:"Complete",PerformanceEvidence:string evidence})return;
+        try{Clipboard.SetText(evidence);Summary.Text=T("Path-free performance details copied. Review before sharing.","파일 경로 없는 성능 기록을 복사했습니다. 공유 전 확인하세요.");}
         catch(Exception ex){Summary.Text=ex.Message;}
     }
     private void OnSaveDefaults(object sender,RoutedEventArgs e)
@@ -370,6 +379,7 @@ public partial class BatchWindow:Window
         RemoveButton.IsEnabled=idle&&row is not null;
         PlayResultButton.IsEnabled=OpenResultButton.IsEnabled=row is not null&&row.State=="Complete"&&System.IO.File.Exists(row.Output);
         CopyButton.IsEnabled=row is not null;
+        CopyPerformanceButton.IsEnabled=row?.State=="Complete"&&row.PerformanceEvidence is not null;
     }
     private string ToolScope(int parallel)=>tools!.Ffmpeg+"|"+tools.Ffprobe+"|parallel="+parallel;
     private static string OutputScope(Row row,string toolScope)=>toolScope+"|volume="+(System.IO.Path.GetPathRoot(row.Output)??"").ToUpperInvariant();
@@ -426,6 +436,8 @@ public partial class BatchWindow:Window
         if(activeRun is not Row[] run)return;
         foreach(var row in run)
         {
+            if(row.State=="Validating"&&row.VerificationStartedAt is TimeSpan started)
+            {row.VerificationElapsed=batchClock.Elapsed-started;row.Refresh();}
             if(row.Eta is not EncodingEta estimator)continue;
             var remaining=estimator.Remaining(batchClock.Elapsed);
             var rate=current?.IsCancellationRequested==true?null:estimator.RealtimeRate(batchClock.Elapsed);
@@ -556,7 +568,7 @@ public partial class BatchWindow:Window
         try{effectiveThreads=ThreadBudget.PerJob(totalThreads,parallel);}catch(ArgumentException ex){Summary.Text=ex.Message;return;}
         var jobs=ready.Select(r=>new BatchJob(r.Input,r.Output,r.Plan!,r.Stamp)).ToArray();
         using var cts=new CancellationTokenSource();current=cts;
-        foreach(var r in ready){r.DeviceRequest=backend is null?null:backend+(resident?" · resident":autoResident?" · auto path":"")+(fast?(backend.EndsWith("_qsv",StringComparison.Ordinal)?" · veryfast":" · p1"):" · default");r.State="Queued";r.Detail="";r.Report=null;r.Eta=new EncodingEta(r.Media?.Seconds);r.Remaining=null;r.Rate=null;r.Verification=null;r.AdmittedAt=null;r.Refresh();}
+        foreach(var r in ready){r.DeviceRequest=backend is null?null:backend+(resident?" · resident":autoResident?" · auto path":"")+(fast?(backend.EndsWith("_qsv",StringComparison.Ordinal)?" · veryfast":" · p1"):" · default");r.State="Queued";r.Detail="";r.Report=null;r.Eta=new EncodingEta(r.Media?.Seconds);r.Remaining=null;r.Rate=null;r.Verification=null;r.VerificationStartedAt=null;r.VerificationElapsed=TimeSpan.Zero;r.PerformanceEvidence=null;r.AdmittedAt=null;r.Refresh();}
         lastBatchElapsed=null;
         activeRun=ready;activeParallel=parallel;activeThreads=effectiveThreads;activeHardware=backend is not null;activeAcceleratedVerification=acceleratedVerification;
         activeToolKey=ToolScope(parallel);
@@ -571,6 +583,12 @@ public partial class BatchWindow:Window
             {
                 var r=ready[x.Index];
                 if(x.Stage=="Preparing"&&r.AdmittedAt is null)r.AdmittedAt=batchClock.Elapsed;
+                if(x.Stage=="Validating"){r.VerificationStartedAt??=batchClock.Elapsed;r.VerificationElapsed=batchClock.Elapsed-r.VerificationStartedAt.Value;}
+                if(x.Stage=="Complete"&&r.State!="Complete"&&x.Report is EncodeReport completed&&r.Media is MediaInfo source)
+                {
+                    try{r.PerformanceEvidence=CompletedRunEvidence.Json(source,completed,tools?.Version,false);}
+                    catch(Exception){r.PerformanceEvidence=null;}
+                }
                 if(!activeHardware&&!activeAcceleratedVerification&&x.Stage=="Complete"&&r.State!="Complete"&&x.Report is EncodeReport observed&&r.Media is MediaInfo m&&r.Plan is Plan p&&r.Stamp is SourceStamp stamp)
                     batchHistory.Record(new(r.Input,m,p,activeThreads,OutputScope(r,activeToolKey),observed.Total,stamp));
                 var state=x.Stage=="Encoding"&&new EncodeProgress(x.Stage,x.Fraction).DisplayPercentText is string percent?$"Encoding {percent}":x.Stage;
@@ -596,7 +614,7 @@ public partial class BatchWindow:Window
         {
             foreach(var r in ready.Where(r=>r.State is "Queued" or "Preparing" or "Validating" or "Waiting for encoder" or "Waiting for validation" or "Qualifying hardware" or "Checking GPU path" or "GPU resident selected" or "GPU encoder selected"||r.State.StartsWith("Encoding")))
             {r.State=cts.IsCancellationRequested?"Canceled":"Failed";r.Refresh();}
-            foreach(var r in ready){r.Eta=null;r.Remaining=null;r.Rate=null;r.Verification=null;r.AdmittedAt=null;r.Refresh();}
+            foreach(var r in ready){r.Eta=null;r.Remaining=null;r.Rate=null;r.Verification=null;r.VerificationStartedAt=null;r.VerificationElapsed=TimeSpan.Zero;r.AdmittedAt=null;r.Refresh();}
             batchTimer.Stop();batchClock.Stop();lastBatchElapsed=batchClock.Elapsed;activeRun=null;activeHardware=false;activeAcceleratedVerification=false;
             BatchProgressCard.Visibility=Visibility.Collapsed;BatchProgressText.Text=BatchElapsedText.Text=BatchEtaText.Text="";
             current=null;SetBusy(false);

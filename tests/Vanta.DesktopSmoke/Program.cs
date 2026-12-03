@@ -19,6 +19,8 @@ internal static class DesktopSmoke
         Check(WorkspaceRoute.Select(true,"hevc_qsv",2)==new WorkspaceRoute("hevc_qsv",true,true)&&WorkspaceRoute.Select(true,"hevc_qsv",1)==new WorkspaceRoute("hevc_qsv",true,false)&&WorkspaceRoute.Select(true,null,3)==new WorkspaceRoute(null,true,false)&&WorkspaceRoute.Select(false,"hevc_qsv",3)==new WorkspaceRoute(null,false,false),"Primary route selection and bounded overlap");
         Check((string)Get<Button>(workspace,"StartButton").Content=="영상을 추가하세요"&&!Get<Button>(workspace,"StartButton").IsEnabled,"Primary workspace starts empty and explains next action");
         CheckLayout(workspace,"Summary","StartButton",720,580);
+        CheckLayout(workspace,"Summary","AddButton",720,580);
+        Check(!Get<Button>(workspace,"CopyPerformanceButton").IsEnabled,"Empty workspace has no performance evidence");
         var legacy=Vanta.App.App.CreateWorkspace(["--single"],false,persistLanguage:false);
         Check(legacy is MainWindow,"Explicit legacy single compatibility path");
         workspace.Close();legacy.Close();
@@ -424,6 +426,10 @@ internal static class DesktopSmoke
                 var row=Get<DataGrid>(unified,"Queue").Items[0];
                 var report=row.GetType().GetProperty("Report")?.GetValue(row) as EncodeReport;
                 Check(report is {SingleDecodeValidation:true,HardwareEncoder:null}&&File.Exists(Path.Combine(root,"unified workspace_vanta.mp4")),"Primary one-row workflow uses actual combined CPU verification");
+                Get<DataGrid>(unified,"Queue").SelectedItem=row;
+                var evidence=row.GetType().GetProperty("PerformanceEvidence")?.GetValue(row) as string;
+                Check(Get<Button>(unified,"CopyPerformanceButton").IsEnabled&&evidence is not null&&!evidence.Contains(Path.GetFileName(unifiedSource)),"Unified row exposes path-free performance evidence");
+                using(var parsed=System.Text.Json.JsonDocument.Parse(evidence!))Check(parsed.RootElement.GetProperty("execution").GetProperty("singleDecodeValidation").GetBoolean(),"Row evidence matches actual verifier");
             }
             finally{unified.Close();}
             await main.LoadAsync(second);

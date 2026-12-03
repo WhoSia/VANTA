@@ -59,3 +59,8 @@ Extend the verified single-job qualified GPU preview through the existing queue 
 ## Unified primary action (2026-12-03)
 
 Normal list workspace exposes one primary action with actual device and combined-verification caption. Unique matching passed GPU uses existing mandatory per-file qualification and automatic resident selection; overlap enabled for two or more ready videos. No unique result (including pending diagnostics/mixed codec/manual threads) means explicitly labeled CPU combined path, never an automatic CPU retry after failed GPU. Ordinary CPU retained under resource settings, explicit CPU and GPU choices retained. Legacy --single and legacy modal batch behavior unchanged. Policy isolated in WorkspaceRoute. New tests cover selection and one actual primary CPU job; no physical GPU execution. This changes the primary UX route per owner request, not old core API defaults. Combined preview still experimental; CI pending.
+
+
+## List usability and validation observability
+
+Move add/clear out of scrollable settings so file intake stays reachable, reduce output name column allocation and expand plan column. Show elapsed validation time per row starting at first validation event, independent of encoding progress; no invented percent or ETA. Completed row captures path-free JSON through the existing CompletedRunEvidence allowlist at completion; separate button, no clipboard action in tests, no telemetry. Report generation cannot fail a published job. New run clears evidence; completed row retains it when other jobs run. New smoke tests cover primary Add visibility and completed row evidence. Pending Windows CI; no owner visual/DPI acceptance yet.
