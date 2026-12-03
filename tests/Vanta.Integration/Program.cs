@@ -248,6 +248,55 @@ try
     Check(rejected && !File.Exists(canceledPath),"Pre-canceled encode published a file");
     Check(!Directory.EnumerateFiles(root,".vanta-*").Any(),"Temporary output leaked");
     Console.WriteLine("Delayed AAC, Unicode paths, source preservation, no overwrite, pre-cancel passed.");
+
+    var observerOutput = Path.Combine(root, "throwing progress.mp4");
+    var observedStages = new System.Collections.Concurrent.ConcurrentQueue<string>();
+    var observerReport = await Encoder.EncodeAsync(resolved.Ffmpeg, resolved.Ffprobe, input, observerOutput, plan, ct,
+        new ImmediateProgress(update =>
+        {
+            observedStages.Enqueue(update.Stage);
+            throw new InvalidOperationException("Advisory UI failed");
+        }));
+    Check(File.Exists(observerOutput) && observerReport.OutputBytes == new FileInfo(observerOutput).Length &&
+        observedStages.Contains("Encoding") && observedStages.Contains("Validating") && observedStages.Contains("Complete"),
+        "Throwing single progress observer cannot fail a valid encode");
+    await SingleDecodeScreen.ReferenceAsync(resolved, input, observerOutput, source.Info.AudioTracks, ct);
+    Check(Hash(input) == before, "Advisory observer cannot change source");
+    using (var observerCancel = CancellationTokenSource.CreateLinkedTokenSource(ct))
+    {
+        var observerCanceledOutput = Path.Combine(root, "throwing canceled progress.mp4");
+        bool observerCanceled = false;
+        try
+        {
+            await Encoder.EncodeAsync(resolved.Ffmpeg, resolved.Ffprobe, input, observerCanceledOutput, plan, observerCancel.Token,
+                new ImmediateProgress(update =>
+                {
+                    if (update.Verification == VerificationPhase.Publishing)
+                    {
+                        observerCancel.Cancel();
+                        throw new InvalidOperationException("UI failed while requesting cancellation");
+                    }
+                }));
+        }
+        catch (OperationCanceledException) when (observerCancel.IsCancellationRequested)
+        {
+            observerCanceled = true;
+        }
+        Check(observerCanceled && !File.Exists(observerCanceledOutput) && !Directory.EnumerateFiles(root, ".vanta-*").Any(),
+            "Explicit cancellation still prevents publication after observer failure");
+    }
+    bool parserFailure = false;
+    try
+    {
+        await ProcessRunner.RunAsync(resolved.Ffmpeg, ["-version"], ct,
+            _ => throw new InvalidDataException("Required parser failed"));
+    }
+    catch (InvalidOperationException ex) when (ex.InnerException is InvalidDataException)
+    {
+        parserFailure = true;
+    }
+    Check(parserFailure, "Raw process parser failure still propagates");
+    Console.WriteLine("Advisory single progress, cancellation at publication and required parser failure controls passed.");
     await SurroundAudioScreen.RunAsync(resolved,root,ct);
     await ExtendedAudioScreen.RunAsync(resolved,root,ct);
     await HardwareResearchScreen.RunAsync(resolved,root,input,hardwareCheck,ct);

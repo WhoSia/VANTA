@@ -96,11 +96,8 @@ public static class BatchEncoder
             if(inputs.Contains(path)||!outputs.Add(path))throw new ArgumentException("Batch output overlaps an input or another output.");
         }
         var terminal=new BatchUpdate?[jobs.Count];
-        void Notify(BatchUpdate update)
-        {
-            // Notifications are advisory; the returned terminal results are authoritative.
-            try{progress.Report(update);}catch(Exception){}
-        }
+        var observer = AdvisoryProgress<BatchUpdate>.Wrap(progress);
+        void Notify(BatchUpdate update) => observer?.Report(update);
         void Finish(BatchUpdate update)
         {
             terminal[update.Index]=update;

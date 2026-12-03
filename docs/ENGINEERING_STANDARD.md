@@ -36,3 +36,6 @@ Validate before opening or starting work; preserve read lease and expected sourc
 ## Enforcement
 
 .editorconfig declares formatting/naming preferences. Existing sources deliberately remain compact; use IDE formatting on touched blocks only. CI builds and runs the existing test suite. Rules are not yet a mandatory whole-repo dotnet-format gate: first measure existing diagnostics and fix debt in isolated commits. No new third-party analyzer dependency is needed for this increment.
+
+
+Advisory notification boundary: use AdvisoryProgress<T> for synchronous IProgress.Report calls from encode/batch transactions. Required parsers remain outside this wrapper and must fail closed. Report cancellation via the explicit CancellationToken; a throwing observer is not a cancellation request. Async-posted UI callback exceptions remain the UI owner's responsibility.

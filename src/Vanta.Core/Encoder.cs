@@ -12,6 +12,7 @@ public static class Encoder
     internal static async Task<EncodeReport> EncodeHardwareTrialCoreAsync(Toolchain tools,string input,string output,Plan plan,string backend,CancellationToken ct,IProgress<EncodeProgress>? progress,SourceStamp? expectedSource,bool gpuResident,bool fastHardware,int? qsvAsyncDepth,SemaphoreSlim? encoderGate,SemaphoreSlim? validationGate,bool autoResident=false,bool acceleratedVerification=false)
     {
         ct.ThrowIfCancellationRequested();
+        progress = AdvisoryProgress<EncodeProgress>.Wrap(progress);
         if(autoResident&&(gpuResident||qsvAsyncDepth.HasValue))throw new ArgumentException("Automatic resident selection cannot be combined with an explicit resident path or async depth.");
         // Software presets do not map to hardware presets. Use backend defaults.
         var applied=plan with {Preset="medium"};
@@ -50,6 +51,7 @@ public static class Encoder
             var now=clock.Elapsed;var elapsed=now-mark;mark=now;return elapsed;
         }
         ct.ThrowIfCancellationRequested();
+        progress = AdvisoryProgress<EncodeProgress>.Wrap(progress);
         if(autoResident&&(researchHardwareEncoder is null||gpuResident||qsvAsyncDepth.HasValue))throw new ArgumentException("Automatic GPU path requires an explicit backend without a forced resident path or depth.");
         if(autoCombinedValidation&&(singleDecodeValidation||parallelDecodeValidation||fusedAudioValidation||parallelAudioHash||interleavedAudioValidation||interleavedFallback||experimentalSplit||researchHardwareEncoder is not null||tenBitSdr||extendedAudioResearch||motionSearch!=MotionSearchMode.Default))throw new ArgumentException("Automatic combined validation is isolated to ordinary CPU continuous research.");
         if(qualifiedHardwareVerification is not null&&(qualifiedHardwareVerification.Route!=RequestedVerification.Automatic||researchHardwareEncoder is null||experimentalSplit||researchCrf.HasValue||tenBitSdr||extendedAudioResearch||motionSearch!=MotionSearchMode.Default||autoCombinedValidation||singleDecodeValidation||parallelDecodeValidation||fusedAudioValidation||parallelAudioHash||interleavedAudioValidation||interleavedFallback||sourceClockSnapshot is not null))
@@ -130,8 +132,7 @@ public static class Encoder
             var report=new EncodeReport(preparation,encoding,measured.OutputProbe,measured.Timeline,measured.AudioHash,measured.Decode,publication,mark,bytes,source.Bytes){ConcurrentTimelineDecode=measured.Overlap,SingleDecodeValidation=verification.SingleDecode,RequestedEncoderThreads=encoderThreads,InterleavedAudioPeakPending=measured.AudioPending,InterleavedAudioFallbackUsed=verification.InterleavedFallback&&measured.AudioPending is null,ValidationAdmissionWait=admissionWait,AppliedPlan=plan,HardwareEncoder=researchHardwareEncoder,GpuResident=gpuResident,HardwarePreset=researchHardwareEncoder is string device?HardwareEncoderPolicy.FastPreset(device,fastHardware):null,QsvAsyncDepth=qsvAsyncDepth,ResidentQualification=residentCheck,HardwareQualification=residentQualification};
             // Publication is the commit point. A completion observer cannot turn
             // an already-published verified output into a failed encode.
-            try { progress?.Report(new("Complete",1)); }
-            catch(Exception) { }
+            progress?.Report(new("Complete",1));
             return report;
         }
     }
