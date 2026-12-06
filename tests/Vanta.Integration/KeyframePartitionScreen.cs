@@ -147,9 +147,82 @@ internal static class KeyframePartitionScreen
         Check(observed, "Identity screen pre-cancel does not start decoder");
     }
 
+    private static void CheckTwoStageOrder()
+    {
+        static long Simulate(TwoStageOrder.Cost[] jobs, IReadOnlyList<int> order)
+        {
+            long encodeEnd = 0, verifyEnd = 0, previousVerifyEnd = 0;
+            foreach (int i in order)
+            {
+                long nextEncode = Math.Max(encodeEnd, previousVerifyEnd) + jobs[i].Encode;
+                long nextVerify = Math.Max(nextEncode, verifyEnd) + jobs[i].Verify;
+                previousVerifyEnd = verifyEnd;
+                encodeEnd = nextEncode;
+                verifyEnd = nextVerify;
+            }
+            return verifyEnd;
+        }
+
+        static long Oracle(TwoStageOrder.Cost[] jobs)
+        {
+            long best = long.MaxValue;
+            var order = Enumerable.Range(0, jobs.Length).ToArray();
+            void Visit(int position)
+            {
+                if (position == order.Length)
+                {
+                    best = Math.Min(best, Simulate(jobs, order));
+                    return;
+                }
+                for (int i = position; i < order.Length; i++)
+                {
+                    (order[position], order[i]) = (order[i], order[position]);
+                    Visit(position + 1);
+                    (order[position], order[i]) = (order[i], order[position]);
+                }
+            }
+            Visit(0);
+            return best;
+        }
+
+        TwoStageOrder.Cost[] counter = [new(7,20), new(21,36), new(9,20), new(49,32), new(3,46), new(5,20)];
+        var optimized = TwoStageOrder.Optimize(counter);
+        Check(optimized.Makespan == 180 &&
+            Simulate(counter, [0,1,2,3,4,5]) == 211 &&
+            Simulate(counter, [4,5,0,2,1,3]) == 191 &&
+            Simulate(counter, optimized.Order) == 180, "Bounded pipeline Johnson counterexample");
+        Check(TwoStageOrder.Optimize([new(3,4)]).Makespan == 7, "Single pipeline job");
+        var max = TwoStageOrder.Optimize(Enumerable.Repeat(new TwoStageOrder.Cost(3, 5), TwoStageOrder.MaxJobs).ToArray());
+        Check(max.Makespan == 63 && max.Order.Distinct().Count() == 12, "Bounded maximum queue");
+        var extreme = TwoStageOrder.Optimize([new(long.MaxValue - 2, 1)]);
+        Check(extreme.Makespan == long.MaxValue - 1, "Near-limit valid cost");
+        bool rejected = false;
+        try { TwoStageOrder.Optimize([new(long.MaxValue, 1)]); }
+        catch (OverflowException) { rejected = true; }
+        Check(rejected, "Cost overflow rejected");
+        foreach (var invalid in new TwoStageOrder.Cost[][] { [], [new(0,1)], new TwoStageOrder.Cost[13] })
+        {
+            rejected = false;
+            try { TwoStageOrder.Optimize(invalid); }
+            catch (ArgumentException) { rejected = true; }
+            Check(rejected, "Invalid pipeline cost or size rejected");
+        }
+        var rng = new Random(20261207);
+        for (int trial = 0; trial < 256; trial++)
+        {
+            var jobs = Enumerable.Range(0, 6).Select(_ => new TwoStageOrder.Cost(rng.Next(1,51), rng.Next(1,51))).ToArray();
+            var actual = TwoStageOrder.Optimize(jobs);
+            Check(actual.Order.Order().SequenceEqual(Enumerable.Range(0,6)) &&
+                actual.Makespan == Simulate(jobs, actual.Order) && actual.Makespan == Oracle(jobs),
+                "Two-stage optimizer differs from exhaustive recurrence");
+        }
+        Console.WriteLine("Two-stage bounded scheduling: 256 exhaustive permutation oracles passed.");
+    }
+
     public static async Task RunAsync(Toolchain tools,string root,CancellationToken ct)
     {
         CheckPlanner();
+        CheckTwoStageOrder();
         await CheckFrameIdentityAsync(tools, root, ct);
         var source=Path.Combine(root,"keyframe high resolution.mp4");
         var fixture=await ProcessRunner.RunAsync(tools.Ffmpeg,["-v","error","-nostdin","-n","-f","lavfi","-i","testsrc2=s=1920x1080:r=30:d=12","-f","lavfi","-i","sine=frequency=660:sample_rate=48000:duration=12","-c:v","libx264","-preset","ultrafast","-crf","18","-g","75","-keyint_min","75","-sc_threshold","0","-threads","2","-pix_fmt","yuv420p","-c:a","aac",source],ct);
