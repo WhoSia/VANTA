@@ -22,3 +22,7 @@ Owner requested continued development and version advancement with a less restri
 All source preservation, no overwrite, audio/timeline/full decode, cancellation and cleanup requirements inherited. No automatic CPU fallback. No publication before mandatory checks. Continue research independent of preview version. New algorithms stay research-only until their own gates are met.
 
 Next UX candidate: explicit bounded preview and persistent terminal summary; performance candidate: native x265 parallelism and verification scheduling. Do not block routine version advancement on speculative acceleration.
+
+## Verified 0.5.0 preview checkpoint
+
+Exact 0c6c44e Windows 47703081682 and 30ee33a Windows 47703821507 passed. Bulk retry bba1142 Windows 47702196765 also passed. Artifact 16010047747 at 30ee33a (347687 bytes, Actions SHA256 e802fdd94c1d048ccfedf3ca60e0ec577d01ab43e41a642ca93cf6e380d0a316, expires 2026-12-13T21:33:46Z). Independent download and owner-PC acceptance remain open. Research 47703821524 failed at FFmpeg acquisition (Chocolatey HTTP 503, missing executable); 40-encode step skipped, no Windows measurement. Preserve failure, retry via bounded acquisition with actual executable checks. No default promotion or stable release.

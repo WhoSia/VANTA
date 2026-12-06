@@ -30,10 +30,20 @@ jobs:
       - name: Resolve FFmpeg
         shell: pwsh
         run: |
-          if (!(Get-Command ffmpeg -ErrorAction SilentlyContinue) -or !(Get-Command ffprobe -ErrorAction SilentlyContinue)) {
-            choco install ffmpeg --yes --no-progress
-            if ($LASTEXITCODE -ne 0) { throw 'FFmpeg acquisition failed' }
-            $env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User') + ';' + $env:Path
+          function Test-FFmpegPair {
+            return ((Get-Command ffmpeg -CommandType Application -ErrorAction SilentlyContinue) -and
+                    (Get-Command ffprobe -CommandType Application -ErrorAction SilentlyContinue))
+          }
+          if (!(Test-FFmpegPair)) {
+            for ($attempt = 1; $attempt -le 3; $attempt++) {
+              choco install ffmpeg --yes --no-progress
+              $installExit = $LASTEXITCODE
+              $env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User') + ';' + $env:Path
+              "attempt=$attempt installExit=$installExit pairPresent=$(Test-FFmpegPair)" | Add-Content artifacts/x265-factorial/attempt.txt
+              if ($installExit -eq 0 -and (Test-FFmpegPair)) { break }
+              if ($attempt -eq 3) { throw 'FFmpeg acquisition failed after three bounded attempts' }
+              Start-Sleep -Seconds (5 * $attempt)
+            }
           }
           if ($env:ChocolateyInstall) {
             $package = Join-Path $env:ChocolateyInstall 'lib/ffmpeg/tools'
