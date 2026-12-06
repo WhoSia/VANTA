@@ -7,7 +7,7 @@ internal sealed record VerificationMeasurements(TimeSpan OutputProbe,TimeSpan Ti
 
 internal static class OutputVerifier
 {
-    internal static async Task<VerificationMeasurements> VerifyAsync(string ffmpeg,string ffprobe,string input,string temp,Plan plan,MediaDetails details,VerificationPolicy policy,bool tenBitSdr,bool extendedAudioResearch,SourceClockSnapshot? sourceClockSnapshot,Action<VerificationPhase> VerifyPhase,Func<TimeSpan> Lap,CancellationToken ct)
+    internal static async Task<VerificationMeasurements> VerifyAsync(string ffmpeg,string ffprobe,string input,string temp,Plan plan,MediaDetails details,VerificationPolicy policy,bool tenBitSdr,bool extendedAudioResearch,SourceClockSnapshot? sourceClockSnapshot,Action<VerificationPhase> VerifyPhase,Func<TimeSpan> Lap,CancellationToken ct,Action<VerificationPhase,long>? reportFrames=null)
     {
         var source=details.Info;
         VerifyPhase(VerificationPhase.Metadata);
@@ -25,16 +25,29 @@ internal static class OutputVerifier
         TimeSpan timeline,decode,audioHash=TimeSpan.Zero;
         TimeSpan? overlap=null;
         int? audioPending=null;
-        Task CheckTimeline(CancellationToken token)=>PacketTimeline.ValidateAsync(ffprobe,input,temp,source.AudioTracks,token,compareAudioPayloads:policy.FusedAudio||policy.ExtendedAudio);
+        // Compared frames are observations, not an overall completion percentage.
+        var frameClock = Stopwatch.StartNew();
+        long lastReported = 0;
+        TimeSpan lastFrameReport = TimeSpan.Zero;
+        Action<long>? frameProgress = reportFrames is null ? null : count =>
+        {
+            if (count != 1 && count % 32 != 0) return;
+            TimeSpan now = frameClock.Elapsed;
+            if (count <= lastReported || (lastReported != 0 && now - lastFrameReport < TimeSpan.FromMilliseconds(750))) return;
+            lastReported = count;
+            lastFrameReport = now;
+            reportFrames(policy.SingleDecode || policy.ParallelDecode ? VerificationPhase.Combined : VerificationPhase.Timeline, count);
+        };
+        Task CheckTimeline(CancellationToken token)=>PacketTimeline.ValidateAsync(ffprobe,input,temp,source.AudioTracks,token,compareAudioPayloads:policy.FusedAudio||policy.ExtendedAudio,videoFramesCompared:frameProgress);
         Task CheckDecode(CancellationToken token)=>Checked(ffmpeg,["-v","error","-xerror","-nostdin","-i",temp,"-map","0:V:0","-map","0:a?","-f","null","-"],token);
         if(policy.SingleDecode)
         {
             VerifyPhase(VerificationPhase.Combined);
             if(policy.Interleaved)
                 audioPending=policy.InterleavedFallback
-                    ?await PacketTimeline.ValidateSingleDecodeInterleavedWithFallbackAsync(ffmpeg,ffprobe,input,temp,details.AudioStreamIndices,actualDetails.AudioStreamIndices,ct,sourceClockSnapshot)
-                    :await PacketTimeline.ValidateSingleDecodeInterleavedAsync(ffmpeg,ffprobe,input,temp,details.AudioStreamIndices,actualDetails.AudioStreamIndices,ct,sourceClockSnapshot);
-            else await PacketTimeline.ValidateSingleDecodeAsync(ffmpeg,ffprobe,input,temp,source.AudioTracks,ct,sourceClockSnapshot,compareAudioPayloads:policy.ExtendedAudio);
+                    ?await PacketTimeline.ValidateSingleDecodeInterleavedWithFallbackAsync(ffmpeg,ffprobe,input,temp,details.AudioStreamIndices,actualDetails.AudioStreamIndices,ct,sourceClockSnapshot,frameProgress)
+                    :await PacketTimeline.ValidateSingleDecodeInterleavedAsync(ffmpeg,ffprobe,input,temp,details.AudioStreamIndices,actualDetails.AudioStreamIndices,ct,sourceClockSnapshot,frameProgress);
+            else await PacketTimeline.ValidateSingleDecodeAsync(ffmpeg,ffprobe,input,temp,source.AudioTracks,ct,sourceClockSnapshot,compareAudioPayloads:policy.ExtendedAudio,videoFramesCompared:frameProgress);
             timeline=Lap();decode=TimeSpan.Zero;
             if(source.AudioTracks>0&&!policy.Interleaved){VerifyPhase(VerificationPhase.AudioIdentity);await ValidateAudioAsync(ffmpeg,input,temp,ct);audioHash=Lap();}
         }

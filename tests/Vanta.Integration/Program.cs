@@ -226,8 +226,14 @@ try
     Check(firstReport.Preparation+firstReport.Encoding+firstReport.Validation+firstReport.Publication==firstReport.Total,"Phase time accounting");
     Console.WriteLine("Encode report accounting passed.");
     Check(events.Any(x=>x.Stage=="Encoding"&&x.Fraction>0)&&events.Any(x=>x.Stage=="Validating")&&events.Last().Stage=="Complete","Actual progress stages");
-    Check(events.Where(x=>x.Stage=="Validating").Select(x=>x.Verification).SequenceEqual(new VerificationPhase?[]{VerificationPhase.Metadata,VerificationPhase.Timeline,VerificationPhase.AudioIdentity,VerificationPhase.FullDecode,VerificationPhase.Publishing}),"Ordered ordinary verification phases");
+    Check(events.Where(x=>x.Stage=="Validating"&&x.VideoFramesCompared is null).Select(x=>x.Verification).SequenceEqual(new VerificationPhase?[]{VerificationPhase.Metadata,VerificationPhase.Timeline,VerificationPhase.AudioIdentity,VerificationPhase.FullDecode,VerificationPhase.Publishing}),"Ordered ordinary verification phases");
     Check(events.Where(x=>x.Stage=="Validating").All(x=>x.DisplayPercent is null),"No verification percentage");
+    var ordinaryCounts = events.Where(x => x.VideoFramesCompared.HasValue).ToArray();
+    Check(ordinaryCounts.Length > 0 && ordinaryCounts[0].VideoFramesCompared == 1 &&
+        ordinaryCounts.All(x => x.Stage == "Validating" && x.Verification == VerificationPhase.Timeline &&
+            x.Fraction is null && x.VideoFramesCompared > 0), "Ordinary real frame observations, not percentages");
+    Check(ordinaryCounts.Zip(ordinaryCounts.Skip(1)).All(pair => pair.First.VideoFramesCompared < pair.Second.VideoFramesCompared),
+        "Observed frame counts strictly increase");
     Check(CompletionReference.Tail(firstReport)==firstReport.Validation+firstReport.Publication,"Verified historical tail");
     Check(File.Exists(output),"Output not published");
     Check(Hash(input)==before,"Source changed");

@@ -5,6 +5,8 @@ public sealed record EncodeProgress(string Stage,double? Fraction)
 {
     // Informational only: no phase implies verification success or a percentage.
     public VerificationPhase? Verification {get;init;}
+    // Observed frame pairs only; not a total or completion guarantee.
+    public long? VideoFramesCompared {get;init;}
     public int? DisplayPercent=>Fraction is double f&&double.IsFinite(f)
         ? Stage=="Complete"?100:(int)Math.Floor(Math.Clamp(f,0,.99)*100)
         :null;

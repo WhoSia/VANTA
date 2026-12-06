@@ -5,31 +5,34 @@ namespace Vanta.Core;
 // presentation timestamps are decoded order; audio packet timestamps are copied.
 public static class PacketTimeline
 {
-    public static async Task ValidateAsync(string ffprobe,string source,string output,int audioTracks,CancellationToken ct=default,bool compareAudioPayloads=false)
+    public static Task ValidateAsync(string ffprobe,string source,string output,int audioTracks,CancellationToken ct=default,bool compareAudioPayloads=false)
+        =>ValidateAsync(ffprobe,source,output,audioTracks,ct,compareAudioPayloads,null);
+
+    internal static async Task ValidateAsync(string ffprobe,string source,string output,int audioTracks,CancellationToken ct,bool compareAudioPayloads,Action<long>? videoFramesCompared)
     {
         const double tolerance=.002;
-        double origin=await CompareAsync(ffprobe,source,output,"v:0",true,tolerance,null,ct,false);
+        double origin=await CompareAsync(ffprobe,source,output,"v:0",true,tolerance,null,ct,false,videoFramesCompared:videoFramesCompared);
         for(int i=0;i<audioTracks;i++)
             await CompareAsync(ffprobe,source,output,$"a:{i}",false,tolerance,origin,ct,compareAudioPayloads);
     }
     // Research: output video timestamps and full audio/video decode in one strict FFmpeg pass.
     // Source timestamps and audio packet comparisons remain independent ffprobe reads.
-    internal static async Task ValidateSingleDecodeAsync(string ffmpeg,string ffprobe,string source,string output,int audioTracks,CancellationToken ct,SourceClockSnapshot? snapshot=null,bool compareAudioPayloads=false)
+    internal static async Task ValidateSingleDecodeAsync(string ffmpeg,string ffprobe,string source,string output,int audioTracks,CancellationToken ct,SourceClockSnapshot? snapshot=null,bool compareAudioPayloads=false,Action<long>? videoFramesCompared=null)
     {
-        double origin=await VideoOriginAsync(ffmpeg,ffprobe,source,output,ct,snapshot);
+        double origin=await VideoOriginAsync(ffmpeg,ffprobe,source,output,ct,snapshot,videoFramesCompared);
         for(int i=0;i<audioTracks;i++)
             await CompareAsync(ffprobe,source,output,$"a:{i}",false,.002,origin,ct,compareAudioPayloads);
     }
-    internal static async Task<int> ValidateSingleDecodeInterleavedAsync(string ffmpeg,string ffprobe,string source,string output,IReadOnlyList<int> sourceAudio,IReadOnlyList<int> outputAudio,CancellationToken ct,SourceClockSnapshot? snapshot=null)
+    internal static async Task<int> ValidateSingleDecodeInterleavedAsync(string ffmpeg,string ffprobe,string source,string output,IReadOnlyList<int> sourceAudio,IReadOnlyList<int> outputAudio,CancellationToken ct,SourceClockSnapshot? snapshot=null,Action<long>? videoFramesCompared=null)
     {
-        double origin=await VideoOriginAsync(ffmpeg,ffprobe,source,output,ct,snapshot);
+        double origin=await VideoOriginAsync(ffmpeg,ffprobe,source,output,ct,snapshot,videoFramesCompared);
         return await InterleavedAudio.ValidateAsync(ffprobe,source,output,sourceAudio,outputAudio,origin,ct);
     }
     // Explicit research path: only a bounded-buffer refusal may retry every audio
     // track independently. A failed hash, timestamp, parse or decoder is never retried.
-    internal static async Task<int?> ValidateSingleDecodeInterleavedWithFallbackAsync(string ffmpeg,string ffprobe,string source,string output,IReadOnlyList<int> sourceAudio,IReadOnlyList<int> outputAudio,CancellationToken ct,SourceClockSnapshot? snapshot=null)
+    internal static async Task<int?> ValidateSingleDecodeInterleavedWithFallbackAsync(string ffmpeg,string ffprobe,string source,string output,IReadOnlyList<int> sourceAudio,IReadOnlyList<int> outputAudio,CancellationToken ct,SourceClockSnapshot? snapshot=null,Action<long>? videoFramesCompared=null)
     {
-        double origin=await VideoOriginAsync(ffmpeg,ffprobe,source,output,ct,snapshot);
+        double origin=await VideoOriginAsync(ffmpeg,ffprobe,source,output,ct,snapshot,videoFramesCompared);
         return await AudioFallbackAsync(()=>InterleavedAudio.ValidateAsync(ffprobe,source,output,sourceAudio,outputAudio,origin,ct),async ()=>
         {
             for(int i=0;i<sourceAudio.Count;i++)
@@ -77,9 +80,9 @@ public static class PacketTimeline
         if(!before.AsSpan().SequenceEqual(after))throw new IOException("Source changed during clock capture");
         return new SourceClockSnapshot(source,ffprobe,stamp,toolStamp,before,frames.ToArray());
     }
-    private static async Task<double> VideoOriginAsync(string ffmpeg,string ffprobe,string source,string output,CancellationToken ct,SourceClockSnapshot? snapshot)
+    private static async Task<double> VideoOriginAsync(string ffmpeg,string ffprobe,string source,string output,CancellationToken ct,SourceClockSnapshot? snapshot,Action<long>? videoFramesCompared)
     {
-        if(snapshot is null)return await CompareAsync(ffprobe,source,output,"v:0",true,.002,null,ct,false,ffmpeg);
+        if(snapshot is null)return await CompareAsync(ffprobe,source,output,"v:0",true,.002,null,ct,false,ffmpeg,videoFramesCompared);
         ct.ThrowIfCancellationRequested();
         using var lease=new FileStream(source,FileMode.Open,FileAccess.Read,FileShare.Read);
         await snapshot.RequireUnchangedAsync(ffprobe,lease,ct);
@@ -95,6 +98,7 @@ public static class PacketTimeline
                 double delta=time-snapshot.At(count);origin??=delta;
                 if(!double.IsFinite(delta)||Math.Abs(delta-origin.Value)>.002)throw new InvalidDataException($"Snapshot timestamp drift at {count}");
                 count++;
+                videoFramesCompared?.Invoke(count);
             }
             await p.WaitForExitAsync(ct);
             if(p.ExitCode!=0||count!=snapshot.Count||count==0||!string.IsNullOrWhiteSpace(await stderr))
@@ -196,7 +200,7 @@ public static class PacketTimeline
         }
         return null;
     }
-    private static async Task<double> CompareAsync(string exe,string source,string output,string selector,bool video,double tolerance,double? sharedOrigin,CancellationToken ct,bool payload,string? strictDecoder=null)
+    private static async Task<double> CompareAsync(string exe,string source,string output,string selector,bool video,double tolerance,double? sharedOrigin,CancellationToken ct,bool payload,string? strictDecoder=null,Action<long>? videoFramesCompared=null)
     {
         ct.ThrowIfCancellationRequested();
         using var a=Open(exe,source,selector,video,payload);
@@ -233,6 +237,7 @@ public static class PacketTimeline
                 origin??=delta;
                 if(!double.IsFinite(delta)||!double.IsFinite(origin.Value)||Math.Abs(delta-origin.Value)>tolerance) throw new InvalidDataException($"Timestamp drift in {selector} at {count}");
                 count++;
+                if(video)videoFramesCompared?.Invoke(count);
             }
             await a.WaitForExitAsync(ct); await b.WaitForExitAsync(ct);
             if(a.ExitCode!=0 || b.ExitCode!=0 || count==0 || !string.IsNullOrWhiteSpace(await ae) || !string.IsNullOrWhiteSpace(await be)) throw new InvalidDataException($"Timeline probe failed: {selector}");

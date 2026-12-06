@@ -45,7 +45,7 @@ public partial class MainWindow : Window
     private void RefreshJobProgress()
     {
         if(jobProgress is not EncodeProgress p)return;
-        ProgressStage.Text=p.Stage=="Validating"?UiLanguage.Verification(korean,p.Verification):UiLanguage.Stage(korean,p.Stage);
+        ProgressStage.Text=p.Stage=="Validating"?UiLanguage.Verification(korean,p.Verification)+UiLanguage.ComparedFrames(korean,p.VideoFramesCompared):UiLanguage.Stage(korean,p.Stage);
         ProgressPercent.Text=p.DisplayPercentText??"";
         BusyBar.IsIndeterminate=p.DisplayPercent is null;BusyBar.Value=p.DisplayPercent==100?100:p.Fraction is double fraction&&double.IsFinite(fraction)?Math.Clamp(fraction*100,0,99):0;
         ElapsedText.Text=T("Elapsed: ","경과: ")+DurationText(jobClock.Elapsed);

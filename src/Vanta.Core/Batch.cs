@@ -24,6 +24,7 @@ public sealed record BatchJob(string Input,string Output,Plan Plan,SourceStamp? 
 public sealed record BatchUpdate(int Index,string Stage,double? Fraction,string? Detail=null,EncodeReport? Report=null)
 {
     public VerificationPhase? Verification {get;init;}
+    public long? VideoFramesCompared {get;init;}
 }
 public static class BatchEncoder
 {
@@ -115,7 +116,7 @@ public static class BatchEncoder
                     Notify(new(i,"Preparing",null));
                     var forwarded=new InlineProgress(x=>
                     {
-                        if(x.Stage!="Complete")Notify(new BatchUpdate(i,x.Stage,x.Fraction){Verification=x.Verification});
+                        if(x.Stage!="Complete")Notify(new BatchUpdate(i,x.Stage,x.Fraction){Verification=x.Verification,VideoFramesCompared=x.VideoFramesCompared});
                     });
                     if(backend is not null)
                         report=await Encoder.EncodeHardwareTrialCoreAsync(tools,j.Input,j.Output,j.Plan,backend,token,forwarded,j.ExpectedSource,resident,fast,null,encoderGate,validationGate,autoResident,acceleratedVerification:hardwareCombinedVerification);

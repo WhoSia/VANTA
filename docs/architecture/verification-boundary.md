@@ -67,3 +67,8 @@ Move add/clear out of scrollable settings so file intake stays reachable, reduce
 
 
 Exact 332ccd6 Windows 47096787306 succeeded all steps; artifact 15713819310, 335987 bytes, SHA256 df83db1c7364babcf7d37392df01e4075b0410283b38cf264d852a7cd9234ed4. Startup 1b6b3e2 also passed 47096355335. Intermediate b4c7940 canceled; changes included in verified final candidate. See targeted audit and engineering standard; no owner-PC acceptance or new version.
+
+
+## Observed video-frame progress
+
+Source/output clock comparison forwards actual matched frame counts to the advisory progress channel, including snapshot, ordinary and combined paths. OutputVerifier samples first frame and every 32 frames at most once per 750ms thereafter; no denominator derived from metadata FPS/duration, no fabricated percentage or ETA, no change to validation conditions. Phase transition clears count; count does not certify decoder exit, audio or publication. Both UIs display it; batch forwarding retains it. Existing public PacketTimeline.ValidateAsync signature retained. Ordinary and combined VFR integration controls distinguish phase and count events. No speed claim; UI overhead bounded by cadence, actual overhead unmeasured. Pending exact Windows CI.

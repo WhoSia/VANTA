@@ -63,7 +63,15 @@ internal static class SingleDecodeScreen
         Check(cut.ExitCode==0&&string.IsNullOrWhiteSpace(cut.Error),"Short negative fixture");
         await Reject(shorter,0);
         string dest=Path.Combine(root,"single-decode-vfr.mp4");
-        var result=await Encoder.EncodeResearchAsync(tools.Ffmpeg,tools.Ffprobe,vfr,dest,plan,ct,singleDecodeValidation:true);
+        var observed = new List<EncodeProgress>();
+        var result=await Encoder.EncodeResearchAsync(tools.Ffmpeg,tools.Ffprobe,vfr,dest,plan,ct,
+            progress:new ImmediateProgress(observed.Add),singleDecodeValidation:true);
+        var counts = observed.Where(x => x.VideoFramesCompared.HasValue).ToArray();
+        Check(counts.Length > 0 && counts[0].VideoFramesCompared == 1 &&
+            counts.All(x => x.Verification == VerificationPhase.Combined && x.Fraction is null && x.DisplayPercent is null),
+            "Combined VFR actual frame observations, not percentages");
+        Check(counts.Zip(counts.Skip(1)).All(pair => pair.First.VideoFramesCompared < pair.Second.VideoFramesCompared),
+            "Combined observations strictly increase");
         Check(result.SingleDecodeValidation&&result.FullDecode==TimeSpan.Zero&&result.Validation<=result.Total&&File.Exists(dest),"Single-decode report and publication");
         await ReferenceAsync(tools,vfr,dest,2,ct);
         using var canceled=new CancellationTokenSource();canceled.Cancel();

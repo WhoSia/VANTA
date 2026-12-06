@@ -125,7 +125,8 @@ public static class Encoder
             using var validationLease=await ValidationLease.EnterAsync(validationGate,ct);
             if(validationGate is not null)admissionWait=Lap();
             void VerifyPhase(VerificationPhase phase)=>progress?.Report(new EncodeProgress("Validating",null){Verification=phase});
-            var measured=await OutputVerifier.VerifyAsync(ffmpeg,ffprobe,input,temp,plan,details,verification,tenBitSdr,extendedAudioResearch,sourceClockSnapshot,VerifyPhase,Lap,ct);
+            var measured=await OutputVerifier.VerifyAsync(ffmpeg,ffprobe,input,temp,plan,details,verification,tenBitSdr,extendedAudioResearch,sourceClockSnapshot,VerifyPhase,Lap,ct,
+                progress is null ? null : (phase,count) => progress.Report(new EncodeProgress("Validating",null){Verification=phase,VideoFramesCompared=count}));
             VerifyPhase(VerificationPhase.Publishing);
             var bytes=staging.Publish(input,stamp,ct);
             var publication=Lap();

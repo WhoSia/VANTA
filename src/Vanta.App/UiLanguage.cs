@@ -178,6 +178,9 @@ internal static class UiLanguage
         if(stage.StartsWith("Encoding ",StringComparison.Ordinal))return "압축 중 "+stage["Encoding ".Length..];
         return stage switch {"Diagnostics"=>"하드웨어 진단 중","Qualifying hardware"=>"하드웨어 초기화 검사 중","Checking GPU path"=>"GPU 연속 처리 확인 중","GPU resident selected"=>"GPU 연속 처리 선택","GPU encoder selected"=>"GPU 인코딩 선택 (CPU 디코딩)","Preparing"=>"준비 중","Waiting for validation"=>"검증 대기","Waiting for encoder"=>"인코더 대기","Analyzing"=>"분석 중","Ready"=>"준비","Queued"=>"대기","Encoding"=>"압축 중","Validating"=>"검증 중","Complete"=>"완료","Failed"=>"실패","Canceled"=>"취소됨","Skipped"=>"건너뜀","Experimental split"=>"실험적 분할 압축",_=>stage};
     }
+    internal static string ComparedFrames(bool korean,long? count) => count is long n && n > 0
+        ? Text(korean,$" · {n:N0} frames compared",$" · {n:N0} 프레임 대조") : "";
+
     internal static string Verification(bool korean,Vanta.Core.VerificationPhase? phase)=>phase switch
     {
         Vanta.Core.VerificationPhase.Metadata=>Text(korean,"Checking output metadata","출력 정보 검사"),
