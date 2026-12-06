@@ -1,0 +1,14 @@
+# Sensitivity of bounded pipeline order to noisy stage estimates — 2026-12-07 KST
+
+Independent code-mode JavaScript model experiment, not actual video measurements. Same two-stage two-inflight recurrence as two-stage-order-20261207.md. New 1000 cohorts of six jobs, 32-bit LCG seed 20261208; r=state/2^32 after state=(1664525*state+1013904223) mod 2^32. Actual stage durations 1+floor(50*r). For each cohort draw 12 errors u=2*r-1. Use same actual and errors at all noise amplitudes a in {0,.2,.5,1}; estimated duration max(1, round(actual*(1+a*u))). This describes synthetic bounded multiplicative perturbation, not empirical uncertainty. No training or calibration. Enumerate all 720 orders to find nominal estimate-optimal order and true optimum, ties first lexicographic. Alternative robust order minimizes maximum relative regret over three estimated regimes: nominal; all encoder times multiplied by 1.5 (rounded); all verifier times multiplied by 1.5 (rounded). Regret denominator is the separately optimized makespan for each regime. Ties first lexicographic within 1e-12. Actual evaluation on unmodified true durations; no lookahead true values used to choose orders. Compare to original FIFO, also actual optimum. Cohorts reused across noise amplitudes, not independent observations.
+
+| Noise amplitude | Nominal mean reduction vs FIFO % | Robust mean reduction % | Nominal worse/1000 | Robust worse/1000 | Nominal maximum slowdown % | Robust maximum slowdown % |
+|---|---:|---:|---:|---:|---:|---:|
+|0|16.2366|16.1937|0|0|0|0|
+|.2|15.4692|15.6054|6|2|1.3514|1.2295|
+|.5|13.2632|13.5078|27|26|6.6667|5.7592|
+|1|8.0175|8.1306|147|155|23.6715|29.9363|
+
+Mean relative regret to true optimum nominal/robust: a=0 0/.0527%; .2 .9171/.7592%; .5 3.6021/3.3076%; 1 9.9923/9.8204%. Nominal wins/ties/losses vs FIFO: 995/5/0, 985/9/6, 961/12/27, 821/32/147. Robust: 995/5/0, 989/9/2, 965/9/26, 825/20/155. Robust better/worse than nominal: 0/58, 131/65, 193/129, 184/169; other ties. At high uncertainty robust has slightly better mean and worse tail. Do not claim universal robustness or deploy. Neither prediction-error distribution nor shared resource contention is calibrated. This extra model comparison does not prove any whole-video speedup.
+
+Next: stage-specific measured references, held-out calibration, real paired queue runs, uncertainty-aware decision with abstention and explicit opt-in, tradeoffs for individual latency and user priority. Exact optimizer cbbef2b remains research-only; new Windows CI 47708255561 running at checkpoint. Do not change queue order or integrity/defaults based on this model.
