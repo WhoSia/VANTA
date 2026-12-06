@@ -126,6 +126,8 @@ internal static class UiLanguage
         ("Ui120","Ordinary CPU (reference)","일반 CPU 압축 (비교용)"),
         ("Ui118","GPU + accelerated verification (preview)","GPU 압축 + 가속 검증 (미리보기)"),
         ("Ui119","Explicit GPU trial with combined CPU verification. Full decode and source/audio checks remain mandatory. Speed varies; physical GPU acceptance pending.","GPU 압축 후 CPU 통합 검증을 사용합니다. 전체 디코딩과 원본·오디오 검사는 유지합니다. 속도는 달라질 수 있으며 실제 GPU 검증이 필요합니다."),
+        ("Ui121","Remove completed rows","완료 항목 정리"),
+        ("Ui122","Remove completed entries from the list only. Output files are kept.","완료된 항목만 목록에서 제거합니다. 저장된 영상은 유지됩니다."),
         ("Ui071","One MP4 per ready video; original files are preserved. Individual settings override the shared preset.","준비된 영상마다 별도 MP4를 저장합니다. 원본은 유지되며 개별 설정이 공통 프리셋보다 우선합니다."),
     ];
     public static string Text(bool korean,string en,string ko)=>korean?ko:en;

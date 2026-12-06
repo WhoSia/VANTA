@@ -123,6 +123,7 @@ internal static class DesktopSmoke
         Check(!Get<Button>(batch,"EditPlanButton").IsEnabled&&!Get<Button>(batch,"RemoveButton").IsEnabled&&!Get<Button>(batch,"OpenResultButton").IsEnabled&&!Get<Button>(batch,"StartButton").IsEnabled,"Empty queue disables row actions and encoding");
         Check(!Get<Button>(batch,"QueueFirstButton").IsEnabled&&!Get<Button>(batch,"QueueUpButton").IsEnabled&&!Get<Button>(batch,"QueueDownButton").IsEnabled&&!Get<DataGrid>(batch,"Queue").CanUserSortColumns,"Empty queue and display order guard");
         Check(Get<TextBlock>(batch,"SelectedVideoText").Text=="No video selected","Selection is explicit");
+        Check(!Get<Button>(batch,"ClearCompletedButton").IsEnabled,"Empty queue cannot clear completed rows");
         var language=Get<ComboBox>(main,"LanguageBox");
         var beforeThreads=Get<ComboBox>(main,"ThreadsBox").SelectedIndex;
         language.SelectedIndex=1;
@@ -402,6 +403,15 @@ internal static class DesktopSmoke
                 Check(Get<FrameworkElement>(batch,"BatchProgressCard").Visibility==Visibility.Collapsed&&Get<TextBlock>(batch,"BatchEtaText").Text=="","Canceled batch clears ETA card");
                 Check(Get<TextBlock>(batch,"Summary").Text.Contains("완료 2")&&Get<TextBlock>(batch,"Summary").Text.Contains("취소 2")&&!Get<Button>(batch,"CancelButton").IsEnabled,"Cancel retains previous completed results and settles pending rows");
                 Check(!File.Exists(Path.Combine(root,"third source_vanta.mp4"))&&!File.Exists(Path.Combine(root,"fourth source_vanta.mp4"))&&!Directory.EnumerateFileSystemEntries(root,".vanta-*").Any(),"Canceled batch does not publish or leak staging files");
+                var clearCompleted = Get<Button>(batch,"ClearCompletedButton");
+                Check(clearCompleted.IsEnabled, "Completed entries can be cleared after settlement");
+                clearCompleted.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                Check(queue.Items.Count == 2 && !clearCompleted.IsEnabled
+                    && Get<TextBlock>(batch,"Summary").Text.Contains("취소 2"),
+                    "Clearing completed entries retains canceled rows");
+                Check(File.Exists(Path.Combine(root,"source clip_vanta.mp4"))
+                    && File.Exists(Path.Combine(root,"second source_vanta.mp4")),
+                    "Clearing completed entries preserves published files");
             }
             finally{await batch.StopAutoGpuAsync();batch.Close();}
             Check(batchHistory.Count==2,"Only successful batch jobs recorded, including short inputs");

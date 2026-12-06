@@ -158,6 +158,18 @@ public partial class BatchWindow:Window
         }
     }
     private void OnClear(object sender,RoutedEventArgs e){if(current is null){rows.Clear();UpdateSummary();}}
+    private void OnClearCompleted(object sender, RoutedEventArgs e)
+    {
+        if (current is not null)
+            return;
+        var completed = rows.Where(row => row.State == "Complete").ToArray();
+        foreach (var row in completed)
+            rows.Remove(row);
+        if (Queue.SelectedItem is null)
+            Queue.SelectedItem = rows.FirstOrDefault(row => row.State == "Ready") ?? rows.FirstOrDefault();
+        UpdateSummary();
+    }
+
     private void OnRemove(object sender,RoutedEventArgs e){if(current is null&&Queue.SelectedItem is Row r){rows.Remove(r);UpdateSummary();}}
     private void OnFolder(object sender,RoutedEventArgs e)
     {
@@ -376,6 +388,7 @@ public partial class BatchWindow:Window
         var row=Queue.SelectedItem as Row;
         bool idle=current is null;
         RefreshCancelAction();
+        ClearCompletedButton.IsEnabled = idle && rows.Any(row => row.State == "Complete");
         RefreshHardwareControls(idle);
         bool canFast=idle&&tools is not null&&rows.Any(r=>r.Media is not null&&(r.State is "Ready" or "Skipped"));
         BatchSpeedButton.IsEnabled=canFast&&tools?.Codecs.Contains("libx264")==true;
