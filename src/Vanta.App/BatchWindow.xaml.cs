@@ -11,7 +11,10 @@ public partial class BatchWindow:Window
     private CancellationTokenSource? current;
     private Toolchain? tools;
     private bool initialized;
-    private TimeSpan? lastBatchElapsed;
+    private sealed record RunSummary(
+        int Count, int Complete, int Failed, int Canceled, TimeSpan Elapsed,
+        double InputBytes, double OutputBytes, TimeSpan JobTime);
+    private RunSummary? lastRun;
     private readonly System.Diagnostics.Stopwatch batchClock=new();
     private readonly System.Windows.Threading.DispatcherTimer batchTimer=new(){Interval=TimeSpan.FromSeconds(1)};
     private Row[]? activeRun;
@@ -484,8 +487,21 @@ public partial class BatchWindow:Window
             Summary.Text=T("Canceling · waiting for cleanup. Completed outputs are kept. | ","취소 중 · 정리 완료 대기. 완료된 출력은 유지됩니다. | ")+Summary.Text;
         if(pending.Length>0)Summary.Text+=T($" | Ready: {inputBytes/1e6:F1} MB → {budget/1e6:F1} MB bitrate budget (not guaranteed)",$" | 대기: {inputBytes/1e6:F1} MB → {budget/1e6:F1} MB 용량 예산 (보장 없음)");
         var totals=BatchTotals.From(rows.Where(r=>r.State=="Complete"&&r.Report is not null).Select(r=>r.Report!));
-        if(lastBatchElapsed is TimeSpan elapsed)Summary.Text+=T($" | Last run elapsed {elapsed.TotalSeconds:F1}s",$" | 최근 실행 경과 시간 {elapsed.TotalSeconds:F1}초");
-        if(totals.Completed>0)Summary.Text+=T($" | Completed: {totals.InputBytes/1e6:F2} → {totals.OutputBytes/1e6:F2} MB ({totals.Savings:P1} actual savings); {totals.JobTime.TotalSeconds:F1}s summed job time",$" | 완료: {totals.InputBytes/1e6:F2} → {totals.OutputBytes/1e6:F2} MB (실제 절감률 {totals.Savings:P1}); 작업 시간 합계 {totals.JobTime.TotalSeconds:F1}초");
+        if (lastRun is RunSummary last)
+        {
+            int other = last.Count - last.Complete - last.Failed - last.Canceled;
+            Summary.Text += T(
+                $" | Last run: {last.Complete}/{last.Count} complete · {last.Failed} failed · {last.Canceled} canceled · {other} other · Last run elapsed {last.Elapsed.TotalSeconds:F1}s",
+                $" | 최근 실행: 완료 {last.Complete}/{last.Count} · 실패 {last.Failed} · 취소 {last.Canceled} · 기타 {other} · 최근 실행 경과 시간 {last.Elapsed.TotalSeconds:F1}초");
+            if (last.Complete > 0 && last.InputBytes > 0)
+            {
+                double savings = 1 - last.OutputBytes / last.InputBytes;
+                Summary.Text += T(
+                    $"; last run verified {last.InputBytes / 1e6:F2} → {last.OutputBytes / 1e6:F2} MB ({savings:P1}); {last.JobTime.TotalSeconds:F1}s summed job time",
+                    $"; 최근 실행 검증 결과 {last.InputBytes / 1e6:F2} → {last.OutputBytes / 1e6:F2} MB ({savings:P1}); 작업 시간 합계 {last.JobTime.TotalSeconds:F1}초");
+            }
+        }
+        if(totals.Completed>0)Summary.Text+=T($" | Completed rows: {totals.InputBytes/1e6:F2} → {totals.OutputBytes/1e6:F2} MB ({totals.Savings:P1} actual savings); {totals.JobTime.TotalSeconds:F1}s summed job time",$" | 목록 내 완료: {totals.InputBytes/1e6:F2} → {totals.OutputBytes/1e6:F2} MB (실제 절감률 {totals.Savings:P1}); 작업 시간 합계 {totals.JobTime.TotalSeconds:F1}초");
         BatchPreflightText.Text="";BatchPreflightText.Visibility=Visibility.Collapsed;
         if(current is null&&ParallelBox.SelectedItem is int parallel)
         {
@@ -681,7 +697,7 @@ public partial class BatchWindow:Window
         var jobs=ready.Select(r=>new BatchJob(r.Input,r.Output,r.Plan!,r.Stamp)).ToArray();
         using var cts=new CancellationTokenSource();current=cts;
         foreach(var r in ready){r.DeviceRequest=backend is null?null:backend+(resident?" · resident":autoResident?" · auto path":"")+(fast?(backend.EndsWith("_qsv",StringComparison.Ordinal)?" · veryfast":" · p1"):" · default");r.State="Queued";r.Detail="";r.Report=null;r.Eta=new EncodingEta(r.Media?.Seconds);r.Remaining=null;r.Rate=null;r.Verification=null;r.VideoFramesCompared=null;r.VerificationStartedAt=null;r.VerificationElapsed=TimeSpan.Zero;r.PerformanceEvidence=null;r.AdmittedAt=null;r.Refresh();}
-        lastBatchElapsed=null;
+        lastRun = null;
         activeRun=ready;activeParallel=parallel;activeThreads=effectiveThreads;activeHardware=backend is not null;activeAcceleratedVerification=acceleratedVerification;
         activeToolKey=ToolScope(parallel);
         batchClock.Restart();BatchProgressCard.Visibility=Visibility.Visible;batchTimer.Start();
@@ -727,7 +743,16 @@ public partial class BatchWindow:Window
             foreach(var r in ready.Where(r=>BatchStage.IsUnfinishedRun(r.State)))
             {r.State=cts.IsCancellationRequested?"Canceled":"Failed";r.Refresh();}
             foreach(var r in ready){r.Eta=null;r.Remaining=null;r.Rate=null;r.Verification=null;r.VideoFramesCompared=null;r.VerificationStartedAt=null;r.VerificationElapsed=TimeSpan.Zero;r.AdmittedAt=null;r.Refresh();}
-            batchTimer.Stop();batchClock.Stop();lastBatchElapsed=batchClock.Elapsed;activeRun=null;activeHardware=false;activeAcceleratedVerification=false;
+            batchTimer.Stop();
+            batchClock.Stop();
+            var runTotals = BatchTotals.From(ready.Where(r => r.State == "Complete" && r.Report is not null).Select(r => r.Report!));
+            lastRun = new RunSummary(
+                ready.Length, ready.Count(r => r.State == "Complete"),
+                ready.Count(r => r.State == "Failed"), ready.Count(r => r.State == "Canceled"),
+                batchClock.Elapsed, runTotals.InputBytes, runTotals.OutputBytes, runTotals.JobTime);
+            activeRun = null;
+            activeHardware = false;
+            activeAcceleratedVerification = false;
             BatchProgressCard.Visibility=Visibility.Collapsed;BatchProgressText.Text=BatchElapsedText.Text=BatchEtaText.Text="";
             current=null;SetBusy(false);
         }

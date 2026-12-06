@@ -386,6 +386,9 @@ internal static class DesktopSmoke
                 Check(Get<FrameworkElement>(batch,"BatchProgressCard").Visibility==Visibility.Collapsed&&Get<TextBlock>(batch,"BatchEtaText").Text=="","Batch progress cleared at terminal settlement");
                 Check(File.Exists(Path.Combine(root,"source clip_vanta.mp4"))&&File.Exists(Path.Combine(root,"second source_vanta.mp4")),"Batch produces separate validated outputs");
                 Check(!start.IsEnabled&&Get<TextBlock>(batch,"Summary").Text.Contains("완료 2")&&Get<TextBlock>(batch,"Summary").Text.Contains("최근 실행 경과 시간"),"Batch completion and wall time reflected in command bar");
+                Check(Get<TextBlock>(batch,"Summary").Text.Contains("최근 실행: 완료 2/2") &&
+                    Get<TextBlock>(batch,"Summary").Text.Contains("최근 실행 검증 결과"),
+                    "Latest run records its own verified totals");
                 var queue=Get<DataGrid>(batch,"Queue");queue.SelectedIndex=0;
                 Check(Get<Button>(batch,"PlayResultButton").IsEnabled,"Completed batch row enables playback");
                 Check(Get<TextBlock>(batch,"SelectedSizeText").Text.Contains("실제") &&
@@ -411,6 +414,14 @@ internal static class DesktopSmoke
                 Check(Get<FrameworkElement>(batch,"BatchProgressCard").Visibility==Visibility.Collapsed&&Get<TextBlock>(batch,"BatchEtaText").Text=="","Canceled batch clears ETA card");
                 Check(Get<TextBlock>(batch,"Summary").Text.Contains("완료 2")&&Get<TextBlock>(batch,"Summary").Text.Contains("취소 2")&&!Get<Button>(batch,"CancelButton").IsEnabled,"Cancel retains previous completed results and settles pending rows");
                 Check(!File.Exists(Path.Combine(root,"third source_vanta.mp4"))&&!File.Exists(Path.Combine(root,"fourth source_vanta.mp4"))&&!Directory.EnumerateFileSystemEntries(root,".vanta-*").Any(),"Canceled batch does not publish or leak staging files");
+                Check(Get<TextBlock>(batch,"Summary").Text.Contains("최근 실행: 완료 0/2 · 실패 0 · 취소 2") &&
+                    !Get<TextBlock>(batch,"Summary").Text.Contains("최근 실행 검증 결과"),
+                    "Canceled run does not inherit previous completed output totals");
+                batchLanguage.SelectedIndex=0;
+                Check(Get<TextBlock>(batch,"Summary").Text.Contains("Last run: 0/2 complete") &&
+                    Get<TextBlock>(batch,"Summary").Text.Contains("2 canceled"),
+                    "Terminal snapshot localizes without changing its counts");
+                batchLanguage.SelectedIndex=1;
                 var retryAll = Get<Button>(batch,"RetryAllButton");
                 Check(retryAll.IsEnabled, "Canceled analyzed jobs can be prepared for retry");
                 var clearCompleted = Get<Button>(batch,"ClearCompletedButton");
@@ -419,6 +430,8 @@ internal static class DesktopSmoke
                 Check(queue.Items.Count == 2 && !clearCompleted.IsEnabled
                     && Get<TextBlock>(batch,"Summary").Text.Contains("취소 2"),
                     "Clearing completed entries retains canceled rows");
+                Check(Get<TextBlock>(batch,"Summary").Text.Contains("최근 실행: 완료 0/2 · 실패 0 · 취소 2"),
+                    "Removing completed rows does not change last run snapshot");
                 Check(File.Exists(Path.Combine(root,"source clip_vanta.mp4"))
                     && File.Exists(Path.Combine(root,"second source_vanta.mp4")),
                     "Clearing completed entries preserves published files");
@@ -437,6 +450,8 @@ internal static class DesktopSmoke
                     new FileInfo(fourth).Length == modifiedLength &&
                     !Get<Button>(batch,"CancelButton").IsEnabled,
                     "Bulk preparation does not encode or modify sources");
+                Check(Get<TextBlock>(batch,"Summary").Text.Contains("최근 실행: 완료 0/2 · 실패 0 · 취소 2"),
+                    "Preparing retries leaves prior run snapshot unchanged");
             }
             finally{await batch.StopAutoGpuAsync();batch.Close();}
             Check(batchHistory.Count==2,"Only successful batch jobs recorded, including short inputs");
