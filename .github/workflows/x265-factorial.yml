@@ -1,0 +1,61 @@
+name: Native x265 thread factorial
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/research/throughput-loop/x265-factorial.py'
+      - '.github/workflows/x265-factorial.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: native-x265-factorial-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  cohort:
+    runs-on: windows-latest
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Initialize evidence
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force artifacts/x265-factorial | Out-Null
+          "commit=$env:GITHUB_SHA" | Set-Content artifacts/x265-factorial/attempt.txt
+      - name: Resolve FFmpeg
+        shell: pwsh
+        run: |
+          if (!(Get-Command ffmpeg -ErrorAction SilentlyContinue) -or !(Get-Command ffprobe -ErrorAction SilentlyContinue)) {
+            choco install ffmpeg --yes --no-progress
+            if ($LASTEXITCODE -ne 0) { throw 'FFmpeg acquisition failed' }
+            $env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User') + ';' + $env:Path
+          }
+          if ($env:ChocolateyInstall) {
+            $package = Join-Path $env:ChocolateyInstall 'lib/ffmpeg/tools'
+            if (Test-Path $package) {
+              $pairs = @(Get-ChildItem $package -Recurse -File -Filter ffmpeg.exe | Where-Object { Test-Path (Join-Path $_.Directory.FullName 'ffprobe.exe') })
+              if ($pairs.Count -eq 1) { $env:Path = $pairs[0].Directory.FullName + ';' + $env:Path }
+            }
+          }
+          ffmpeg -version
+          if ($LASTEXITCODE -ne 0) { throw 'FFmpeg unavailable' }
+          ffprobe -version
+          if ($LASTEXITCODE -ne 0) { throw 'FFprobe unavailable' }
+          # Export each path entry separately; do not replace GITHUB_PATH with a semicolon-separated value.
+          $entries = @($env:Path -split ';' | Where-Object { $_ })
+          [array]::Reverse($entries)
+          $entries | Add-Content $env:GITHUB_PATH
+      - name: Run 40 predeclared synthetic encodes
+        run: python docs/research/throughput-loop/x265-factorial.py --output artifacts/x265-factorial/results.jsonl
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() }}
+        with:
+          name: VANTA-x265-factorial-evidence
+          path: artifacts/x265-factorial/
+          if-no-files-found: error
+          retention-days: 14
