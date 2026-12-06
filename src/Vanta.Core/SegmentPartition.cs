@@ -59,4 +59,56 @@ internal static class SegmentPartition
         }
         return result;
     }
+
+    // Research-only: cumulative positive cost at admissible frame boundaries.
+    // Costs are supplied by the caller; no claim that bytes or duration predict encode time.
+    internal static long[]? Weighted(
+        IReadOnlyList<long> points,
+        IReadOnlyList<long> cumulativeCost,
+        int segments,
+        long minimum)
+    {
+        if (points.Count != cumulativeCost.Count || points.Count < 2 ||
+            points.Count > MaxKeyframes + 2 || points[0] != 0 || cumulativeCost[0] != 0)
+            throw new ArgumentException("Invalid weighted boundary grid.");
+        for (int i = 1; i < points.Count; i++)
+        {
+            if (points[i] <= points[i - 1] || cumulativeCost[i] <= cumulativeCost[i - 1])
+                throw new ArgumentException("Weighted grid must be strictly increasing.");
+        }
+
+        if (segments < 2 || segments > 16 || minimum < 1 ||
+            minimum > points[^1] / segments || segments >= points.Count)
+            return null;
+
+        int count = points.Count;
+        var costs = new long?[segments + 1, count];
+        var parents = new int[segments + 1, count];
+        costs[0, 0] = 0;
+        for (int n = 1; n <= segments; n++)
+        for (int j = 1; j < count; j++)
+        for (int k = 0; k < j; k++)
+        {
+            if (points[j] - points[k] < minimum || costs[n - 1, k] is not long previous)
+                continue;
+            long candidate = Math.Max(previous, cumulativeCost[j] - cumulativeCost[k]);
+            if (costs[n, j] is null || candidate < costs[n, j]!.Value)
+            {
+                costs[n, j] = candidate;
+                parents[n, j] = k;
+            }
+        }
+
+        if (costs[segments, count - 1] is null)
+            return null;
+        var result = new long[segments + 1];
+        int end = count - 1;
+        for (int n = segments; n >= 0; n--)
+        {
+            result[n] = points[end];
+            if (n > 0)
+                end = parents[n, end];
+        }
+        return result;
+    }
 }

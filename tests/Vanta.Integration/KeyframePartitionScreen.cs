@@ -31,6 +31,32 @@ internal static class KeyframePartitionScreen
             Check(best==long.MaxValue?actual is null:actual is not null&&actual.Zip(actual.Skip(1),(x,y)=>y-x).Max()==best,"Partition oracle mismatch");
         }
         Console.WriteLine("Keyframe minimax partition exhaustive small oracle (256 cases) passed.");
+        // Independently enumerate all two-cut partitions under mixed costs.
+        for (int mask = 0; mask < 256; mask++)
+        {
+            var points = Enumerable.Range(0, 9).Select(i => (long)i).ToArray();
+            var prefix = new long[points.Length];
+            for (int i = 1; i < prefix.Length; i++)
+                prefix[i] = prefix[i - 1] + ((mask & (1 << (i - 1))) == 0 ? 1 : 9);
+            long best = long.MaxValue;
+            for (int x = 2; x <= 4; x++)
+            for (int y = x + 2; y <= 6; y++)
+                best = Math.Min(best, Math.Max(prefix[x], Math.Max(prefix[y] - prefix[x], prefix[8] - prefix[y])));
+            var result = SegmentPartition.Weighted(points, prefix, 3, 2);
+            Check(result is { Length: 4 } && result[0] == 0 && result[^1] == 8
+                && result.Zip(result.Skip(1), (a, b) => b - a).Min() >= 2
+                && result.Zip(result.Skip(1), (a, b) => prefix[(int)b] - prefix[(int)a]).Max() == best,
+                "Weighted partition oracle mismatch");
+        }
+        Check(SegmentPartition.Weighted([0L, 2, 4, 6], [0L, 1, 10, 11], 2, 4) is null,
+            "Weighted infeasible minimum rejected");
+        Check(SegmentPartition.Weighted([0L, 1, 2], [0L, long.MaxValue - 1, long.MaxValue], 2, 1)
+            is long[] extreme && extreme[1] == 1, "Weighted extreme positive cost");
+        bool invalidCost = false;
+        try { SegmentPartition.Weighted([0L, 1, 2], [0L, 2, 2], 2, 1); }
+        catch (ArgumentException) { invalidCost = true; }
+        Check(invalidCost, "Weighted non-increasing cost rejected");
+        Console.WriteLine("Weighted minimax partition exhaustive oracle (256 cases) passed.");
     }
     public static async Task RunAsync(Toolchain tools,string root,CancellationToken ct)
     {
