@@ -33,6 +33,7 @@
   </StackPanel></Border>
   <Border Background="White" BorderBrush="#D8DFE7" BorderThickness="1" Padding="10" Margin="0,0,0,10"><StackPanel>
     <TextBlock x:Name="SelectedVideoText" Text="{DynamicResource Ui051}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" Margin="0,0,0,6"/>
+    <TextBlock x:Name="SelectedSizeText" TextWrapping="Wrap" Foreground="#526071" Margin="0,0,0,6" Visibility="Collapsed"/>
     <WrapPanel>
       <Button x:Name="EditPlanButton" Content="{DynamicResource Ui052}" Click="OnEditPlan" IsEnabled="False" Padding="10,6" Margin="0,0,8,4"/>
       <Button x:Name="ResetPlanButton" Content="{DynamicResource Ui053}" Click="OnResetPlan" IsEnabled="False" Padding="10,6" Margin="0,0,8,4"/>

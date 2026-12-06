@@ -324,6 +324,10 @@ internal static class DesktopSmoke
                 await batch.AddAsync([source,second]);
                 Check(ReferenceEquals(Get<DataGrid>(batch,"Queue").SelectedItem,Get<DataGrid>(batch,"Queue").Items[0])
                     &&Get<Button>(batch,"EditPlanButton").IsEnabled,"First intake selects a ready row for immediate editing");
+                Check(Get<TextBlock>(batch,"SelectedSizeText").Text.Contains("원본") &&
+                    Get<TextBlock>(batch,"SelectedSizeText").Text.Contains("용량 예산") &&
+                    !Get<TextBlock>(batch,"SelectedSizeText").Text.Contains("실제"),
+                    "Ready selection distinguishes source from budget");
                 var batchFast=Get<Button>(batch,"BatchSpeedButton");
                 Check(batchFast.IsEnabled,"Shared fast path available for analyzed files");
                 batchFast.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
@@ -383,6 +387,9 @@ internal static class DesktopSmoke
                 Check(!start.IsEnabled&&Get<TextBlock>(batch,"Summary").Text.Contains("완료 2")&&Get<TextBlock>(batch,"Summary").Text.Contains("최근 실행 경과 시간"),"Batch completion and wall time reflected in command bar");
                 var queue=Get<DataGrid>(batch,"Queue");queue.SelectedIndex=0;
                 Check(Get<Button>(batch,"PlayResultButton").IsEnabled,"Completed batch row enables playback");
+                Check(Get<TextBlock>(batch,"SelectedSizeText").Text.Contains("실제") &&
+                    !Get<TextBlock>(batch,"SelectedSizeText").Text.Contains("용량 예산"),
+                    "Completed selection replaces estimated budget with measured bytes");
                 var third=Path.Combine(root,"third source.mp4");File.Copy(source,third);
                 var fourth=Path.Combine(root,"fourth source.mp4");File.Copy(source,fourth);
                 Get<ComboBox>(batch,"ParallelBox").SelectedItem=1;

@@ -406,6 +406,9 @@ public partial class BatchWindow:Window
         QueueFirstButton.IsEnabled=QueueUpButton.IsEnabled=idle&&readyIndex>0;
         QueueDownButton.IsEnabled=idle&&readyIndex>=0&&readyIndex<readyCount-1;
         SelectedVideoText.Text=row is null?T("No video selected","선택된 영상 없음"):$"{row.InputName} — {row.DisplayState}";
+        SelectedSizeText.Text = SelectedSizeSummary(row);
+        SelectedSizeText.Visibility = string.IsNullOrEmpty(SelectedSizeText.Text)
+            ? Visibility.Collapsed : Visibility.Visible;
         EditPlanButton.IsEnabled=idle&&tools is not null&&row is not null&&BatchRecovery.CanEdit(row.State,row.Media is not null);
         ResetPlanButton.IsEnabled=EditPlanButton.IsEnabled&&row?.ManualPlan is not null;
         RetryButton.IsEnabled=idle&&row is not null&&BatchRecovery.CanRetry(row.State,row.Media is not null);
@@ -414,6 +417,20 @@ public partial class BatchWindow:Window
         CopyButton.IsEnabled=row is not null;
         CopyPerformanceButton.IsEnabled=row?.State=="Complete"&&row.PerformanceEvidence is not null;
     }
+    private string SelectedSizeSummary(Row? row)
+    {
+        if (row?.State == "Complete" && row.Report is EncodeReport result)
+            return T($"Source {result.InputBytes / 1e6:F2} MB → actual {result.OutputBytes / 1e6:F2} MB",
+                $"원본 {result.InputBytes / 1e6:F2} MB → 실제 {result.OutputBytes / 1e6:F2} MB");
+        if (row?.Media is not MediaInfo media)
+            return "";
+        string source = T($"Source {media.Bytes / 1e6:F2} MB", $"원본 {media.Bytes / 1e6:F2} MB");
+        if (row.Plan is not Plan plan || row.State is "Failed" or "Canceled" or "Skipped")
+            return source;
+        return source + T($" → budget {plan.EstimateBytes(media) / 1e6:F2} MB (not guaranteed)",
+            $" → 용량 예산 {plan.EstimateBytes(media) / 1e6:F2} MB (보장 없음)");
+    }
+
     private string ToolScope(int parallel)=>tools!.Ffmpeg+"|"+tools.Ffprobe+"|parallel="+parallel;
     private static string OutputScope(Row row,string toolScope)=>toolScope+"|volume="+(System.IO.Path.GetPathRoot(row.Output)??"").ToUpperInvariant();
     private DurationRange? Reference(Row row,int? threads,string toolScope)
