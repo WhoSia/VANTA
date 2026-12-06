@@ -209,10 +209,64 @@ public partial class BatchWindow:Window
     {
         if(current is not null||Queue.SelectedItem is not Row r)return;
         if(r.State is not ("Failed" or "Canceled")){Summary.Text=T("Select a failed or canceled job.","실패하거나 취소된 작업을 선택하세요.");return;}
-        if(r.Media is null){Summary.Text=T("Source analysis failed or was canceled. Remove and add the file again.","원본 분석이 실패했거나 취소되었습니다. 목록에서 제거한 후 다시 추가하세요.");return;}
+        if(r.Media is null){Summary.Text=T("Source analysis failed or was canceled. Use Reanalyze source.","원본 분석이 실패했거나 취소되었습니다. 원본 다시 분석을 사용하세요.");return;}
         try{r.Stamp?.RequireUnchanged(r.Input);}catch(Exception ex){Summary.Text=ex.Message;return;}
         r.State="Analyzing";Replan();
     }
+    private static bool CanReanalyze(Row row) =>
+        row.State is "Ready" or "Failed" or "Canceled" or "Skipped";
+
+    private async void OnReanalyze(object sender, RoutedEventArgs e) =>
+        await ReanalyzeSelectedAsync();
+
+    // Explicitly accept the current source as a new analysis, not a silent retry
+    // of the old plan. Retain its queue position but discard source-specific settings.
+    internal async Task ReanalyzeSelectedAsync()
+    {
+        if (current is not null || Queue.SelectedItem is not Row row || !CanReanalyze(row))
+            return;
+        using var cts = new CancellationTokenSource();
+        current = cts;
+        row.Media = null;
+        row.Stamp = null;
+        row.ManualPlan = null;
+        row.Plan = null;
+        row.Output = "";
+        row.DeviceRequest = null;
+        row.Report = null;
+        row.PerformanceEvidence = null;
+        row.State = "Analyzing";
+        row.Detail = "";
+        row.Refresh();
+        SetBusy(true);
+        try
+        {
+            await StopAutoGpuAsync();
+            cts.Token.ThrowIfCancellationRequested();
+            tools = await Toolchain.DiscoverAsync(cts.Token);
+            await AnalyzeRowAsync(row, tools, cts.Token);
+        }
+        catch (OperationCanceledException)
+        {
+            row.State = "Canceled";
+            row.Detail = T("Source analysis canceled.", "원본 분석이 취소되었습니다.");
+        }
+        catch (Exception ex)
+        {
+            row.State = "Failed";
+            row.Detail = ex.Message;
+        }
+        finally
+        {
+            current = null;
+            row.Refresh();
+            Replan();
+            SetBusy(false);
+        }
+        if (!cts.IsCancellationRequested && tools is Toolchain resolved && rows.Any(r => r.State == "Ready"))
+            BeginAutoGpu(resolved);
+    }
+
     private static bool CanPrepareRetry(Row row) =>
         row.Stamp is not null && BatchRecovery.CanRetry(row.State, row.Media is not null);
 
@@ -439,6 +493,7 @@ public partial class BatchWindow:Window
         EditPlanButton.IsEnabled=idle&&tools is not null&&row is not null&&BatchRecovery.CanEdit(row.State,row.Media is not null);
         ResetPlanButton.IsEnabled=EditPlanButton.IsEnabled&&row?.ManualPlan is not null;
         RetryButton.IsEnabled=idle&&row is not null&&BatchRecovery.CanRetry(row.State,row.Media is not null);
+        ReanalyzeButton.IsEnabled = idle && row is not null && CanReanalyze(row);
         RemoveButton.IsEnabled=idle&&row is not null;
         PlayResultButton.IsEnabled=OpenResultButton.IsEnabled=row is not null&&row.State=="Complete"&&System.IO.File.Exists(row.Output);
         CopyButton.IsEnabled=row is not null;
@@ -576,6 +631,23 @@ public partial class BatchWindow:Window
         }
         UpdateSummary();
     }
+    private static async Task AnalyzeRowAsync(Row row, Toolchain toolchain, CancellationToken ct)
+    {
+        ct.ThrowIfCancellationRequested();
+        var stamp = SourceStamp.Capture(row.Input);
+        var media = await Probe.InspectAsync(toolchain.Ffprobe, row.Input, ct);
+        ct.ThrowIfCancellationRequested();
+        stamp.RequireUnchanged(row.Input);
+        if (!media.Supported)
+        {
+            row.State = "Skipped";
+            row.Detail = media.Reason;
+            return;
+        }
+        row.Media = media.Info;
+        row.Stamp = stamp;
+    }
+
     internal async Task AddAsync(string[] paths)
     {
         if(current is not null)return;
@@ -592,11 +664,7 @@ public partial class BatchWindow:Window
                 var row=new Row(path,korean);rows.Add(row);
                 try
                 {
-                    var stamp=SourceStamp.Capture(path);
-                    var m=await Probe.InspectAsync(tools.Ffprobe,path,cts.Token);
-                    stamp.RequireUnchanged(path);
-                    if(!m.Supported){row.State="Skipped";row.Detail=m.Reason;}
-                    else {row.Media=m.Info;row.Stamp=stamp;}
+                    await AnalyzeRowAsync(row, tools, cts.Token);
                 }
                 catch(OperationCanceledException){row.State="Canceled";row.Refresh();throw;}
                 catch(Exception ex){row.State="Failed";row.Detail=ex.Message;}

@@ -125,6 +125,7 @@ internal static class DesktopSmoke
         Check(Get<TextBlock>(batch,"SelectedVideoText").Text=="No video selected","Selection is explicit");
         Check(!Get<Button>(batch,"ClearCompletedButton").IsEnabled,"Empty queue cannot clear completed rows");
         Check(!Get<Button>(batch,"RetryAllButton").IsEnabled,"Empty queue cannot prepare retries");
+        Check(!Get<Button>(batch,"ReanalyzeButton").IsEnabled,"Empty queue cannot reanalyze");
         var language=Get<ComboBox>(main,"LanguageBox");
         var beforeThreads=Get<ComboBox>(main,"ThreadsBox").SelectedIndex;
         language.SelectedIndex=1;
@@ -391,6 +392,9 @@ internal static class DesktopSmoke
                     "Latest run records its own verified totals");
                 var queue=Get<DataGrid>(batch,"Queue");queue.SelectedIndex=0;
                 Check(Get<Button>(batch,"PlayResultButton").IsEnabled,"Completed batch row enables playback");
+                Check(!Get<Button>(batch,"ReanalyzeButton").IsEnabled,"Completed job cannot be overwritten by reanalysis");
+                await batch.ReanalyzeSelectedAsync();
+                Check(File.Exists(Path.Combine(root,"source clip_vanta.mp4")),"Direct reanalysis call keeps completed output");
                 Check(Get<TextBlock>(batch,"SelectedSizeText").Text.Contains("실제") &&
                     !Get<TextBlock>(batch,"SelectedSizeText").Text.Contains("용량 예산"),
                     "Completed selection replaces estimated budget with measured bytes");
@@ -452,6 +456,31 @@ internal static class DesktopSmoke
                     "Bulk preparation does not encode or modify sources");
                 Check(Get<TextBlock>(batch,"Summary").Text.Contains("최근 실행: 완료 0/2 · 실패 0 · 취소 2"),
                     "Preparing retries leaves prior run snapshot unchanged");
+                queue.SelectedIndex = 1;
+                var failedSelection = queue.SelectedItem;
+                Check(Get<Button>(batch,"ReanalyzeButton").IsEnabled,
+                    "Changed source can be explicitly reanalyzed in place");
+                File.Copy(second, fourth, overwrite: true);
+                long replacementBytes = new FileInfo(fourth).Length;
+                await batch.ReanalyzeSelectedAsync();
+                Check(queue.Items.Count == 2 && ReferenceEquals(queue.SelectedItem, failedSelection) &&
+                    Get<TextBlock>(batch,"Summary").Text.Contains("준비 2") &&
+                    Get<TextBlock>(batch,"SelectedSizeText").Text.Contains("용량 예산"),
+                    "Explicit reanalysis replaces stale metadata without duplicating or reordering rows");
+                Check(new FileInfo(fourth).Length == replacementBytes &&
+                    !File.Exists(Path.Combine(root,"fourth source_vanta.mp4")) &&
+                    Get<TextBlock>(batch,"Summary").Text.Contains("최근 실행: 완료 0/2"),
+                    "Reanalysis prepares only and retains last run");
+                File.Delete(fourth);
+                await batch.ReanalyzeSelectedAsync();
+                Check(Get<TextBlock>(batch,"Summary").Text.Contains("실패 1") &&
+                    Get<TextBlock>(batch,"SelectedSizeText").Visibility == Visibility.Collapsed &&
+                    !Get<Button>(batch,"RetryButton").IsEnabled,
+                    "Missing source clears stale plan and metadata");
+                File.Copy(second, fourth);
+                await batch.ReanalyzeSelectedAsync();
+                Check(Get<TextBlock>(batch,"Summary").Text.Contains("준비 2"),
+                    "Restored source can recover after missing-file failure");
             }
             finally{await batch.StopAutoGpuAsync();batch.Close();}
             Check(batchHistory.Count==2,"Only successful batch jobs recorded, including short inputs");

@@ -129,7 +129,9 @@ internal static class UiLanguage
         ("Ui121","Remove completed rows","완료 항목 정리"),
         ("Ui122","Remove completed entries from the list only. Output files are kept.","완료된 항목만 목록에서 제거합니다. 저장된 영상은 유지됩니다."),
         ("Ui123","Prepare all retries","일괄 재시도 준비"),
-        ("Ui124","Recheck analyzed failed or canceled jobs. Does not start encoding; changed sources must be added again.","분석된 실패·취소 작업을 다시 확인합니다. 압축을 시작하지 않으며 변경된 원본은 다시 추가해야 합니다."),
+        ("Ui124","Recheck analyzed failed or canceled jobs. Does not start encoding; changed sources require explicit reanalysis.","분석된 실패·취소 작업을 다시 확인합니다. 압축을 시작하지 않으며 변경된 원본은 다시 분석해야 합니다."),
+        ("Ui125","Reanalyze source","원본 다시 분석"),
+        ("Ui126","Analyze the current source again, reset individual settings to the shared profile, and prepare without encoding.","현재 원본을 다시 분석하고 개별 설정을 공통 설정으로 초기화합니다. 압축은 시작하지 않습니다."),
         ("Ui071","One MP4 per ready video; original files are preserved. Individual settings override the shared preset.","준비된 영상마다 별도 MP4를 저장합니다. 원본은 유지되며 개별 설정이 공통 프리셋보다 우선합니다."),
     ];
     public static string Text(bool korean,string en,string ko)=>korean?ko:en;
