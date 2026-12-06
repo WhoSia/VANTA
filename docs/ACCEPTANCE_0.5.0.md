@@ -26,3 +26,7 @@ Next UX candidate: explicit bounded preview and persistent terminal summary; per
 ## Verified 0.5.0 preview checkpoint
 
 Exact 0c6c44e Windows 47703081682 and 30ee33a Windows 47703821507 passed. Bulk retry bba1142 Windows 47702196765 also passed. Artifact 16010047747 at 30ee33a (347687 bytes, Actions SHA256 e802fdd94c1d048ccfedf3ca60e0ec577d01ab43e41a642ca93cf6e380d0a316, expires 2026-12-13T21:33:46Z). Independent download and owner-PC acceptance remain open. Research 47703821524 failed at FFmpeg acquisition (Chocolatey HTTP 503, missing executable); 40-encode step skipped, no Windows measurement. Preserve failure, retry via bounded acquisition with actual executable checks. No default promotion or stable release.
+
+## Subsequent verified checkpoint
+
+Exact d233468 Windows CI 47704900238 passed including last-run summary, queue mutation and prior recovery tests. Artifact 16010004033, 349758 bytes, Actions SHA256 922e14ab4046637585a856650f3d86a0c27463ee04f20a5efdab1a18ec5c108e, expires 2026-12-13T21:44:16Z. No independent archive inspection or owner-PC acceptance. Factorial 47704900246 succeeded, 40/40 result rows, all within-fixture output hashes identical; no general speed promotion. Earlier acquisition failure preserved.
