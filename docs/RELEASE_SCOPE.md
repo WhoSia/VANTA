@@ -11,3 +11,5 @@ Decision vectors: (user value, implementation coverage, verified evidence, integ
 Optional owner-requested acceleration: explicitly selected video-only two-part CFR prototype; continuous default, original audio mapped once, same publication gate. Not a required stable release feature if speed/quality/integrity evidence is inadequate. No uncontrolled research expansion.
 
 0.4.0 approved exception: bounded, measured multi-segment encoding research and adaptive selection, only when matched quality/size, resource and integrity gates pass. Continuous fallback remains default until evidence warrants a change. This does not expand to downloader/media editing or unverified formats. See PROPOSAL_0.4.0.md and ACCEPTANCE_0.4.0.md.
+
+0.5.0 development advancement (2026-12-07 KST): everyday queue workflow, cancellation, completed-row cleanup, source/budget/actual size distinction, retry preparation, and measured acceleration research. Exact CI required to label a preview verified; stable release and default promotion remain independent decisions. No relaxation of integrity gates. See ACCEPTANCE_0.5.0.md.

@@ -1,6 +1,6 @@
-# VANTA 0.5.0 — proposed milestone, not approved
+# VANTA 0.5.0 — historical review and development advancement
 
-Proposed subtitle: **Verified Acceleration & Everyday Workflow**. No version files, tags or releases changed. The owner asked to consider promotion on 2026-12-01 KST.
+Subtitle: **Verified Acceleration & Everyday Workflow**. Historical proposal below was written on 2026-12-01 KST. On 2026-12-07 the owner requested version advancement and a lower version gate. Development version advancement is authorized by that direction; no stable tag or general speedup approval. Current gate: ACCEPTANCE_0.5.0.md. Prior table remains historical and does not block the new development version.
 
 ## Decision
 

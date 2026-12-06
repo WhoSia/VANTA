@@ -1,7 +1,7 @@
 # Development loop and approval gates
 
-Current approved version: 0.4.0 — Adaptive Segmented Encoding & Measured Acceleration.
-Status: owner explicitly approved 0.4.0 on 2026-11-25 KST and requested continued development. 0.3.0 last verified build 457eb66, interactive owner acceptance pending; retain that limitation. 0.2.0 core/development-preview gate accepted at 5a7f687 (CI 45521060956); 0.1.0 core accepted at 7815ef5. No new version/tag/release without approval.
+Current approved development version: 0.5.0 — Verified Acceleration & Everyday Workflow.
+Status: owner requested version advancement and a less restrictive version gate on 2026-12-07 KST. Interpret as approval to advance development version to 0.5.0, not as approval to tag a stable release. Historical 0.4.0 approval was 2026-11-25 KST. 0.3.0 last verified build 457eb66, interactive owner acceptance pending; retain that limitation. 0.2.0 core/development-preview gate accepted at 5a7f687 (CI 45521060956); 0.1.0 core accepted at 7815ef5. No new version/tag/release without approval.
 
 Repeat Evaluate → Prioritize → Implement → Verify → Reassess. Use vectors (user value, implementation coverage, evidence coverage, integrity confidence) in [0,1]; label subjective judgments. No linear sum. Failed hard gates outrank enhancements; prioritize blockers and dependencies, then Pareto tradeoffs and smallest useful changes. Record evidence against the exact SHA. No claims of verification from inspection alone.
 
@@ -29,7 +29,7 @@ Owner requested optional single-video acceleration on 2026-11-25. Allow a separa
 
 See ACCEPTANCE_0.3.0.md. Develop a finite desktop-reliability and distribution-readiness increment, keeping all 0.2.0 regressions. Prefer verified local archive installation, dependency diagnostics, desktop workflow tests, and real usability fixes. No new release/tag, GPU encoding, FPS conversion or rotation normalization implied by approval. A genuine owner-PC acceptance requirement stops the loop with a minimal checklist; no fabricated manual test. Historical 0.2.0 instructions above describe prior approved scope.
 
-## Current 0.4.0 gate
+## Historical 0.4.0 gate (superseded for development version advancement)
 
 Follow ACCEPTANCE_0.4.0.md and approved PROPOSAL_0.4.0.md. Repair failed inherited CI first. Bounded internal multi-split, matched-quality/time/size and resource research, adaptive admission, validation-preserving acceleration; do not activate unproven defaults. Keep 0.3.0 fallback and all integrity checks. No tagged release or 0.5.0 without separate approval. Stop at useful CI wait or actual owner-only blocker; pause automation at acceptance gate.
 
@@ -54,3 +54,7 @@ Owner screenshot shows three QSV HEVC jobs with first in video/audio timeline va
 ## Engineering rules
 
 New and materially changed source follows root AGENTS.md, docs/ENGINEERING_STANDARD.md and .editorconfig. Keep behavioral fixes separate from repository-wide formatting; record concrete audit findings with severity and exact source revision. Do not treat a style check as runtime verification.
+
+## Current 0.5.0 gate
+
+See ACCEPTANCE_0.5.0.md. Separate three decisions: development version (owner direction and coherent usable scope), verified preview (exact Windows build, core/desktop/integration and package tests), and stable distribution or experimental-default promotion (separate approval and evidence). Research completion, universal speedup, and owner-only physical hardware tests are not prerequisites for advancing a development version or producing a CI-verified preview. Report those limitations explicitly, keep research routes restricted, do not weaken source/frame/audio/timeline/publication checks. Continue independent algorithm and UX loops. No tagged release without separate owner approval. Preserve prior preview and avoid superseding useful CI; Windows CI has cancel-in-progress false.

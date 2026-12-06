@@ -2,7 +2,7 @@
 
 Read this file and docs/ENGINEERING_STANDARD.md before changing source. Read docs/DEVELOPMENT_LOOP.md for evidence, commit and approval rules. The exact source revision and tests outrank old descriptions.
 
-- Approved version: 0.4.0. No version/tag/release without owner approval.
+- Approved development version: 0.5.0. Owner requested version advancement on 2026-12-07 KST; tagged/stable release remains separately approved. Do not promote unverified algorithms. See docs/ACCEPTANCE_0.5.0.md.
 - Product: one list-first workspace, one or many videos; ordinary legacy single is a compatibility path. Main action names actual selected route. No guessing among GPUs or silent CPU retry after GPU failure.
 - Preserve source, frame/timestamp, audio, strict full-decode, no-overwrite, staging cleanup and cancellation gates. Only Encoder's validated transaction may publish a production output.
 - SOLID with minimal abstraction: pure policies/value objects, explicit state transitions, narrow strategy contracts where substitution is useful; no framework or runtime dependency for cosmetic architecture. Core must not reference WPF.
