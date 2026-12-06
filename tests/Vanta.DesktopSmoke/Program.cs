@@ -126,6 +126,13 @@ internal static class DesktopSmoke
         Check(!Get<Button>(batch,"ClearCompletedButton").IsEnabled,"Empty queue cannot clear completed rows");
         Check(!Get<Button>(batch,"RetryAllButton").IsEnabled,"Empty queue cannot prepare retries");
         Check(!Get<Button>(batch,"ReanalyzeButton").IsEnabled,"Empty queue cannot reanalyze");
+        Check(UiLanguage.SizeExpansion(false, 100, 101, estimated: true).Contains("budget") &&
+            UiLanguage.SizeExpansion(true, 100, 101, estimated: false).Contains("출력이 원본보다 큼") &&
+            UiLanguage.SizeExpansion(false, 100, 100, estimated: false) == "" &&
+            UiLanguage.SizeExpansion(true, 100, 99, estimated: true) == "" &&
+            UiLanguage.SizeExpansion(false, 0, 100, estimated: false) == "" &&
+            UiLanguage.SizeExpansion(false, 100, double.NaN, estimated: true) == "",
+            "Actual and estimated size expansion are distinct, with safe bounds");
         var language=Get<ComboBox>(main,"LanguageBox");
         var beforeThreads=Get<ComboBox>(main,"ThreadsBox").SelectedIndex;
         language.SelectedIndex=1;

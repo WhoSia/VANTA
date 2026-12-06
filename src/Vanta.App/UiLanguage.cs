@@ -135,6 +135,15 @@ internal static class UiLanguage
         ("Ui071","One MP4 per ready video; original files are preserved. Individual settings override the shared preset.","준비된 영상마다 별도 MP4를 저장합니다. 원본은 유지되며 개별 설정이 공통 프리셋보다 우선합니다."),
     ];
     public static string Text(bool korean,string en,string ko)=>korean?ko:en;
+
+    internal static string SizeExpansion(bool korean, double source, double output, bool estimated)
+    {
+        if (!double.IsFinite(source) || !double.IsFinite(output) || source <= 0 || output <= source)
+            return "";
+        return estimated
+            ? Text(korean, " · budget exceeds source; review settings", " · 용량 예산이 원본보다 큼 · 설정 확인")
+            : Text(korean, " · output is larger than source", " · 출력이 원본보다 큼");
+    }
     internal static string Rate(bool korean,double rate)=>Text(korean,"Recent speed: ","최근 처리 속도: ")+(rate<.01?"<0.01":rate.ToString("0.00",CultureInfo.InvariantCulture))+"×";
     internal static string Duration(TimeSpan value)
     {

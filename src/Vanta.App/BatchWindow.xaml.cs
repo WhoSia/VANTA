@@ -503,14 +503,17 @@ public partial class BatchWindow:Window
     {
         if (row?.State == "Complete" && row.Report is EncodeReport result)
             return T($"Source {result.InputBytes / 1e6:F2} MB → actual {result.OutputBytes / 1e6:F2} MB",
-                $"원본 {result.InputBytes / 1e6:F2} MB → 실제 {result.OutputBytes / 1e6:F2} MB");
+                $"원본 {result.InputBytes / 1e6:F2} MB → 실제 {result.OutputBytes / 1e6:F2} MB") +
+                UiLanguage.SizeExpansion(korean, result.InputBytes, result.OutputBytes, estimated: false);
         if (row?.Media is not MediaInfo media)
             return "";
         string source = T($"Source {media.Bytes / 1e6:F2} MB", $"원본 {media.Bytes / 1e6:F2} MB");
         if (row.Plan is not Plan plan || row.State is "Failed" or "Canceled" or "Skipped")
             return source;
-        return source + T($" → budget {plan.EstimateBytes(media) / 1e6:F2} MB (not guaranteed)",
-            $" → 용량 예산 {plan.EstimateBytes(media) / 1e6:F2} MB (보장 없음)");
+        double budget = plan.EstimateBytes(media);
+        return source + T($" → budget {budget / 1e6:F2} MB (not guaranteed)",
+            $" → 용량 예산 {budget / 1e6:F2} MB (보장 없음)") +
+            UiLanguage.SizeExpansion(korean, media.Bytes, budget, estimated: true);
     }
 
     private string ToolScope(int parallel)=>tools!.Ffmpeg+"|"+tools.Ffprobe+"|parallel="+parallel;
