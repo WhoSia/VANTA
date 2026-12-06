@@ -97,9 +97,60 @@ internal static class KeyframePartitionScreen
         }
         Console.WriteLine("Joint partition scheduling counterexample, budget and 256 exact assignment bounds passed.");
     }
+    private static async Task CheckFrameIdentityAsync(Toolchain tools, string root, CancellationToken ct)
+    {
+        // An independent decoded-pixel oracle catches same-count substitutions and unsafe GOP splits.
+        foreach (bool open in new[] { false, true })
+        {
+            string prefix = Path.Combine(root, open ? "identity-open" : "identity-closed");
+            string source = prefix + ".mp4";
+            var create = await ProcessRunner.RunAsync(tools.Ffmpeg,
+                ["-v", "error", "-nostdin", "-n", "-f", "lavfi", "-i", "testsrc2=s=640x360:r=24:d=8",
+                 "-c:v", "libx264", "-threads", "4", "-preset", "veryfast", "-g", "48",
+                 "-keyint_min", "48", "-sc_threshold", "0", "-x264-params",
+                 open ? "open-gop=1:bframes=3" : "open-gop=0:bframes=3", "-pix_fmt", "yuv420p", source], ct);
+            Check(create.ExitCode == 0 && string.IsNullOrWhiteSpace(create.Error), "Identity fixture");
+            var split = await ProcessRunner.RunAsync(tools.Ffmpeg,
+                ["-v", "error", "-nostdin", "-n", "-i", source, "-map", "0:v:0", "-an", "-c", "copy",
+                 "-f", "segment", "-segment_times", "2,4,6", "-reset_timestamps", "1", prefix + "-%02d.mp4"], ct);
+            Check(split.ExitCode == 0 && string.IsNullOrWhiteSpace(split.Error), "Identity split fixture");
+            var paths = Enumerable.Range(0, 4).Select(i => prefix + $"-{i:00}.mp4").ToArray();
+            long[] counts = [48, 48, 48, 48];
+            async Task<bool> Exact(string[] candidates)
+            {
+                try
+                {
+                    await ResearchFrameIdentity.RequireExactAsync(tools.Ffmpeg, source, candidates, counts, 640, 360, ct);
+                    return true;
+                }
+                catch (InvalidDataException) { return false; }
+                catch (InvalidOperationException ex) when (ex.InnerException is InvalidDataException) { return false; }
+            }
+            if (!open)
+            {
+                Check(await Exact(paths), "Closed GOP staged frames match source");
+                Check(!await Exact([paths[1], paths[0], paths[2], paths[3]]), "Same-count swapped chunks rejected");
+                Check(!await Exact([paths[0], paths[0], paths[2], paths[3]]), "Same-count duplicate chunks rejected");
+            }
+            else
+            {
+                // The local FFmpeg 7.1.5 fixture loses frames. Other versions may split
+                // differently: do not make successful exact decoding itself a failure.
+                Console.WriteLine("Open GOP staged frame identity: " + (await Exact(paths) ? "exact" : "rejected"));
+            }
+        }
+        using var canceled = new CancellationTokenSource();
+        canceled.Cancel();
+        bool observed = false;
+        try { await ResearchFrameIdentity.RequireExactAsync(tools.Ffmpeg, "unused", ["a", "b"], [1L, 1L], 2, 2, canceled.Token); }
+        catch (OperationCanceledException) { observed = true; }
+        Check(observed, "Identity screen pre-cancel does not start decoder");
+    }
+
     public static async Task RunAsync(Toolchain tools,string root,CancellationToken ct)
     {
         CheckPlanner();
+        await CheckFrameIdentityAsync(tools, root, ct);
         var source=Path.Combine(root,"keyframe high resolution.mp4");
         var fixture=await ProcessRunner.RunAsync(tools.Ffmpeg,["-v","error","-nostdin","-n","-f","lavfi","-i","testsrc2=s=1920x1080:r=30:d=12","-f","lavfi","-i","sine=frequency=660:sample_rate=48000:duration=12","-c:v","libx264","-preset","ultrafast","-crf","18","-g","75","-keyint_min","75","-sc_threshold","0","-threads","2","-pix_fmt","yuv420p","-c:a","aac",source],ct);
         Check(fixture.ExitCode==0&&string.IsNullOrWhiteSpace(fixture.Error),"1080p fixture: "+fixture.Error);
