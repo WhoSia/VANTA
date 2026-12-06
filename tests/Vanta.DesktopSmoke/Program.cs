@@ -321,6 +321,8 @@ internal static class DesktopSmoke
                 Get<ComboBox>(batch,"ParallelBox").SelectedItem=2;
                 Get<ComboBox>(batch,"ThreadsBox").SelectedIndex=0;
                 await batch.AddAsync([source,second]);
+                Check(ReferenceEquals(Get<DataGrid>(batch,"Queue").SelectedItem,Get<DataGrid>(batch,"Queue").Items[0])
+                    &&Get<Button>(batch,"EditPlanButton").IsEnabled,"First intake selects a ready row for immediate editing");
                 var batchFast=Get<Button>(batch,"BatchSpeedButton");
                 Check(batchFast.IsEnabled,"Shared fast path available for analyzed files");
                 batchFast.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
@@ -383,10 +385,20 @@ internal static class DesktopSmoke
                 var third=Path.Combine(root,"third source.mp4");File.Copy(source,third);
                 var fourth=Path.Combine(root,"fourth source.mp4");File.Copy(source,fourth);
                 Get<ComboBox>(batch,"ParallelBox").SelectedItem=1;
+                var retainedSelection=queue.SelectedItem;
                 await batch.AddAsync([third,fourth]);
+                Check(ReferenceEquals(queue.SelectedItem,retainedSelection),"Adding files does not steal an existing selection");
                 var run=batch.StartAsync();
-                Get<Button>(batch,"CancelButton").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                var cancel=Get<Button>(batch,"CancelButton");
+                cancel.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                Check(!cancel.IsEnabled&&(string)cancel.Content=="취소 중…"
+                    &&Get<TextBlock>(batch,"BatchEtaText").Text=="취소 중…"
+                    &&Get<TextBlock>(batch,"Summary").Text.Contains("완료된 출력은 유지됩니다"),"Cancel immediately acknowledges request and disables repeated clicks");
+                batchLanguage.SelectedIndex=0;
+                Check(!cancel.IsEnabled&&(string)cancel.Content=="Canceling…","Cancellation label follows language without reenabling");
+                batchLanguage.SelectedIndex=1;
                 await run;
+                Check((string)cancel.Content=="작업 취소","Settled cancellation restores idle caption");
                 Check(Get<FrameworkElement>(batch,"BatchProgressCard").Visibility==Visibility.Collapsed&&Get<TextBlock>(batch,"BatchEtaText").Text=="","Canceled batch clears ETA card");
                 Check(Get<TextBlock>(batch,"Summary").Text.Contains("완료 2")&&Get<TextBlock>(batch,"Summary").Text.Contains("취소 2")&&!Get<Button>(batch,"CancelButton").IsEnabled,"Cancel retains previous completed results and settles pending rows");
                 Check(!File.Exists(Path.Combine(root,"third source_vanta.mp4"))&&!File.Exists(Path.Combine(root,"fourth source_vanta.mp4"))&&!Directory.EnumerateFileSystemEntries(root,".vanta-*").Any(),"Canceled batch does not publish or leak staging files");

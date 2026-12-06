@@ -149,7 +149,13 @@ public partial class BatchWindow:Window
     }
     private void OnClosing(object? sender,CancelEventArgs e)
     {
-        if(current is not null||AutoGpuPending){e.Cancel=true;current?.Cancel();gpuCancellation?.Cancel();Summary.Text=T("Canceling. Close after cleanup completes.","취소 중입니다. 정리가 끝난 후 닫아 주세요.");}
+        if(current is not null||AutoGpuPending)
+        {
+            e.Cancel=true;
+            RequestCancellation();
+            gpuCancellation?.Cancel();
+            Summary.Text=T("Canceling. Close after cleanup completes.","취소 중입니다. 정리가 끝난 후 닫아 주세요.");
+        }
     }
     private void OnClear(object sender,RoutedEventArgs e){if(current is null){rows.Clear();UpdateSummary();}}
     private void OnRemove(object sender,RoutedEventArgs e){if(current is null&&Queue.SelectedItem is Row r){rows.Remove(r);UpdateSummary();}}
@@ -345,7 +351,7 @@ public partial class BatchWindow:Window
     {
         AddButton.IsEnabled=ClearButton.IsEnabled=RemoveButton.IsEnabled=ProfileBox.IsEnabled=SharedPresetBox.IsEnabled=ParallelBox.IsEnabled=ThreadsBox.IsEnabled=RecommendationBox.IsEnabled=!busy;
         FolderButton.IsEnabled=SourceFolderButton.IsEnabled=RetryButton.IsEnabled=EditPlanButton.IsEnabled=ResetPlanButton.IsEnabled=SaveDefaultsButton.IsEnabled=ResetDefaultsButton.IsEnabled=!busy;
-        CancelButton.IsEnabled=busy;UpdateSummary();
+        UpdateSummary();
     }
     private void OnQueueSelection(object sender,System.Windows.Controls.SelectionChangedEventArgs e)
     {
@@ -369,6 +375,7 @@ public partial class BatchWindow:Window
     {
         var row=Queue.SelectedItem as Row;
         bool idle=current is null;
+        RefreshCancelAction();
         RefreshHardwareControls(idle);
         bool canFast=idle&&tools is not null&&rows.Any(r=>r.Media is not null&&(r.State is "Ready" or "Skipped"));
         BatchSpeedButton.IsEnabled=canFast&&tools?.Codecs.Contains("libx264")==true;
@@ -419,6 +426,8 @@ public partial class BatchWindow:Window
         int running=rows.Count(r=>BatchStage.IsRunning(r.State)), queued=rows.Count(r=>r.State=="Queued"), analyzing=rows.Count(r=>r.State=="Analyzing");
         int complete=rows.Count(r=>r.State=="Complete"), failed=rows.Count(r=>r.State=="Failed"), canceled=rows.Count(r=>r.State=="Canceled"), skipped=rows.Count(r=>r.State=="Skipped");
         Summary.Text=T($"{rows.Count} videos · {ready} ready · {complete} complete · {running} running · {queued} queued · {analyzing} analyzing · {failed} failed · {canceled} canceled · {skipped} skipped",$"영상 {rows.Count}개 · 준비 {ready} · 완료 {complete} · 진행 {running} · 대기 {queued} · 분석 {analyzing} · 실패 {failed} · 취소 {canceled} · 건너뜀 {skipped}");
+        if(current?.IsCancellationRequested==true)
+            Summary.Text=T("Canceling · waiting for cleanup. Completed outputs are kept. | ","취소 중 · 정리 완료 대기. 완료된 출력은 유지됩니다. | ")+Summary.Text;
         if(pending.Length>0)Summary.Text+=T($" | Ready: {inputBytes/1e6:F1} MB → {budget/1e6:F1} MB bitrate budget (not guaranteed)",$" | 대기: {inputBytes/1e6:F1} MB → {budget/1e6:F1} MB 용량 예산 (보장 없음)");
         var totals=BatchTotals.From(rows.Where(r=>r.State=="Complete"&&r.Report is not null).Select(r=>r.Report!));
         if(lastBatchElapsed is TimeSpan elapsed)Summary.Text+=T($" | Last run elapsed {elapsed.TotalSeconds:F1}s",$" | 최근 실행 경과 시간 {elapsed.TotalSeconds:F1}초");
@@ -527,10 +536,35 @@ public partial class BatchWindow:Window
         }
         catch(OperationCanceledException){}
         catch(Exception ex){MessageBox.Show(this,ex.Message,"VANTA");}
-        finally{current=null;Replan();SetBusy(false);}
+        finally
+        {
+            current=null;
+            Replan();
+            if(Queue.SelectedItem is null)
+                Queue.SelectedItem=rows.FirstOrDefault(r=>r.State=="Ready")??rows.FirstOrDefault();
+            SetBusy(false);
+        }
         if(!cts.IsCancellationRequested&&tools is Toolchain resolved&&rows.Any(r=>r.State=="Ready"))BeginAutoGpu(resolved);
     }
-    private void OnCancel(object sender,RoutedEventArgs e)=>current?.Cancel();
+    private void RefreshCancelAction()
+    {
+        bool canceling=current?.IsCancellationRequested==true;
+        CancelButton.Content=canceling?T("Canceling…","취소 중…"):T("Cancel work","작업 취소");
+        CancelButton.IsEnabled=current is not null&&!canceling;
+        CancelButton.ToolTip=T("Stop unfinished work. Already completed outputs are kept.",
+            "미완료 작업을 중단합니다. 이미 완료된 출력은 유지됩니다.");
+    }
+
+    private void OnCancel(object sender,RoutedEventArgs e)=>RequestCancellation();
+
+    private void RequestCancellation()
+    {
+        if(current is not CancellationTokenSource cts||cts.IsCancellationRequested)
+            return;
+        cts.Cancel();
+        UpdateSummary();
+        RefreshBatchProgress();
+    }
     // The caption and click use the same decision; no device switch after failure.
     private WorkspaceRoute PrimaryRoute(int readyCount)=>WorkspaceRoute.Select(primaryWorkspace,GuidedBackend(),readyCount);
     private void RefreshPrimaryAction(int readyCount)
