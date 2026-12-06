@@ -57,6 +57,45 @@ internal static class KeyframePartitionScreen
         catch (ArgumentException) { invalidCost = true; }
         Check(invalidCost, "Weighted non-increasing cost rejected");
         Console.WriteLine("Weighted minimax partition exhaustive oracle (256 cases) passed.");
+        var jointPoints = Enumerable.Range(0, 13).Select(i => (long)i).ToArray();
+        long[] jointWeights = [5, 1, 1, 26, 4, 28, 22, 17, 24, 24, 16, 23];
+        var jointPrefix = new long[13];
+        for (int i = 0; i < jointWeights.Length; i++)
+            jointPrefix[i + 1] = jointPrefix[i] + jointWeights[i];
+        var joint = SegmentPartition.Joint(jointPoints, jointPrefix, 4, 2, 2);
+        Check(joint is { Makespan: 96 } && joint.Boundaries.Length == 5 &&
+            joint.Order.Order().SequenceEqual(Enumerable.Range(0, 4)), "Joint LPT counterexample");
+        Check(SegmentPartition.Joint(jointPoints, jointPrefix, 4, 2, 2, 1) is null,
+            "Joint budget exhaustion refuses partial optimum");
+        Check(SegmentPartition.Joint(jointPoints, jointPrefix, 4, 4, 2) is null,
+            "Joint infeasible cuts");
+        // Independent enumeration of all worker assignments for the small two-worker cohort.
+        for (int mask = 0; mask < 256; mask++)
+        {
+            var p = Enumerable.Range(0, 9).Select(i => (long)i).ToArray();
+            var prefix = new long[9];
+            for (int i = 0; i < 8; i++)
+                prefix[i + 1] = prefix[i] + ((mask & (1 << i)) == 0 ? 1 : 9);
+            // 4 nonempty chunks, minimum one frame; independent exact assignment oracle.
+            long optimum = long.MaxValue;
+            for (int x = 1; x < 6; x++)
+            for (int y = x + 1; y < 7; y++)
+            for (int z = y + 1; z < 8; z++)
+            {
+                long[] w = [prefix[x], prefix[y] - prefix[x], prefix[z] - prefix[y], prefix[8] - prefix[z]];
+                for (int assignment = 0; assignment < 16; assignment++)
+                {
+                    long first = 0;
+                    for (int k = 0; k < 4; k++)
+                        if ((assignment & (1 << k)) != 0) first += w[k];
+                    optimum = Math.Min(optimum, Math.Max(first, prefix[8] - first));
+                }
+            }
+            var actual = SegmentPartition.Joint(p, prefix, 4, 1, 2);
+            Check(actual is not null && actual.Makespan >= optimum &&
+                actual.Makespan <= optimum + optimum / 6, "Joint LPT bound against independent exact oracle");
+        }
+        Console.WriteLine("Joint partition scheduling counterexample, budget and 256 exact assignment bounds passed.");
     }
     public static async Task RunAsync(Toolchain tools,string root,CancellationToken ct)
     {
