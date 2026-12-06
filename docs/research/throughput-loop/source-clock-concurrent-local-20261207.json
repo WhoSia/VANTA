@@ -1,0 +1,212 @@
+{
+  "scope": "local concurrent video-clock-only proxy; synthetic silent AVC source and HEVC output; no full-job or production claim",
+  "ffmpeg": "ffmpeg version 7.1.5-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers",
+  "cpuQuota": "400000 100000",
+  "generation": [
+    "ffmpeg",
+    "-v",
+    "error",
+    "-xerror",
+    "-nostdin",
+    "-y",
+    "-f",
+    "lavfi",
+    "-i",
+    "testsrc2=s=1920x1080:r=30000/1001:d=4",
+    "[VFR filter only]",
+    "-fps_mode",
+    "passthrough",
+    "-c:v",
+    "libx264",
+    "-preset",
+    "ultrafast",
+    "-threads",
+    "4",
+    "-pix_fmt",
+    "yuv420p",
+    "-an",
+    "SOURCE"
+  ],
+  "vfrFilter": [
+    "-vf",
+    "select=not(mod(n\\,3))+not(mod(n\\,5))"
+  ],
+  "encoding": [
+    "ffmpeg",
+    "-v",
+    "error",
+    "-xerror",
+    "-nostdin",
+    "-y",
+    "-i",
+    "SOURCE",
+    "-map",
+    "0:v:0",
+    "-fps_mode",
+    "passthrough",
+    "-c:v",
+    "libx265",
+    "-preset",
+    "ultrafast",
+    "-x265-params",
+    "log-level=error:pools=4:frame-threads=2",
+    "-pix_fmt",
+    "yuv420p",
+    "-an",
+    "OUTPUT"
+  ],
+  "probe": [
+    "ffprobe",
+    "-v",
+    "error",
+    "-select_streams",
+    "v:0",
+    "-show_frames",
+    "-show_entries",
+    "frame=best_effort_timestamp_time",
+    "-of",
+    "compact=p=0:nk=0",
+    "FILE"
+  ],
+  "strict": [
+    "ffmpeg",
+    "-v",
+    "error",
+    "-xerror",
+    "-nostdin",
+    "-copyts",
+    "-i",
+    "FILE",
+    "-map",
+    "0:V:0",
+    "-an",
+    "-fps_mode",
+    "passthrough",
+    "-stats_enc_pre:v",
+    "pipe:1",
+    "-stats_enc_pre_fmt:v",
+    "{n} {ptsi} {tbi}",
+    "-f",
+    "null",
+    "-"
+  ],
+  "method": "Independent ffprobe clocks for both files before timing. Two concurrent subprocesses, lockstep stdout comparison including strict ordinal and exact rounded-six-decimal timestamp equality against each independent clock; count and relative origin tolerance 2ms, clean stderr and zero exits; hash both files after every lane outside timer. No audio, source or output corruption controls, edit lists, or long media. Temporary local generated files only.",
+  "results": [
+    {
+      "fixture": "cfr",
+      "sourceBytes": 7751209,
+      "outputBytes": 1575602,
+      "sourceSha": "3d0dec36c0eee90008b1fdec487aae2f518499fa0b6b12a71efbc4c3424f9503",
+      "outputSha": "53ce6a9ae0efefa595368669380adcc38a61bd0c0e733a38adfb0950631388de",
+      "frames": 120,
+      "rows": [
+        {
+          "rep": 0,
+          "mode": "probe-source",
+          "seconds": 0.5499004600000035,
+          "frames": 120,
+          "maxDriftSeconds": 0
+        },
+        {
+          "rep": 0,
+          "mode": "strict-source",
+          "seconds": 0.6044421220000231,
+          "frames": 120,
+          "maxDriftSeconds": 0
+        },
+        {
+          "rep": 1,
+          "mode": "strict-source",
+          "seconds": 0.5738436720000095,
+          "frames": 120,
+          "maxDriftSeconds": 0
+        },
+        {
+          "rep": 1,
+          "mode": "probe-source",
+          "seconds": 0.44974105199997894,
+          "frames": 120,
+          "maxDriftSeconds": 0
+        },
+        {
+          "rep": 2,
+          "mode": "probe-source",
+          "seconds": 0.534035982999967,
+          "frames": 120,
+          "maxDriftSeconds": 0
+        },
+        {
+          "rep": 2,
+          "mode": "strict-source",
+          "seconds": 0.4837277210000366,
+          "frames": 120,
+          "maxDriftSeconds": 0
+        }
+      ],
+      "pairedReduction": [
+        -0.0991846087926882,
+        -0.2759423882879972,
+        0.09420388063988105
+      ],
+      "median": -0.0991846087926882
+    },
+    {
+      "fixture": "vfr",
+      "sourceBytes": 4238900,
+      "outputBytes": 859575,
+      "sourceSha": "5685f7337755a1934ec2e04d901178f6b6adbebbae9ffca28610abe457b00b17",
+      "outputSha": "b51da673c798f4cd421812a56394451ad9c03ce3d348df64556558a6f07551db",
+      "frames": 56,
+      "rows": [
+        {
+          "rep": 0,
+          "mode": "probe-source",
+          "seconds": 0.34545254599999,
+          "frames": 56,
+          "maxDriftSeconds": 0
+        },
+        {
+          "rep": 0,
+          "mode": "strict-source",
+          "seconds": 0.32956856500004506,
+          "frames": 56,
+          "maxDriftSeconds": 0
+        },
+        {
+          "rep": 1,
+          "mode": "strict-source",
+          "seconds": 0.33114727999998195,
+          "frames": 56,
+          "maxDriftSeconds": 0
+        },
+        {
+          "rep": 1,
+          "mode": "probe-source",
+          "seconds": 0.27700047199999744,
+          "frames": 56,
+          "maxDriftSeconds": 0
+        },
+        {
+          "rep": 2,
+          "mode": "probe-source",
+          "seconds": 0.2791245010000125,
+          "frames": 56,
+          "maxDriftSeconds": 0
+        },
+        {
+          "rep": 2,
+          "mode": "strict-source",
+          "seconds": 0.28147515000000567,
+          "frames": 56,
+          "maxDriftSeconds": 0
+        }
+      ],
+      "pairedReduction": [
+        0.045980211128463844,
+        -0.19547550807056036,
+        -0.008421507218361546
+      ],
+      "median": -0.008421507218361546
+    }
+  ]
+}
