@@ -210,6 +210,29 @@ public partial class BatchWindow:Window
         try{r.Stamp?.RequireUnchanged(r.Input);}catch(Exception ex){Summary.Text=ex.Message;return;}
         r.State="Analyzing";Replan();
     }
+    private static bool CanPrepareRetry(Row row) =>
+        row.Stamp is not null && BatchRecovery.CanRetry(row.State, row.Media is not null);
+
+    private void OnRetryAll(object sender, RoutedEventArgs e)
+    {
+        if (current is not null || tools is null)
+            return;
+        var candidates = rows.Where(CanPrepareRetry).ToArray();
+        if (candidates.Length == 0)
+            return;
+        foreach (var row in candidates)
+            row.State = "Analyzing";
+        // Replan checks the captured source stamp and allocates collision-safe
+        // output names. It does not start any encoder.
+        Replan();
+        int prepared = candidates.Count(row => row.State == "Ready");
+        if (Queue.SelectedItem is null)
+            Queue.SelectedItem = candidates.FirstOrDefault(row => row.State == "Ready") ?? candidates[0];
+        Summary.Text = T(
+            $"Prepared {prepared}/{candidates.Length} jobs for retry. Nothing started. | ",
+            $"재시도 준비 {prepared}/{candidates.Length}개. 압축은 시작하지 않았습니다. | ") + Summary.Text;
+    }
+
     private void OnPlayResult(object sender,RoutedEventArgs e)
     {
         if(Queue.SelectedItem is not Row r||r.State!="Complete"||!System.IO.File.Exists(r.Output))
@@ -389,6 +412,7 @@ public partial class BatchWindow:Window
         bool idle=current is null;
         RefreshCancelAction();
         ClearCompletedButton.IsEnabled = idle && rows.Any(row => row.State == "Complete");
+        RetryAllButton.IsEnabled = idle && tools is not null && rows.Any(CanPrepareRetry);
         RefreshHardwareControls(idle);
         bool canFast=idle&&tools is not null&&rows.Any(r=>r.Media is not null&&(r.State is "Ready" or "Skipped"));
         BatchSpeedButton.IsEnabled=canFast&&tools?.Codecs.Contains("libx264")==true;

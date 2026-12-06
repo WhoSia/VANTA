@@ -128,6 +128,8 @@ internal static class UiLanguage
         ("Ui119","Explicit GPU trial with combined CPU verification. Full decode and source/audio checks remain mandatory. Speed varies; physical GPU acceptance pending.","GPU 압축 후 CPU 통합 검증을 사용합니다. 전체 디코딩과 원본·오디오 검사는 유지합니다. 속도는 달라질 수 있으며 실제 GPU 검증이 필요합니다."),
         ("Ui121","Remove completed rows","완료 항목 정리"),
         ("Ui122","Remove completed entries from the list only. Output files are kept.","완료된 항목만 목록에서 제거합니다. 저장된 영상은 유지됩니다."),
+        ("Ui123","Prepare all retries","일괄 재시도 준비"),
+        ("Ui124","Recheck analyzed failed or canceled jobs. Does not start encoding; changed sources must be added again.","분석된 실패·취소 작업을 다시 확인합니다. 압축을 시작하지 않으며 변경된 원본은 다시 추가해야 합니다."),
         ("Ui071","One MP4 per ready video; original files are preserved. Individual settings override the shared preset.","준비된 영상마다 별도 MP4를 저장합니다. 원본은 유지되며 개별 설정이 공통 프리셋보다 우선합니다."),
     ];
     public static string Text(bool korean,string en,string ko)=>korean?ko:en;

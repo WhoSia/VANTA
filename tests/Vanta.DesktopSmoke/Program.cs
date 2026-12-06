@@ -124,6 +124,7 @@ internal static class DesktopSmoke
         Check(!Get<Button>(batch,"QueueFirstButton").IsEnabled&&!Get<Button>(batch,"QueueUpButton").IsEnabled&&!Get<Button>(batch,"QueueDownButton").IsEnabled&&!Get<DataGrid>(batch,"Queue").CanUserSortColumns,"Empty queue and display order guard");
         Check(Get<TextBlock>(batch,"SelectedVideoText").Text=="No video selected","Selection is explicit");
         Check(!Get<Button>(batch,"ClearCompletedButton").IsEnabled,"Empty queue cannot clear completed rows");
+        Check(!Get<Button>(batch,"RetryAllButton").IsEnabled,"Empty queue cannot prepare retries");
         var language=Get<ComboBox>(main,"LanguageBox");
         var beforeThreads=Get<ComboBox>(main,"ThreadsBox").SelectedIndex;
         language.SelectedIndex=1;
@@ -410,6 +411,8 @@ internal static class DesktopSmoke
                 Check(Get<FrameworkElement>(batch,"BatchProgressCard").Visibility==Visibility.Collapsed&&Get<TextBlock>(batch,"BatchEtaText").Text=="","Canceled batch clears ETA card");
                 Check(Get<TextBlock>(batch,"Summary").Text.Contains("완료 2")&&Get<TextBlock>(batch,"Summary").Text.Contains("취소 2")&&!Get<Button>(batch,"CancelButton").IsEnabled,"Cancel retains previous completed results and settles pending rows");
                 Check(!File.Exists(Path.Combine(root,"third source_vanta.mp4"))&&!File.Exists(Path.Combine(root,"fourth source_vanta.mp4"))&&!Directory.EnumerateFileSystemEntries(root,".vanta-*").Any(),"Canceled batch does not publish or leak staging files");
+                var retryAll = Get<Button>(batch,"RetryAllButton");
+                Check(retryAll.IsEnabled, "Canceled analyzed jobs can be prepared for retry");
                 var clearCompleted = Get<Button>(batch,"ClearCompletedButton");
                 Check(clearCompleted.IsEnabled, "Completed entries can be cleared after settlement");
                 clearCompleted.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
@@ -419,6 +422,21 @@ internal static class DesktopSmoke
                 Check(File.Exists(Path.Combine(root,"source clip_vanta.mp4"))
                     && File.Exists(Path.Combine(root,"second source_vanta.mp4")),
                     "Clearing completed entries preserves published files");
+                // Only the disposable test fixture is modified, never an actual user file.
+                using (var stream = File.Open(fourth, FileMode.Append, FileAccess.Write))
+                    stream.WriteByte(0);
+                long modifiedLength = new FileInfo(fourth).Length;
+                retryAll.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                Check(queue.Items.Count == 2 &&
+                    Get<TextBlock>(batch,"Summary").Text.Contains("재시도 준비 1/2") &&
+                    Get<TextBlock>(batch,"Summary").Text.Contains("준비 1") &&
+                    Get<TextBlock>(batch,"Summary").Text.Contains("실패 1") && start.IsEnabled,
+                    "Bulk retry prepares unchanged source and rejects changed source");
+                Check(!File.Exists(Path.Combine(root,"third source_vanta.mp4")) &&
+                    !File.Exists(Path.Combine(root,"fourth source_vanta.mp4")) &&
+                    new FileInfo(fourth).Length == modifiedLength &&
+                    !Get<Button>(batch,"CancelButton").IsEnabled,
+                    "Bulk preparation does not encode or modify sources");
             }
             finally{await batch.StopAutoGpuAsync();batch.Close();}
             Check(batchHistory.Count==2,"Only successful batch jobs recorded, including short inputs");
