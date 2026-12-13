@@ -8,7 +8,7 @@ Date: 2026-12-14 KST. Status: hypotheses and experiment design only. No producti
 - `ThreadBudget` is a request to FFmpeg's encoder, not an OS process-tree CPU cap. It does not bound decoder, filter, x265 worker-pool, memory, disk, or total process threads.
 - `QueueTiming` and `TimingHistory` produce conditional reference ranges, not calibrated resource-contention forecasts.
 - `TwoStageOrder` is exact only for its simplified deterministic two-stage recurrence. It is disconnected from production queue ordering. The 1,000-cohort synthetic test validates the recurrence, not actual FFmpeg scheduling.
-- A new per-job cancellation path is implemented in 7d04c87 but its exact Windows/FFmpeg CI is still pending. It must be verified before calling it a delivered feature.
+- Per-job cancellation is implemented in 7d04c87 and exact Windows CI [49145250827](https://github.com/WhoSia/VANTA/actions/runs/49145250827) passed. One active job is canceled while its sibling completes; no final/staging output leaks and the source hash remains unchanged.
 - Existing source-stamp, timeline, audio identity, full decode and non-overwriting publication checks remain mandatory. A scheduling algorithm may not remove or weaken them.
 
 ## Why a two-stage model is not enough
@@ -141,7 +141,7 @@ Independent subjective 0–1 scores; do not sum.
 
 ## Decision
 
-The next product increment should finish and verify per-job cancellation first. In parallel, map the full `Encoder` option surface into a typed immutable request, preserving legacy research entrypoints as adapters. Resource-observed scheduling and the verification DAG remain research until the paired corpus and process telemetry exist. The production default remains user order, bounded concurrency, strict verification and non-overwriting publication.
+Per-job cancellation is now delivered and verified. The next product increment should map the full `Encoder` option surface into a typed immutable request, preserving legacy research entrypoints as adapters. Resource-observed scheduling and the verification DAG remain research until the paired corpus and process telemetry exist. The production default remains user order, bounded concurrency, strict verification and non-overwriting publication.
 
 ## Windows synthetic stage screening — 2026-12-14
 
@@ -174,4 +174,4 @@ The interleaved route reported no fallback in these trials and peak pending audi
 
 The new results strengthen the case for measuring verification as its own stage and testing combined decode/timeline work on real media. They do **not** justify wiring the new queue-order DP into production. The next highest-information test is a paired natural-media verifier replay followed by complete end-to-end batch runs, recording per-stage wall time, process-tree CPU, peak memory, output quality/size, exact timeline/audio checks and fallback. Keep the default route unchanged until that test is complete.
 
-The synthetic stage workflow also passed pre-cancel, active batch cancel before publication, failure recovery, device mismatch refusal and source-unchanged controls. It does not substitute for the separate per-video cancellation integration test in Windows CI 49145250827, which was still in progress at the time of this research update.
+The synthetic stage workflow also passed pre-cancel, active batch cancel before publication, failure recovery, device mismatch refusal and source-unchanged controls. The separate per-video cancellation integration test also passed in Windows CI 49145250827.
