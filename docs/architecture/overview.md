@@ -117,6 +117,11 @@ The old progress surface carries a string for display (for example, `Encoding 12
 
 This is an incremental boundary, **not yet a complete state machine**: it does not enforce legal transitions, and the row view model still stores its compatibility state string. Unknown or localized display text maps to `Unknown`, never to an inferred state. The next safe step is a transition table with explicit terminal reconciliation tests, not an immediate rewrite of every row state.
 
+
+### Per-video cancellation
+
+The primary list workspace now gives each admitted row its own cancellation token, linked to the batch-wide token. A user can cancel one queued or running video while sibling jobs continue. The row enters `Canceling` while cleanup is pending; stale progress events cannot overwrite that state. Terminal `Complete`, `Failed` or `Canceled` outcomes still win, so an output already committed is never mislabeled as canceled. The batch-wide cancel remains a separate action. The Core integration test cancels one active encode and requires its sibling to finish, the canceled output to remain unpublished, and the source and staging directory to remain intact. Exact Windows CI 49145250827 is still in FFmpeg integration at the time of this update; the feature is not yet a verified download claim.
+
 ## What must remain separate
 
 - Source admission is not the encode-time source lease.
@@ -135,6 +140,7 @@ The current transaction and verification boundaries are more valuable than cosme
 | Priority | Change | Why it matters | Gate |
 |---|---|---|---|
 | P1 | Typed batch transition policy | Prevent illegal or contradictory UI lifecycle states; centralize terminal reconciliation | Positive, invalid, cancel, failure, observer-fault and terminal-result tests |
+| P1 | Typed encode execution request | Replace the research encoder's long boolean parameter surface with explicit continuous, segmented and hardware request variants | Preserve old entrypoints as validated adapters; compare argv and reports |
 | P1 | Extract batch workspace state/controller incrementally | Reduce the 830-line window's ownership of queue rules, state transitions and execution coordination | Pure tests; unchanged actual WPF workflow and queue semantics |
 | P1 | Shared job detail/progress projection | Avoid single/batch divergence in ETA wording, verification stages, size estimates and final result interpretation | Both workspace paths tested against the same phase/result fixtures |
 | P2 | Resource-observation contract | Measure encoder, verifier, process CPU/RSS and disk contention before changing admission | Windows paired real-media runs; missing metrics reported as unknown |
@@ -165,7 +171,7 @@ Keep the list as the navigation surface. Do not bury common actions in advanced 
 
 ## Incremental implementation sequence
 
-- Completed in this increment: shared source inspection boundary; typed job-phase projection across single and batch progress.
+- Completed in this increment: shared source inspection boundary; typed job-phase projection across single and batch progress. Per-video cancellation is implemented in 7d04c87; its exact Windows integration/package gate remains pending.
 - Next: add `BatchJobState` transition rules without changing the public progress payload; test every allowed and forbidden transition.
 - Then: extract the batch row/state projection from `BatchWindow` into a WPF-independent model. Keep file dialogs, clipboard, dispatcher and localization in the window.
 - Only after the batch model has a stable contract: consider a small workspace application coordinator shared by the primary and legacy routes. Do not introduce a new project solely to satisfy a diagram.
