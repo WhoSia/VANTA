@@ -22,6 +22,7 @@ public enum JobPhase
     GpuEncoderSelected,
     Complete,
     Failed,
+    Canceling,
     Canceled,
     Skipped
 }
@@ -54,6 +55,7 @@ public static class JobPhaseRules
             "GPU encoder selected" => JobPhase.GpuEncoderSelected,
             "Complete" => JobPhase.Complete,
             "Failed" => JobPhase.Failed,
+            "Canceling" => JobPhase.Canceling,
             "Canceled" => JobPhase.Canceled,
             "Skipped" => JobPhase.Skipped,
             _ => JobPhase.Unknown
@@ -66,7 +68,7 @@ public static class JobPhaseRules
         JobPhase.Preparing or JobPhase.WaitingForEncoder or JobPhase.Encoding or
         JobPhase.WaitingForValidation or JobPhase.Validating or
         JobPhase.QualifyingHardware or JobPhase.CheckingGpuPath or
-        JobPhase.GpuResidentSelected or JobPhase.GpuEncoderSelected;
+        JobPhase.GpuResidentSelected or JobPhase.GpuEncoderSelected or JobPhase.Canceling;
 
     public static bool IsSettled(JobPhase phase) =>
         phase is JobPhase.Complete or JobPhase.Failed or JobPhase.Canceled;

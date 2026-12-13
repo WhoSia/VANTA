@@ -426,6 +426,27 @@ try
     Check(File.Exists(batchA)&&File.Exists(batchB)&&Hash(input)==before&&Hash(output)==priorOutput,"Parallel output safety");
     Check(updates.Count(x=>x.Stage=="Complete")==2&&updates.Count(x=>x.Stage=="Failed")==1,"Batch failure isolation");
     Console.WriteLine("Parallel batch, collision refusal and per-job failure isolation passed (4 requested encoder threads shared).");
+
+    using (var cancelOne = new CancellationTokenSource())
+    {
+        var canceledOutput = Path.Combine(root, "single-job canceled.mp4");
+        var continuingOutput = Path.Combine(root, "other job continues.mp4");
+        var isolated = await BatchEncoder.RunAsync(resolved,
+        [
+            new(input, canceledOutput, plan, SourceStamp.Capture(input), cancelOne.Token),
+            new(silent, continuingOutput, perFile, SourceStamp.Capture(silent))
+        ], 2, new BatchProgress(update =>
+        {
+            if (update.Index == 0 && update.Phase == JobPhase.Encoding && !cancelOne.IsCancellationRequested)
+                cancelOne.Cancel();
+        }), ct, totalEncoderThreads: 4);
+        Check(isolated.Count == 2 && isolated[0].Phase == JobPhase.Canceled &&
+            isolated[1].Phase == JobPhase.Complete && isolated[1].Report is not null &&
+            !File.Exists(canceledOutput) && File.Exists(continuingOutput) && Hash(input) == before,
+            "Canceling one active batch job leaves its sibling running and preserves the source");
+    }
+    Console.WriteLine("Per-job cancellation is isolated from the batch token and sibling jobs.");
+
     var notificationOutput=Path.Combine(root,"notification failure.mp4");
     var notifications=new System.Collections.Concurrent.ConcurrentQueue<BatchUpdate>();
     var terminalNotifications=await BatchEncoder.RunAsync(resolved,[new(silent,notificationOutput,perFile)],1,new BatchProgress(x=>

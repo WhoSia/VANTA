@@ -73,6 +73,7 @@ internal static class DesktopSmoke
             JobPhaseRules.FromStage(null) == JobPhase.Unknown,
             "Typed progress phases are independent of localized display strings");
         Check(!Get<Button>(workspace,"CopyPerformanceButton").IsEnabled,"Empty workspace has no performance evidence");
+        Check(!Get<Button>(workspace,"CancelSelectedButton").IsEnabled,"No per-job cancel before a run");
         var legacy=Vanta.App.App.CreateWorkspace(["--single"],false,persistLanguage:false);
         Check(legacy is MainWindow,"Explicit legacy single compatibility path");
         workspace.Close();legacy.Close();

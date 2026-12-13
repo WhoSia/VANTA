@@ -20,7 +20,7 @@ public static class OutputNames
         throw new IOException("No available output filename.");
     }
 }
-public sealed record BatchJob(string Input,string Output,Plan Plan,SourceStamp? ExpectedSource=null);
+public sealed record BatchJob(string Input,string Output,Plan Plan,SourceStamp? ExpectedSource=null,CancellationToken JobCancellation=default);
 public sealed record BatchUpdate(int Index,string Stage,double? Fraction,string? Detail=null,EncodeReport? Report=null)
 {
     public JobPhase Phase => JobPhaseRules.FromStage(Stage);
@@ -110,9 +110,12 @@ public static class BatchEncoder
             await Parallel.ForEachAsync(Enumerable.Range(0,jobs.Count),new ParallelOptions{MaxDegreeOfParallelism=parallelism,CancellationToken=ct},async (i,token)=>
             {
                 var j=jobs[i];
+                using var linked=CancellationTokenSource.CreateLinkedTokenSource(token,j.JobCancellation);
+                var jobToken=linked.Token;
                 EncodeReport report;
                 try
                 {
+                    jobToken.ThrowIfCancellationRequested();
                     using var lease=allocator?.Acquire();
                     Notify(new(i,"Preparing",null));
                     var forwarded=new InlineProgress(x=>
@@ -120,15 +123,15 @@ public static class BatchEncoder
                         if(x.Stage!="Complete")Notify(new BatchUpdate(i,x.Stage,x.Fraction){Verification=x.Verification,VideoFramesCompared=x.VideoFramesCompared});
                     });
                     if(backend is not null)
-                        report=await Encoder.EncodeHardwareTrialCoreAsync(tools,j.Input,j.Output,j.Plan,backend,token,forwarded,j.ExpectedSource,resident,fast,null,encoderGate,validationGate,autoResident,acceleratedVerification:hardwareCombinedVerification);
+                        report=await Encoder.EncodeHardwareTrialCoreAsync(tools,j.Input,j.Output,j.Plan,backend,jobToken,forwarded,j.ExpectedSource,resident,fast,null,encoderGate,validationGate,autoResident,acceleratedVerification:hardwareCombinedVerification);
                     else
                     {
                         if(encoderGate is not null)Notify(new(i,"Waiting for encoder",null));
-                        using var encodeLease=await ValidationLease.EnterAsync(encoderGate,token);
-                        report=await Encoder.EncodeResearchAsync(tools.Ffmpeg,tools.Ffprobe,j.Input,j.Output,j.Plan,token,forwarded,encoderThreads:lease?.Count??jobThreads,expectedSource:j.ExpectedSource,validationGate:validationGate,encodeLease:encodeLease,autoCombinedValidation:combinedValidation);
+                        using var encodeLease=await ValidationLease.EnterAsync(encoderGate,jobToken);
+                        report=await Encoder.EncodeResearchAsync(tools.Ffmpeg,tools.Ffprobe,j.Input,j.Output,j.Plan,jobToken,forwarded,encoderThreads:lease?.Count??jobThreads,expectedSource:j.ExpectedSource,validationGate:validationGate,encodeLease:encodeLease,autoCombinedValidation:combinedValidation);
                     }
                 }
-                catch(OperationCanceledException) when(token.IsCancellationRequested){Finish(new(i,"Canceled",null));return;}
+                catch(OperationCanceledException) when(jobToken.IsCancellationRequested){Finish(new(i,"Canceled",null));return;}
                 catch(Exception ex){Finish(new(i,"Failed",null,ex.Message));return;}
                 Finish(new(i,"Complete",1,$"{report.OutputBytes/1e6:F2} MB · {1-report.OutputBytes/(double)report.InputBytes:P1} actual savings · {report.Total.TotalSeconds:F1}s (encoding {report.Encoding.TotalSeconds:F1}s, validation {report.Validation.TotalSeconds:F1}s)",report));
             });

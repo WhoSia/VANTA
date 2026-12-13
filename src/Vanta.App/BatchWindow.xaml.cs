@@ -57,6 +57,7 @@ public partial class BatchWindow:Window
         public TimeSpan VerificationElapsed {get;set;}
         public string? PerformanceEvidence {get;set;}
         public TimeSpan? AdmittedAt {get;set;}
+        public CancellationTokenSource? JobCancellation {get;set;}
         public string DisplayDetail=>Phase == JobPhase.Encoding?(Remaining is TimeSpan remain?UiLanguage.Text(Korean,"Encoding ETA ≈ ","압축 예상 잔여 ≈ ")+UiLanguage.Duration(remain):UiLanguage.Text(Korean,"Estimating encoding time","압축 예상 시간 계산 중"))+(Rate is double speed?" · "+UiLanguage.Rate(Korean,speed):""):Phase == JobPhase.Validating?UiLanguage.Verification(Korean,Verification)+UiLanguage.ComparedFrames(Korean,VideoFramesCompared)+UiLanguage.Text(Korean," · checking "," · 검증 경과 ")+UiLanguage.Duration(VerificationElapsed)+UiLanguage.Text(Korean," · ETA unknown"," · 잔여 미정"):State=="Ready"?UiLanguage.Text(Korean,ManualPlan is null?"Shared profile; size not guaranteed.":"Individual override; size not guaranteed.",ManualPlan is null?"공통 플랜 · 용량 보장 없음":"개별 설정 · 용량 보장 없음"):State=="Complete"&&Report is EncodeReport r?UiLanguage.Text(Korean,Detail,$"{r.OutputBytes/1e6:F2} MB · 실제 절감률 {1-r.OutputBytes/(double)r.InputBytes:P1} · {r.Total.TotalSeconds:F1}초 (인코딩 {r.Encoding.TotalSeconds:F1}초, 검증 {r.Validation.TotalSeconds:F1}초)")+(r.HardwareEncoder is null?"":" · "+UiLanguage.HardwarePath(Korean,r))+(r.SingleDecodeValidation?UiLanguage.Text(Korean," · combined verification preview"," · 통합 검증 미리보기"):""):Detail;
         public string RowTooltip=>Paths+"\n"+Budget+"\n"+DisplayState+" · "+DisplayDetail;
         public string State {get;set;}="Analyzing";
@@ -498,6 +499,7 @@ public partial class BatchWindow:Window
         RemoveButton.IsEnabled=idle&&row is not null;
         PlayResultButton.IsEnabled=OpenResultButton.IsEnabled=row is not null&&row.State=="Complete"&&System.IO.File.Exists(row.Output);
         CopyButton.IsEnabled=row is not null;
+        CancelSelectedButton.IsEnabled=current is not null&&!current.IsCancellationRequested&&row is not null&&activeRun?.Contains(row)==true&&row.JobCancellation is {IsCancellationRequested:false}&&!JobPhaseRules.IsSettled(row.Phase);
         CopyPerformanceButton.IsEnabled=row?.State=="Complete"&&row.PerformanceEvidence is not null;
     }
     private string SelectedSizeSummary(Row? row)
@@ -604,7 +606,10 @@ public partial class BatchWindow:Window
         if(activeAcceleratedVerification){BatchEtaText.Text=T("Preview queue ETA unknown · standard references excluded","가속 검증 전체 ETA 미정 · 일반 압축 참고값 미적용");return;}
         if(run.Length>100){BatchEtaText.Text=T("Queue ETA unknown · large queue","전체 ETA 미정 · 대규모 대기열");return;}
         var active=new List<DurationRange?>();var queued=new List<DurationRange?>();
-        foreach(var r in run.Where(r=>!JobPhaseRules.IsSettled(r.Phase)))
+        var pending=run.Where(r=>!JobPhaseRules.IsSettled(r.Phase)&&r.Phase!=JobPhase.Canceling).ToArray();
+        if(pending.Length==0&&run.Any(r=>r.Phase==JobPhase.Canceling))
+        {BatchEtaText.Text=T("Waiting for selected-job cleanup…","선택한 작업의 정리를 기다리는 중…");return;}
+        foreach(var r in pending)
         {
             DurationRange? reference=Reference(r,activeThreads,activeToolKey);
             if(r.AdmittedAt is TimeSpan start)active.Add(QueueTiming.Remaining(reference,batchClock.Elapsed-start));
@@ -690,11 +695,25 @@ public partial class BatchWindow:Window
         bool canceling=current?.IsCancellationRequested==true;
         CancelButton.Content=canceling?T("Canceling…","취소 중…"):T("Cancel work","작업 취소");
         CancelButton.IsEnabled=current is not null&&!canceling;
-        CancelButton.ToolTip=T("Stop unfinished work. Already completed outputs are kept.",
-            "미완료 작업을 중단합니다. 이미 완료된 출력은 유지됩니다.");
+        CancelButton.ToolTip=T("Cancel all unfinished jobs. Already completed outputs are kept.",
+            "미완료 작업을 모두 취소합니다. 이미 완료된 출력은 유지됩니다.");
     }
 
     private void OnCancel(object sender,RoutedEventArgs e)=>RequestCancellation();
+
+    private void OnCancelSelected(object sender,RoutedEventArgs e)
+    {
+        if(current is null||current.IsCancellationRequested||Queue.SelectedItem is not Row row||
+            activeRun?.Contains(row)!=true||row.JobCancellation is not {IsCancellationRequested:false}||
+            JobPhaseRules.IsSettled(row.Phase))
+            return;
+        row.JobCancellation.Cancel();
+        row.State="Canceling";
+        row.Detail=T("Canceling this video. Other jobs continue.","선택한 영상만 취소 중입니다. 다른 작업은 계속됩니다.");
+        row.Refresh();
+        UpdateSummary();
+        RefreshBatchProgress();
+    }
 
     private void RequestCancellation()
     {
@@ -763,9 +782,15 @@ public partial class BatchWindow:Window
         var totalThreads=(ThreadsBox.SelectedItem as ThreadChoice)?.Count;
         int? effectiveThreads;
         try{effectiveThreads=ThreadBudget.PerJob(totalThreads,parallel);}catch(ArgumentException ex){Summary.Text=ex.Message;return;}
-        var jobs=ready.Select(r=>new BatchJob(r.Input,r.Output,r.Plan!,r.Stamp)).ToArray();
         using var cts=new CancellationTokenSource();current=cts;
-        foreach(var r in ready){r.DeviceRequest=backend is null?null:backend+(resident?" · resident":autoResident?" · auto path":"")+(fast?(backend.EndsWith("_qsv",StringComparison.Ordinal)?" · veryfast":" · p1"):" · default");r.State="Queued";r.Detail="";r.Report=null;r.Eta=new EncodingEta(r.Media?.Seconds);r.Remaining=null;r.Rate=null;r.Verification=null;r.VideoFramesCompared=null;r.VerificationStartedAt=null;r.VerificationElapsed=TimeSpan.Zero;r.PerformanceEvidence=null;r.AdmittedAt=null;r.Refresh();}
+        foreach(var r in ready)
+        {
+            r.JobCancellation?.Dispose();
+            r.JobCancellation=new CancellationTokenSource();
+            r.DeviceRequest=backend is null?null:backend+(resident?" · resident":autoResident?" · auto path":"")+(fast?(backend.EndsWith("_qsv",StringComparison.Ordinal)?" · veryfast":" · p1"):" · default");
+            r.State="Queued";r.Detail="";r.Report=null;r.Eta=new EncodingEta(r.Media?.Seconds);r.Remaining=null;r.Rate=null;r.Verification=null;r.VideoFramesCompared=null;r.VerificationStartedAt=null;r.VerificationElapsed=TimeSpan.Zero;r.PerformanceEvidence=null;r.AdmittedAt=null;r.Refresh();
+        }
+        var jobs=ready.Select(r=>new BatchJob(r.Input,r.Output,r.Plan!,r.Stamp,r.JobCancellation!.Token)).ToArray();
         lastRun = null;
         activeRun=ready;activeParallel=parallel;activeThreads=effectiveThreads;activeHardware=backend is not null;activeAcceleratedVerification=acceleratedVerification;
         activeToolKey=ToolScope(parallel);
@@ -779,6 +804,8 @@ public partial class BatchWindow:Window
             void ApplyUpdate(BatchUpdate x)
             {
                 var r=ready[x.Index];
+                if(r.JobCancellation?.IsCancellationRequested==true&&x.Phase is not (JobPhase.Canceled or JobPhase.Complete or JobPhase.Failed))
+                    return;
                 if(x.Phase==JobPhase.Preparing&&r.AdmittedAt is null)r.AdmittedAt=batchClock.Elapsed;
                 if(x.Phase==JobPhase.Validating){r.VerificationStartedAt??=batchClock.Elapsed;r.VerificationElapsed=batchClock.Elapsed-r.VerificationStartedAt.Value;}
                 if(x.Phase==JobPhase.Complete&&r.Phase!=JobPhase.Complete&&x.Report is EncodeReport completed&&r.Media is MediaInfo source)
@@ -810,8 +837,12 @@ public partial class BatchWindow:Window
         finally
         {
             foreach(var r in ready.Where(r=>JobPhaseRules.IsUnfinishedRun(r.Phase)))
-            {r.State=cts.IsCancellationRequested?"Canceled":"Failed";r.Refresh();}
-            foreach(var r in ready){r.Eta=null;r.Remaining=null;r.Rate=null;r.Verification=null;r.VideoFramesCompared=null;r.VerificationStartedAt=null;r.VerificationElapsed=TimeSpan.Zero;r.AdmittedAt=null;r.Refresh();}
+            {r.State=cts.IsCancellationRequested||r.JobCancellation?.IsCancellationRequested==true?"Canceled":"Failed";r.Refresh();}
+            foreach(var r in ready)
+            {
+                r.JobCancellation?.Dispose();r.JobCancellation=null;
+                r.Eta=null;r.Remaining=null;r.Rate=null;r.Verification=null;r.VideoFramesCompared=null;r.VerificationStartedAt=null;r.VerificationElapsed=TimeSpan.Zero;r.AdmittedAt=null;r.Refresh();
+            }
             batchTimer.Stop();
             batchClock.Stop();
             var runTotals = BatchTotals.From(ready.Where(r => r.State == "Complete" && r.Report is not null).Select(r => r.Report!));

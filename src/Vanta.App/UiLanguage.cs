@@ -132,6 +132,8 @@ internal static class UiLanguage
         ("Ui124","Recheck analyzed failed or canceled jobs. Does not start encoding; changed sources require explicit reanalysis.","분석된 실패·취소 작업을 다시 확인합니다. 압축을 시작하지 않으며 변경된 원본은 다시 분석해야 합니다."),
         ("Ui125","Reanalyze source","원본 다시 분석"),
         ("Ui126","Analyze the current source again, reset individual settings to the shared profile, and prepare without encoding.","현재 원본을 다시 분석하고 개별 설정을 공통 설정으로 초기화합니다. 압축은 시작하지 않습니다."),
+        ("Ui127","Cancel selected video","선택 영상 취소"),
+        ("Ui128","Cancel only this video. Other queued and running jobs continue; an output already published is kept.","선택한 영상만 취소합니다. 다른 대기·진행 작업은 계속되며 이미 저장된 출력은 유지됩니다."),
         ("Ui071","One MP4 per ready video; original files are preserved. Individual settings override the shared preset.","준비된 영상마다 별도 MP4를 저장합니다. 원본은 유지되며 개별 설정이 공통 프리셋보다 우선합니다."),
     ];
     public static string Text(bool korean,string en,string ko)=>korean?ko:en;
@@ -191,7 +193,7 @@ internal static class UiLanguage
     {
         if(!korean)return stage;
         if(stage.StartsWith("Encoding ",StringComparison.Ordinal))return "압축 중 "+stage["Encoding ".Length..];
-        return stage switch {"Diagnostics"=>"하드웨어 진단 중","Qualifying hardware"=>"하드웨어 초기화 검사 중","Checking GPU path"=>"GPU 연속 처리 확인 중","GPU resident selected"=>"GPU 연속 처리 선택","GPU encoder selected"=>"GPU 인코딩 선택 (CPU 디코딩)","Preparing"=>"준비 중","Waiting for validation"=>"검증 대기","Waiting for encoder"=>"인코더 대기","Analyzing"=>"분석 중","Ready"=>"준비","Queued"=>"대기","Encoding"=>"압축 중","Validating"=>"검증 중","Complete"=>"완료","Failed"=>"실패","Canceled"=>"취소됨","Skipped"=>"건너뜀","Experimental split"=>"실험적 분할 압축",_=>stage};
+        return stage switch {"Diagnostics"=>"하드웨어 진단 중","Qualifying hardware"=>"하드웨어 초기화 검사 중","Checking GPU path"=>"GPU 연속 처리 확인 중","GPU resident selected"=>"GPU 연속 처리 선택","GPU encoder selected"=>"GPU 인코딩 선택 (CPU 디코딩)","Preparing"=>"준비 중","Waiting for validation"=>"검증 대기","Waiting for encoder"=>"인코더 대기","Analyzing"=>"분석 중","Ready"=>"준비","Queued"=>"대기","Encoding"=>"압축 중","Validating"=>"검증 중","Complete"=>"완료","Failed"=>"실패","Canceled"=>"취소됨","Canceling"=>"선택 영상 정리 중","Skipped"=>"건너뜀","Experimental split"=>"실험적 분할 압축",_=>stage};
     }
     internal static string ComparedFrames(bool korean,long? count) => count is long n && n > 0
         ? Text(korean,$" · {n:N0} frames compared",$" · {n:N0} 프레임 대조") : "";
