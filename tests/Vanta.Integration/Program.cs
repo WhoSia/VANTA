@@ -4,6 +4,12 @@ using System.Security.Cryptography;
 if(args.Length==7&&args[0]=="-v"&&args[1]=="error"&&args[2]=="-show_format"&&args[3]=="-show_streams"&&args[4]=="-of"&&args[5]=="json"&&File.Exists(args[6]+".test-probe.json"))
 {
     // Write ASCII JSON bytes directly, independent of the console's code page.
+    if (File.Exists(args[6] + ".test-probe-mutate"))
+    {
+        using var source = new FileStream(args[6], FileMode.Append, FileAccess.Write, FileShare.Read);
+        source.WriteByte(0);
+        File.Delete(args[6] + ".test-probe-mutate");
+    }
     using(var stdout=Console.OpenStandardOutput())
         await stdout.WriteAsync(await File.ReadAllBytesAsync(args[6]+".test-probe.json"));
     if(File.Exists(args[6]+".test-probe-error"))
@@ -173,6 +179,18 @@ try
     var before=Hash(input);
     var source=await Probe.InspectAsync("ffprobe",input,ct);
     Check(source.Supported,source.Reason);
+    var sourceInspection = await SourceInspector.InspectAsync("ffprobe", input, ct);
+    Check(sourceInspection.Details.Supported && sourceInspection.Details.Info == source.Info &&
+        sourceInspection.Stamp.Bytes == new FileInfo(input).Length,
+        "Shared source inspection returns matching media and pre-probe stamp");
+    using (var preCanceledInspection = new CancellationTokenSource())
+    {
+        preCanceledInspection.Cancel();
+        bool canceledBeforeFileAccess = false;
+        try { await SourceInspector.InspectAsync("ffprobe", Path.Combine(root, "missing source.mp4"), preCanceledInspection.Token); }
+        catch (OperationCanceledException) { canceledBeforeFileAccess = true; }
+        Check(canceledBeforeFileAccess, "Pre-canceled source inspection does not touch the file or start FFprobe");
+    }
     var fakeProbe=Path.Combine(AppContext.BaseDirectory,"Vanta.Integration"+(OperatingSystem.IsWindows()?".exe":""));
     var capturedProbe=await ProcessRunner.RunAsync(resolved.Ffprobe,["-v","error","-show_format","-show_streams","-of","json",input],ct);
     Check(capturedProbe.ExitCode==0&&string.IsNullOrWhiteSpace(capturedProbe.Error),"Positive probe control");
@@ -186,6 +204,18 @@ try
         $"Clean probe replay failed: exit={cleanReplay.ExitCode}, stdout chars={cleanReplay.Output.Length}/{replayJson.Length}, stderr={cleanReplay.Error}");
     var replayDetails=await Probe.InspectAsync(fakeProbe,input,ct);
     Check(replayDetails.Supported&&replayDetails.Info==source.Info,"Clean replay must be accepted with matching media details");
+    var mutationSource = Path.Combine(root, "source changed during inspection.mp4");
+    File.Copy(input, mutationSource);
+    await File.WriteAllTextAsync(mutationSource + ".test-probe.json", replayJson, ct);
+    await File.WriteAllTextAsync(mutationSource + ".test-probe-mutate", "mutate", ct);
+    bool mutationRejected = false;
+    try { await SourceInspector.InspectAsync(fakeProbe, mutationSource, ct); }
+    catch (IOException ex) when (ex.Message.Contains("Source changed")) { mutationRejected = true; }
+    Check(mutationRejected && new FileInfo(mutationSource).Length == new FileInfo(input).Length + 1 &&
+        !File.Exists(mutationSource + ".test-probe-mutate"),
+        "Shared source inspection rejects a source modified during FFprobe");
+    File.Delete(mutationSource);
+    File.Delete(mutationSource + ".test-probe.json");
     await File.WriteAllTextAsync(input+".test-probe-error","error",ct);
     var synthetic=await ProcessRunner.RunAsync(fakeProbe,probeArgs,ct);
     Check(synthetic.ExitCode==0&&synthetic.Output==cleanReplay.Output&&synthetic.Error.Contains("Synthetic error-level probe diagnostic"),

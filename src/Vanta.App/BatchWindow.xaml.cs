@@ -637,18 +637,15 @@ public partial class BatchWindow:Window
     private static async Task AnalyzeRowAsync(Row row, Toolchain toolchain, CancellationToken ct)
     {
         ct.ThrowIfCancellationRequested();
-        var stamp = SourceStamp.Capture(row.Input);
-        var media = await Probe.InspectAsync(toolchain.Ffprobe, row.Input, ct);
-        ct.ThrowIfCancellationRequested();
-        stamp.RequireUnchanged(row.Input);
-        if (!media.Supported)
+        var inspection = await SourceInspector.InspectAsync(toolchain.Ffprobe, row.Input, ct);
+        if (!inspection.Details.Supported)
         {
             row.State = "Skipped";
-            row.Detail = media.Reason;
+            row.Detail = inspection.Details.Reason;
             return;
         }
-        row.Media = media.Info;
-        row.Stamp = stamp;
+        row.Media = inspection.Details.Info;
+        row.Stamp = inspection.Stamp;
     }
 
     internal async Task AddAsync(string[] paths)

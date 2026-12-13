@@ -334,9 +334,9 @@ public partial class MainWindow : Window
         {
             await StopAutoGpuAsync();cts.Token.ThrowIfCancellationRequested();
             var resolved=await Toolchain.DiscoverAsync(cts.Token);
-            var stamp=SourceStamp.Capture(path);
-            var details=await Probe.InspectAsync(resolved.Ffprobe,path,cts.Token);
-            stamp.RequireUnchanged(path);
+            var inspection=await SourceInspector.InspectAsync(resolved.Ffprobe,path,cts.Token);
+            var stamp=inspection.Stamp;
+            var details=inspection.Details;
             if(current!=cts)return;
             var m=details.Info;
             Source.Text=$"{System.IO.Path.GetFileName(path)} · {m.Width}×{m.Height} · {m.Fps:F2} fps · {m.Codec} · {m.Bytes/1e6:F1} MB"+(double.IsFinite(m.Seconds)&&m.Seconds>0&&m.Seconds<=TimeSpan.FromDays(30).TotalSeconds?" · "+DurationText(TimeSpan.FromSeconds(m.Seconds)):"");
