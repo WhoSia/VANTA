@@ -23,6 +23,7 @@ public static class OutputNames
 public sealed record BatchJob(string Input,string Output,Plan Plan,SourceStamp? ExpectedSource=null);
 public sealed record BatchUpdate(int Index,string Stage,double? Fraction,string? Detail=null,EncodeReport? Report=null)
 {
+    public JobPhase Phase => JobPhaseRules.FromStage(Stage);
     public VerificationPhase? Verification {get;init;}
     public long? VideoFramesCompared {get;init;}
 }

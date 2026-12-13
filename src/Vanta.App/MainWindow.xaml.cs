@@ -45,17 +45,18 @@ public partial class MainWindow : Window
     private void RefreshJobProgress()
     {
         if(jobProgress is not EncodeProgress p)return;
-        ProgressStage.Text=p.Stage=="Validating"?UiLanguage.Verification(korean,p.Verification)+UiLanguage.ComparedFrames(korean,p.VideoFramesCompared):UiLanguage.Stage(korean,p.Stage);
+        var phase=p.Phase;
+        ProgressStage.Text=phase==JobPhase.Validating?UiLanguage.Verification(korean,p.Verification)+UiLanguage.ComparedFrames(korean,p.VideoFramesCompared):UiLanguage.Stage(korean,p.Stage);
         ProgressPercent.Text=p.DisplayPercentText??"";
         BusyBar.IsIndeterminate=p.DisplayPercent is null;BusyBar.Value=p.DisplayPercent==100?100:p.Fraction is double fraction&&double.IsFinite(fraction)?Math.Clamp(fraction*100,0,99):0;
         ElapsedText.Text=T("Elapsed: ","경과: ")+DurationText(jobClock.Elapsed);
-        ThroughputText.Text=current?.IsCancellationRequested!=true&&p.Stage=="Encoding"&&eta?.RealtimeRate(jobClock.Elapsed) is double rate?UiLanguage.Rate(korean,rate):"";
+        ThroughputText.Text=current?.IsCancellationRequested!=true&&phase==JobPhase.Encoding&&eta?.RealtimeRate(jobClock.Elapsed) is double rate?UiLanguage.Rate(korean,rate):"";
         EtaText.Text=current?.IsCancellationRequested==true?T("Canceling…","취소 중…"):
-            p.Stage=="Validating"?(validationStarted is TimeSpan started&&CompletionReference.ValidationRemaining(previousTail,jobClock.Elapsed-started) is TimeSpan tail
+            phase==JobPhase.Validating?(validationStarted is TimeSpan started&&CompletionReference.ValidationRemaining(previousTail,jobClock.Elapsed-started) is TimeSpan tail
                 ?T("Remaining ≈ ","예상 잔여 ≈ ")+DurationText(tail)+T(" · previous run reference"," · 이전 실행 참고")
                 :T("Verification · remaining time unknown","검증 중 · 남은 시간 미정")):
-            p.Stage=="Complete"?T("Verified","검증 완료"):
-            p.Stage is "Analyzing" or "Diagnostics" or "Qualifying hardware" or "Checking GPU path" or "GPU resident selected" or "GPU encoder selected"?T("Remaining time unknown","남은 시간 미정"):
+            phase==JobPhase.Complete?T("Verified","검증 완료"):
+            phase is JobPhase.Analyzing or JobPhase.Diagnostics or JobPhase.QualifyingHardware or JobPhase.CheckingGpuPath or JobPhase.GpuResidentSelected or JobPhase.GpuEncoderSelected?T("Remaining time unknown","남은 시간 미정"):
             eta is null?T("Remaining time unknown for split encoding","분할 압축 · 남은 시간 미정"):
             eta?.Remaining(jobClock.Elapsed) is TimeSpan remaining
                 ?(CompletionReference.TotalRemaining(remaining,previousTail) is TimeSpan total
@@ -680,7 +681,7 @@ public partial class MainWindow : Window
             var progress=new Progress<EncodeProgress>(x=>
             {
                 if(current!=cts||cts.IsCancellationRequested)return;
-                if(x.Stage=="Validating"&&validationStarted is null)validationStarted=jobClock.Elapsed;
+                if(x.Phase==JobPhase.Validating&&validationStarted is null)validationStarted=jobClock.Elapsed;
                 jobProgress=x;eta?.Observe(x,jobClock.Elapsed);RefreshJobProgress();
                 var suffix=x.DisplayPercentText is string percent?$" · {percent}":"…";SetStatus(x.Stage+suffix,UiLanguage.Stage(true,x.Stage)+suffix);
             });

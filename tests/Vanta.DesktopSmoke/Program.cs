@@ -46,12 +46,32 @@ internal static class DesktopSmoke
         CheckLayout(workspace,"Summary","AddButton",720,580);
         Check(Get<TextBlock>(workspace,"BatchHardwareStatus").Text.Contains("표시된 자동 경로"), "Unified GPU help matches primary action");
         foreach (string stage in new[] { "Preparing", "Encoding", "Encoding 12%", "Validating", "Waiting for encoder", "Waiting for validation", "Qualifying hardware", "Checking GPU path", "GPU resident selected", "GPU encoder selected" })
-            Check(BatchStage.IsRunning(stage) && BatchStage.IsUnfinishedRun(stage) && !BatchStage.IsSettled(stage), "Running stage classification: " + stage);
+        {
+            var phase = JobPhaseRules.FromStage(stage);
+            Check(JobPhaseRules.IsRunning(phase) && JobPhaseRules.IsUnfinishedRun(phase) && !JobPhaseRules.IsSettled(phase),
+                "Running phase classification: " + stage);
+        }
         foreach (string stage in new[] { "Complete", "Failed", "Canceled" })
-            Check(BatchStage.IsSettled(stage) && !BatchStage.IsRunning(stage) && !BatchStage.IsUnfinishedRun(stage), "Terminal stage classification: " + stage);
-        Check(BatchStage.IsUnfinishedRun("Queued") && !BatchStage.IsRunning("Queued") && !BatchStage.IsSettled("Queued"), "Queued is unfinished, not active");
+        {
+            var phase = JobPhaseRules.FromStage(stage);
+            Check(JobPhaseRules.IsSettled(phase) && !JobPhaseRules.IsRunning(phase) && !JobPhaseRules.IsUnfinishedRun(phase),
+                "Terminal phase classification: " + stage);
+        }
+        Check(JobPhaseRules.IsUnfinishedRun(JobPhaseRules.FromStage("Queued")) &&
+            !JobPhaseRules.IsRunning(JobPhaseRules.FromStage("Queued")) &&
+            !JobPhaseRules.IsSettled(JobPhaseRules.FromStage("Queued")), "Queued is unfinished, not active");
         foreach (string stage in new[] { "Ready", "Analyzing", "Skipped" })
-            Check(!BatchStage.IsUnfinishedRun(stage) && !BatchStage.IsSettled(stage), "Non-admitted stage classification: " + stage);
+        {
+            var phase = JobPhaseRules.FromStage(stage);
+            Check(!JobPhaseRules.IsUnfinishedRun(phase) && !JobPhaseRules.IsSettled(phase),
+                "Non-admitted phase classification: " + stage);
+        }
+        Check(new EncodeProgress("Encoding 12%", 0.12).Phase == JobPhase.Encoding &&
+            new EncodeProgress("Complete", 1).DisplayPercent == 100 &&
+            new BatchUpdate(0, "Validating", null).Phase == JobPhase.Validating &&
+            JobPhaseRules.FromStage("압축 중") == JobPhase.Unknown &&
+            JobPhaseRules.FromStage(null) == JobPhase.Unknown,
+            "Typed progress phases are independent of localized display strings");
         Check(!Get<Button>(workspace,"CopyPerformanceButton").IsEnabled,"Empty workspace has no performance evidence");
         var legacy=Vanta.App.App.CreateWorkspace(["--single"],false,persistLanguage:false);
         Check(legacy is MainWindow,"Explicit legacy single compatibility path");

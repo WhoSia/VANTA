@@ -57,9 +57,10 @@ public partial class BatchWindow:Window
         public TimeSpan VerificationElapsed {get;set;}
         public string? PerformanceEvidence {get;set;}
         public TimeSpan? AdmittedAt {get;set;}
-        public string DisplayDetail=>BatchStage.IsEncoding(State)?(Remaining is TimeSpan remain?UiLanguage.Text(Korean,"Encoding ETA ≈ ","압축 예상 잔여 ≈ ")+UiLanguage.Duration(remain):UiLanguage.Text(Korean,"Estimating encoding time","압축 예상 시간 계산 중"))+(Rate is double speed?" · "+UiLanguage.Rate(Korean,speed):""):State=="Validating"?UiLanguage.Verification(Korean,Verification)+UiLanguage.ComparedFrames(Korean,VideoFramesCompared)+UiLanguage.Text(Korean," · checking "," · 검증 경과 ")+UiLanguage.Duration(VerificationElapsed)+UiLanguage.Text(Korean," · ETA unknown"," · 잔여 미정"):State=="Ready"?UiLanguage.Text(Korean,ManualPlan is null?"Shared profile; size not guaranteed.":"Individual override; size not guaranteed.",ManualPlan is null?"공통 플랜 · 용량 보장 없음":"개별 설정 · 용량 보장 없음"):State=="Complete"&&Report is EncodeReport r?UiLanguage.Text(Korean,Detail,$"{r.OutputBytes/1e6:F2} MB · 실제 절감률 {1-r.OutputBytes/(double)r.InputBytes:P1} · {r.Total.TotalSeconds:F1}초 (인코딩 {r.Encoding.TotalSeconds:F1}초, 검증 {r.Validation.TotalSeconds:F1}초)")+(r.HardwareEncoder is null?"":" · "+UiLanguage.HardwarePath(Korean,r))+(r.SingleDecodeValidation?UiLanguage.Text(Korean," · combined verification preview"," · 통합 검증 미리보기"):""):Detail;
+        public string DisplayDetail=>Phase == JobPhase.Encoding?(Remaining is TimeSpan remain?UiLanguage.Text(Korean,"Encoding ETA ≈ ","압축 예상 잔여 ≈ ")+UiLanguage.Duration(remain):UiLanguage.Text(Korean,"Estimating encoding time","압축 예상 시간 계산 중"))+(Rate is double speed?" · "+UiLanguage.Rate(Korean,speed):""):Phase == JobPhase.Validating?UiLanguage.Verification(Korean,Verification)+UiLanguage.ComparedFrames(Korean,VideoFramesCompared)+UiLanguage.Text(Korean," · checking "," · 검증 경과 ")+UiLanguage.Duration(VerificationElapsed)+UiLanguage.Text(Korean," · ETA unknown"," · 잔여 미정"):State=="Ready"?UiLanguage.Text(Korean,ManualPlan is null?"Shared profile; size not guaranteed.":"Individual override; size not guaranteed.",ManualPlan is null?"공통 플랜 · 용량 보장 없음":"개별 설정 · 용량 보장 없음"):State=="Complete"&&Report is EncodeReport r?UiLanguage.Text(Korean,Detail,$"{r.OutputBytes/1e6:F2} MB · 실제 절감률 {1-r.OutputBytes/(double)r.InputBytes:P1} · {r.Total.TotalSeconds:F1}초 (인코딩 {r.Encoding.TotalSeconds:F1}초, 검증 {r.Validation.TotalSeconds:F1}초)")+(r.HardwareEncoder is null?"":" · "+UiLanguage.HardwarePath(Korean,r))+(r.SingleDecodeValidation?UiLanguage.Text(Korean," · combined verification preview"," · 통합 검증 미리보기"):""):Detail;
         public string RowTooltip=>Paths+"\n"+Budget+"\n"+DisplayState+" · "+DisplayDetail;
         public string State {get;set;}="Analyzing";
+        public JobPhase Phase => JobPhaseRules.FromStage(State);
         public string DisplayState=>UiLanguage.Stage(Korean,State);
         public string Detail {get;set;}="";
         public MediaInfo? Media {get;set;}
@@ -538,7 +539,7 @@ public partial class BatchWindow:Window
         RefreshPrimaryAction(ready);
         var pending=rows.Where(r=>r.State=="Ready"&&r.Plan is not null&&r.Media is not null).ToArray();
         double inputBytes=pending.Sum(r=>(double)r.Media!.Bytes), budget=pending.Sum(r=>r.Plan!.EstimateBytes(r.Media!));
-        int running=rows.Count(r=>BatchStage.IsRunning(r.State)), queued=rows.Count(r=>r.State=="Queued"), analyzing=rows.Count(r=>r.State=="Analyzing");
+        int running=rows.Count(r=>JobPhaseRules.IsRunning(r.Phase)), queued=rows.Count(r=>r.Phase==JobPhase.Queued), analyzing=rows.Count(r=>r.Phase==JobPhase.Analyzing);
         int complete=rows.Count(r=>r.State=="Complete"), failed=rows.Count(r=>r.State=="Failed"), canceled=rows.Count(r=>r.State=="Canceled"), skipped=rows.Count(r=>r.State=="Skipped");
         Summary.Text=T($"{rows.Count} videos · {ready} ready · {complete} complete · {running} running · {queued} queued · {analyzing} analyzing · {failed} failed · {canceled} canceled · {skipped} skipped",$"영상 {rows.Count}개 · 준비 {ready} · 완료 {complete} · 진행 {running} · 대기 {queued} · 분석 {analyzing} · 실패 {failed} · 취소 {canceled} · 건너뜀 {skipped}");
         if(current?.IsCancellationRequested==true)
@@ -586,15 +587,15 @@ public partial class BatchWindow:Window
         if(activeRun is not Row[] run)return;
         foreach(var row in run)
         {
-            if(row.State=="Validating"&&row.VerificationStartedAt is TimeSpan started)
+            if(row.Phase==JobPhase.Validating&&row.VerificationStartedAt is TimeSpan started)
             {row.VerificationElapsed=batchClock.Elapsed-started;row.Refresh();}
             if(row.Eta is not EncodingEta estimator)continue;
             var remaining=estimator.Remaining(batchClock.Elapsed);
             var rate=current?.IsCancellationRequested==true?null:estimator.RealtimeRate(batchClock.Elapsed);
             if(row.Remaining!=remaining||row.Rate!=rate){row.Remaining=remaining;row.Rate=rate;row.Refresh();}
         }
-        int settled=run.Count(r=>BatchStage.IsSettled(r.State));
-        int complete=run.Count(r=>r.State=="Complete");
+        int settled=run.Count(r=>JobPhaseRules.IsSettled(r.Phase));
+        int complete=run.Count(r=>r.Phase==JobPhase.Complete);
         BatchProgressBar.Maximum=run.Length;BatchProgressBar.Value=settled;
         BatchProgressText.Text=T($"Settled {settled}/{run.Length} · verified {complete}",$"처리 종료 {settled}/{run.Length} · 검증 완료 {complete}");
         BatchElapsedText.Text=T("Elapsed: ","경과: ")+UiLanguage.Duration(batchClock.Elapsed);
@@ -603,7 +604,7 @@ public partial class BatchWindow:Window
         if(activeAcceleratedVerification){BatchEtaText.Text=T("Preview queue ETA unknown · standard references excluded","가속 검증 전체 ETA 미정 · 일반 압축 참고값 미적용");return;}
         if(run.Length>100){BatchEtaText.Text=T("Queue ETA unknown · large queue","전체 ETA 미정 · 대규모 대기열");return;}
         var active=new List<DurationRange?>();var queued=new List<DurationRange?>();
-        foreach(var r in run.Where(r=>!BatchStage.IsSettled(r.State)))
+        foreach(var r in run.Where(r=>!JobPhaseRules.IsSettled(r.Phase)))
         {
             DurationRange? reference=Reference(r,activeThreads,activeToolKey);
             if(r.AdmittedAt is TimeSpan start)active.Add(QueueTiming.Remaining(reference,batchClock.Elapsed-start));
@@ -778,20 +779,20 @@ public partial class BatchWindow:Window
             void ApplyUpdate(BatchUpdate x)
             {
                 var r=ready[x.Index];
-                if(x.Stage=="Preparing"&&r.AdmittedAt is null)r.AdmittedAt=batchClock.Elapsed;
-                if(x.Stage=="Validating"){r.VerificationStartedAt??=batchClock.Elapsed;r.VerificationElapsed=batchClock.Elapsed-r.VerificationStartedAt.Value;}
-                if(x.Stage=="Complete"&&r.State!="Complete"&&x.Report is EncodeReport completed&&r.Media is MediaInfo source)
+                if(x.Phase==JobPhase.Preparing&&r.AdmittedAt is null)r.AdmittedAt=batchClock.Elapsed;
+                if(x.Phase==JobPhase.Validating){r.VerificationStartedAt??=batchClock.Elapsed;r.VerificationElapsed=batchClock.Elapsed-r.VerificationStartedAt.Value;}
+                if(x.Phase==JobPhase.Complete&&r.Phase!=JobPhase.Complete&&x.Report is EncodeReport completed&&r.Media is MediaInfo source)
                 {
                     try{r.PerformanceEvidence=CompletedRunEvidence.Json(source,completed,tools?.Version,false);}
                     catch(Exception){r.PerformanceEvidence=null;}
                 }
-                if(!activeHardware&&!activeAcceleratedVerification&&x.Stage=="Complete"&&r.State!="Complete"&&x.Report is EncodeReport observed&&r.Media is MediaInfo m&&r.Plan is Plan p&&r.Stamp is SourceStamp stamp)
+                if(!activeHardware&&!activeAcceleratedVerification&&x.Phase==JobPhase.Complete&&r.Phase!=JobPhase.Complete&&x.Report is EncodeReport observed&&r.Media is MediaInfo m&&r.Plan is Plan p&&r.Stamp is SourceStamp stamp)
                     batchHistory.Record(new(r.Input,m,p,activeThreads,OutputScope(r,activeToolKey),observed.Total,stamp));
-                var state=x.Stage=="Encoding"&&new EncodeProgress(x.Stage,x.Fraction).DisplayPercentText is string percent?$"Encoding {percent}":x.Stage;
+                var state=x.Phase==JobPhase.Encoding&&new EncodeProgress(x.Stage,x.Fraction).DisplayPercentText is string percent?$"Encoding {percent}":x.Stage;
                 r.Eta?.Observe(new(x.Stage,x.Fraction),batchClock.Elapsed);
                 var remaining=r.Eta?.Remaining(batchClock.Elapsed);
                 var rate=cts.IsCancellationRequested?null:r.Eta?.RealtimeRate(batchClock.Elapsed);
-                if(BatchStage.IsSettled(x.Stage))r.Eta=null;
+                if(JobPhaseRules.IsSettled(x.Phase))r.Eta=null;
                 if(r.State==state&&r.Detail==(x.Detail??"")&&r.Report==x.Report&&r.Remaining==remaining&&r.Rate==rate&&r.Verification==x.Verification&&r.VideoFramesCompared==x.VideoFramesCompared)return;
                 r.Remaining=remaining;r.Rate=rate;r.Verification=x.Verification;r.VideoFramesCompared=x.VideoFramesCompared;
                 r.State=state;r.Detail=x.Detail??"";r.Report=x.Report;r.Refresh();
@@ -808,7 +809,7 @@ public partial class BatchWindow:Window
         catch(Exception ex){MessageBox.Show(this,ex.Message,"VANTA");}
         finally
         {
-            foreach(var r in ready.Where(r=>BatchStage.IsUnfinishedRun(r.State)))
+            foreach(var r in ready.Where(r=>JobPhaseRules.IsUnfinishedRun(r.Phase)))
             {r.State=cts.IsCancellationRequested?"Canceled":"Failed";r.Refresh();}
             foreach(var r in ready){r.Eta=null;r.Remaining=null;r.Rate=null;r.Verification=null;r.VideoFramesCompared=null;r.VerificationStartedAt=null;r.VerificationElapsed=TimeSpan.Zero;r.AdmittedAt=null;r.Refresh();}
             batchTimer.Stop();
