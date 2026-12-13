@@ -442,7 +442,8 @@ try
         }), ct, totalEncoderThreads: 4);
         Check(isolated.Count == 2 && isolated[0].Phase == JobPhase.Canceled &&
             isolated[1].Phase == JobPhase.Complete && isolated[1].Report is not null &&
-            !File.Exists(canceledOutput) && File.Exists(continuingOutput) && Hash(input) == before,
+            isolated[0].Report is null && !File.Exists(canceledOutput) && File.Exists(continuingOutput) &&
+            !Directory.EnumerateFiles(root, ".vanta-*").Any() && Hash(input) == before,
             "Canceling one active batch job leaves its sibling running and preserves the source");
     }
     Console.WriteLine("Per-job cancellation is isolated from the batch token and sibling jobs.");

@@ -45,7 +45,7 @@ internal static class DesktopSmoke
         CheckLayout(workspace,"Summary","StartButton",720,580);
         CheckLayout(workspace,"Summary","AddButton",720,580);
         Check(Get<TextBlock>(workspace,"BatchHardwareStatus").Text.Contains("표시된 자동 경로"), "Unified GPU help matches primary action");
-        foreach (string stage in new[] { "Preparing", "Encoding", "Encoding 12%", "Validating", "Waiting for encoder", "Waiting for validation", "Qualifying hardware", "Checking GPU path", "GPU resident selected", "GPU encoder selected" })
+        foreach (string stage in new[] { "Preparing", "Encoding", "Encoding 12%", "Validating", "Waiting for encoder", "Waiting for validation", "Qualifying hardware", "Checking GPU path", "GPU resident selected", "GPU encoder selected", "Canceling" })
         {
             var phase = JobPhaseRules.FromStage(stage);
             Check(JobPhaseRules.IsRunning(phase) && JobPhaseRules.IsUnfinishedRun(phase) && !JobPhaseRules.IsSettled(phase),
