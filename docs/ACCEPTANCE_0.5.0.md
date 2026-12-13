@@ -30,3 +30,9 @@ Exact 0c6c44e Windows 47703081682 and 30ee33a Windows 47703821507 passed. Bulk r
 ## Subsequent verified checkpoint
 
 Exact d233468 Windows CI 47704900238 passed including last-run summary, queue mutation and prior recovery tests. Artifact 16010004033, 349758 bytes, Actions SHA256 922e14ab4046637585a856650f3d86a0c27463ee04f20a5efdab1a18ec5c108e, expires 2026-12-13T21:44:16Z. No independent archive inspection or owner-PC acceptance. Factorial 47704900246 succeeded, 40/40 result rows, all within-fixture output hashes identical; no general speed promotion. Earlier acquisition failure preserved.
+
+## Shared source-inspection checkpoint
+
+Exact source commit b8701f7c3c9aecd88f23e67ea7c2fd749c3831dc Windows CI [49143712630](https://github.com/WhoSia/VANTA/actions/runs/49143712630) succeeded through desktop build, Core smoke, WPF control smoke, real-media workflow, FFmpeg integration, ten-bit/HDR refusal, framework-dependent package, dependency launcher, local installation and artifact upload. Shared `SourceInspector` now owns stamp → FFprobe → stamp recheck for both the primary list workspace and legacy single path. Integration covers matching metadata/stamp, pre-cancel before file access, and source mutation during probe. Artifact 16688818343, 354769 bytes, Actions SHA256 `15712d918904c8d27642567d84d0827b1a7f63fc8bbb689b65ff54729876c3b7`, expiry 2026-12-20T18:03:09Z. No independent archive inspection or owner-PC acceptance.
+
+Typed `JobPhase` projection across `EncodeProgress`, `BatchUpdate`, and both workspaces was added in 3bcee9d9247471d882ab5703d2d3b9edebdfd723. Exact Windows CI [49143862354](https://github.com/WhoSia/VANTA/actions/runs/49143862354) was still in progress at this documentation update; do not count it as verified until the exact run completes successfully. Source-inspection artifact remains the latest verified download meanwhile.
