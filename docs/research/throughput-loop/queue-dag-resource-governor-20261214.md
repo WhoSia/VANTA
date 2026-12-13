@@ -142,3 +142,36 @@ Independent subjective 0–1 scores; do not sum.
 ## Decision
 
 The next product increment should finish and verify per-job cancellation first. In parallel, map the full `Encoder` option surface into a typed immutable request, preserving legacy research entrypoints as adapters. Resource-observed scheduling and the verification DAG remain research until the paired corpus and process telemetry exist. The production default remains user order, bounded concurrency, strict verification and non-overwriting publication.
+
+## Windows synthetic stage screening — 2026-12-14
+
+Exact source commit 7d04c87cabb467077713917531d622336a90b914, workflow [49145250895](https://github.com/WhoSia/VANTA/actions/runs/49145250895) completed successfully. Artifact [16689147380](https://github.com/WhoSia/VANTA/actions/runs/49145250895/artifacts/16689147380), 8198 bytes, SHA-256 `deaf4b36d99b75650f5b7471a1c35158aae9eb4e3f2e4a0175c15045b38e2130`. It contains `stage-pipeline.jsonl` and `queue-policy.jsonl`. The artifact was downloaded and its rows independently inspected.
+
+### Two-job encode/verify factorial
+
+Windows FFmpeg 9.1 essentials, four logical processors, total requested encoder threads 4. Two generated 1440×810, 30 fps, 6-second audio-bearing synthetic clips; four repetitions, treatment order rotated. Factorial conditions: serial/default verifier; overlapping two-worker/default verifier; serial/combined single-decode verifier; overlapping two-worker/combined verifier. Each cell's outputs were compared by SHA-256 to the baseline and independently passed `SingleDecodeScreen.ReferenceAsync` and `Encoder.ValidateAudioAsync`; source hashes remained unchanged.
+
+| Condition | Median reduction vs serial baseline | Min | Max | Exact output bytes |
+|---|---:|---:|---:|---|
+| Overlap only | 11.02% | 1.89% | 12.37% | yes |
+| Combined verifier only | 12.05% | 5.52% | 19.74% | yes |
+| Overlap + combined verifier | 20.83% | 8.99% | 26.98% | yes |
+
+The interaction term changed sign across repetitions, so the combined gain is not additive or stable enough to extrapolate. The synthetic screening rule (`median >= 15%`) passed only for overlap + combined. This is a screening result on two generated clips, not a natural-media or owner-PC acceptance result and not permission to change the default verifier.
+
+### Verifier-only replay on three synthetic fixtures
+
+The screen first generated three outputs using the default batch path, independently checked them with the reference verifier and audio validation, and then replayed verification only. The fixtures were 1080p60 with two AAC tracks, 810p30 silent, and 1080p30 HEVC with one audio track. Three repetitions; at most two verification tasks at once; same output files were used in every verifier mode.
+
+| Verifier mode | Median stage-time reduction vs baseline | Min | Max | Output SHA unchanged |
+|---|---:|---:|---:|---|
+| Single-decode | 44.04% | 30.36% | 44.52% | yes |
+| Interleaved AAC | 46.64% | 41.39% | 46.78% | yes |
+
+The interleaved route reported no fallback in these trials and peak pending audio-packet count of 1 for the AAC fixtures; the silent fixture used the non-interleaved route. This is verification-stage-only timing, not whole-job speedup. The candidate still must be assessed against all verifier evidence requirements on representative natural media. A verifier-only win may be diluted by encode time and resource contention in a complete queue.
+
+### Decision update
+
+The new results strengthen the case for measuring verification as its own stage and testing combined decode/timeline work on real media. They do **not** justify wiring the new queue-order DP into production. The next highest-information test is a paired natural-media verifier replay followed by complete end-to-end batch runs, recording per-stage wall time, process-tree CPU, peak memory, output quality/size, exact timeline/audio checks and fallback. Keep the default route unchanged until that test is complete.
+
+The synthetic stage workflow also passed pre-cancel, active batch cancel before publication, failure recovery, device mismatch refusal and source-unchanged controls. It does not substitute for the separate per-video cancellation integration test in Windows CI 49145250827, which was still in progress at the time of this research update.
