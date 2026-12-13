@@ -80,8 +80,7 @@ flowchart TB
     V --> TL
     TL --> FP
     TL --> F
-    E --> ST
-    ST --> R
+    ST --> O[Published MP4]
     E --> R
     R --> W
     R --> L
@@ -106,9 +105,9 @@ Before this change, both workspaces independently performed the same sequence:
 2. Run `Probe.InspectAsync`.
 3. Check the stamp again before accepting the metadata.
 
-That duplication risks drift in a safety-relevant rule. `SourceInspector.InspectAsync` now owns the sequence and returns an immutable `SourceInspection(Details, Stamp)`. Both the primary list workspace and legacy single workspace consume that result. It checks cancellation before and after probing and rejects a source changed during inspection.
+That duplication risks drift in a safety-relevant rule. `SourceInspector.InspectAsync` now owns the sequence and returns a `SourceInspection(Details, Stamp)` record snapshot. Both the primary list workspace and legacy single workspace consume that result. It checks cancellation before and after probing and rejects a source changed during inspection.
 
-This is deliberately **not** a read lease. It is a lightweight stale-plan guard; the encoding transaction still acquires and holds its own read-only source lease.
+The record freezes its two top-level references, not every nested collection. This is deliberately **not** a read lease. It is a lightweight stale-plan guard; the encoding transaction still acquires and holds its own read-only source lease.
 
 ### Typed lifecycle semantics
 
