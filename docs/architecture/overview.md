@@ -171,7 +171,7 @@ Keep the list as the navigation surface. Do not bury common actions in advanced 
 
 ## Incremental implementation sequence
 
-- Completed in this increment: shared source inspection boundary; typed job-phase projection across single and batch progress. Per-video cancellation is implemented in 7d04c87; its exact Windows integration/package gate remains pending.
+- Completed in this increment: shared source inspection boundary; typed job-phase projection across single and batch progress; isolated per-video cancellation with Windows FFmpeg integration and package verification.
 - Next: add `BatchJobState` transition rules without changing the public progress payload; test every allowed and forbidden transition.
 - Then: extract the batch row/state projection from `BatchWindow` into a WPF-independent model. Keep file dialogs, clipboard, dispatcher and localization in the window.
 - Only after the batch model has a stable contract: consider a small workspace application coordinator shared by the primary and legacy routes. Do not introduce a new project solely to satisfy a diagram.
@@ -185,10 +185,11 @@ Subjective 0–1 assessments; axes are independent and must not be summed.
 |---|---:|---:|---:|---:|
 | Shared source inspection | .80 | .95 | .95 | .98 |
 | Typed phase projection | .75 | .90 | .92 | .95 |
+| Per-video cancellation | .90 | .95 | .96 | .90 |
 | Batch transition model | .85 | .60 | .90 | .85 |
 | Batch workspace controller extraction | .80 | .55 | .88 | .72 |
 | Resource-observed queue policy | .90 | .30 | .85 | .65 |
 | User-confirmed queue recommendation | .80 | .35 | .90 | .78 |
 | Selected-job result inspector | .90 | .45 | .92 | .85 |
 
-These scores rank the next experiments, not completed quality claims. Source and typed-phase changes still require the exact Windows CI run associated with their source commit. Interactive owner acceptance, physical GPU throughput and representative real-queue scheduling remain separate evidence requirements.
+These scores rank the next experiments, not completed quality claims. Source inspection, typed phases and per-video cancellation have passed their exact Windows CI gates. Interactive owner acceptance, physical GPU throughput and representative real-queue scheduling remain separate evidence requirements.

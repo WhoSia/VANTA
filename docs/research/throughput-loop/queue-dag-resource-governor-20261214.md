@@ -132,7 +132,7 @@ Independent subjective 0–1 scores; do not sum.
 
 | Candidate | User value | Evidence readiness | Integrity confidence | Feasibility |
 |---|---:|---:|---:|---:|
-| Per-job cancellation | .90 | .65 pending CI | .90 | .85 |
+| Per-job cancellation | .90 | .95 verified | .96 | .90 |
 | Typed execution request | .80 | .55 | .92 | .72 |
 | Verification DAG | .78 | .35 | .88 | .65 |
 | Resource-observed scheduler | .92 | .25 | .86 | .60 |
