@@ -134,6 +134,7 @@ internal static class UiLanguage
         ("Ui126","Analyze the current source again, reset individual settings to the shared profile, and prepare without encoding.","현재 원본을 다시 분석하고 개별 설정을 공통 설정으로 초기화합니다. 압축은 시작하지 않습니다."),
         ("Ui127","Cancel selected video","선택 영상 취소"),
         ("Ui128","Cancel only this video. Other queued and running jobs continue; an output already published is kept.","선택한 영상만 취소합니다. 다른 대기·진행 작업은 계속되며 이미 저장된 출력은 유지됩니다."),
+        ("Ui129","Selected video details","선택 영상 상세 정보"),
         ("Ui071","One MP4 per ready video; original files are preserved. Individual settings override the shared preset.","준비된 영상마다 별도 MP4를 저장합니다. 원본은 유지되며 개별 설정이 공통 프리셋보다 우선합니다."),
     ];
     public static string Text(bool korean,string en,string ko)=>korean?ko:en;

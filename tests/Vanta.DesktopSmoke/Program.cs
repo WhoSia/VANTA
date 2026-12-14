@@ -144,6 +144,8 @@ internal static class DesktopSmoke
         Check(!Get<Button>(batch,"EditPlanButton").IsEnabled&&!Get<Button>(batch,"RemoveButton").IsEnabled&&!Get<Button>(batch,"OpenResultButton").IsEnabled&&!Get<Button>(batch,"StartButton").IsEnabled,"Empty queue disables row actions and encoding");
         Check(!Get<Button>(batch,"QueueFirstButton").IsEnabled&&!Get<Button>(batch,"QueueUpButton").IsEnabled&&!Get<Button>(batch,"QueueDownButton").IsEnabled&&!Get<DataGrid>(batch,"Queue").CanUserSortColumns,"Empty queue and display order guard");
         Check(Get<TextBlock>(batch,"SelectedVideoText").Text=="No video selected","Selection is explicit");
+        Check(Get<Expander>(batch,"SelectedDetailsExpander").Visibility==Visibility.Collapsed,
+            "No selected video means no details");
         Check(!Get<Button>(batch,"ClearCompletedButton").IsEnabled,"Empty queue cannot clear completed rows");
         Check(!Get<Button>(batch,"RetryAllButton").IsEnabled,"Empty queue cannot prepare retries");
         Check(!Get<Button>(batch,"ReanalyzeButton").IsEnabled,"Empty queue cannot reanalyze");
@@ -358,6 +360,11 @@ internal static class DesktopSmoke
                     Get<TextBlock>(batch,"SelectedSizeText").Text.Contains("용량 예산") &&
                     !Get<TextBlock>(batch,"SelectedSizeText").Text.Contains("실제"),
                     "Ready selection distinguishes source from budget");
+                var inspector = Get<Expander>(batch,"SelectedDetailsExpander");
+                Check(inspector.Visibility == Visibility.Visible && !inspector.IsExpanded &&
+                    Get<TextBlock>(batch,"SelectedDetailsText").Text.Contains("예정 설정") &&
+                    !Get<TextBlock>(batch,"SelectedDetailsText").Text.Contains("검증 및 저장 완료"),
+                    "Ready inspector presents plan, not a completed verification claim");
                 var batchFast=Get<Button>(batch,"BatchSpeedButton");
                 Check(batchFast.IsEnabled,"Shared fast path available for analyzed files");
                 batchFast.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
@@ -426,6 +433,11 @@ internal static class DesktopSmoke
                 Check(Get<TextBlock>(batch,"SelectedSizeText").Text.Contains("실제") &&
                     !Get<TextBlock>(batch,"SelectedSizeText").Text.Contains("용량 예산"),
                     "Completed selection replaces estimated budget with measured bytes");
+                Check(Get<TextBlock>(batch,"SelectedDetailsText").Text.Contains("실제 실행 경로: CPU") &&
+                    Get<TextBlock>(batch,"SelectedDetailsText").Text.Contains("검증 및 저장 완료") &&
+                    Get<TextBlock>(batch,"SelectedDetailsText").Text.Contains("적용 설정") &&
+                    !Get<TextBlock>(batch,"SelectedDetailsText").Text.Contains("예정 설정"),
+                    "Completed inspector uses actual applied plan and report");
                 var third=Path.Combine(root,"third source.mp4");File.Copy(source,third);
                 var fourth=Path.Combine(root,"fourth source.mp4");File.Copy(source,fourth);
                 Get<ComboBox>(batch,"ParallelBox").SelectedItem=1;
@@ -505,6 +517,9 @@ internal static class DesktopSmoke
                     Get<TextBlock>(batch,"SelectedSizeText").Visibility == Visibility.Collapsed &&
                     !Get<Button>(batch,"RetryButton").IsEnabled,
                     "Missing source clears stale plan and metadata");
+                Check(!Get<TextBlock>(batch,"SelectedDetailsText").Text.Contains("예정 설정") &&
+                    !Get<TextBlock>(batch,"SelectedDetailsText").Text.Contains("검증 및 저장 완료"),
+                    "Failed reanalysis cannot retain stale plan or verification");
                 File.Copy(second, fourth);
                 await batch.ReanalyzeSelectedAsync();
                 Check(Get<TextBlock>(batch,"Summary").Text.Contains("준비 2"),

@@ -46,6 +46,9 @@
       <Button x:Name="CopyButton" Content="{DynamicResource Ui056}" Click="OnCopy" IsEnabled="False" Padding="10,6" Margin="0,0,8,4"/>
       <Button x:Name="CopyPerformanceButton" Content="{DynamicResource Ui116}" ToolTip="{DynamicResource Ui117}" Click="OnCopyPerformance" IsEnabled="False" Padding="10,6" Margin="0,0,8,4"/>
     </WrapPanel>
+    <Expander x:Name="SelectedDetailsExpander" Header="{DynamicResource Ui129}" IsExpanded="False" Visibility="Collapsed" Margin="0,4,0,0">
+      <TextBlock x:Name="SelectedDetailsText" Foreground="#526071" TextWrapping="Wrap" Margin="0,6,0,0"/>
+    </Expander>
   </StackPanel></Border>
   <DockPanel Margin="0,0,0,8" LastChildFill="True">
 <Button x:Name="FolderButton" DockPanel.Dock="Right" Content="{DynamicResource Ui043}" Click="OnFolder" Padding="10,6" Margin="8,0,0,0"/>
