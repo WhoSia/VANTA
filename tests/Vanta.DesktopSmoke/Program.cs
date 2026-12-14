@@ -7,6 +7,50 @@ using Vanta.Core;
 
 internal static class DesktopSmoke
 {
+    private static void CheckWorkspaceRow()
+    {
+        var row = new BatchWorkspaceRow("source.mp4", false);
+        bool rejected = false;
+        try { row.BeginRun(null); }
+        catch (InvalidOperationException) { rejected = true; }
+        Check(rejected && row.JobCancellation is null && row.Phase == JobPhase.Analyzing,
+            "Incomplete row cannot allocate an admitted job token");
+        var file = Path.GetTempFileName();
+        try
+        {
+            var media = new MediaInfo(1000, 2, 640, 360, 24, "h264", 0, 0);
+            var plan = new Plan("Custom", "libx264", 360, 128000, 0, "veryfast", false);
+            var stamp = SourceStamp.Capture(file);
+            row.Media = media;
+            row.Stamp = stamp;
+            row.Plan = row.ManualPlan = plan;
+            row.Output = "destination.mp4";
+            row.State = "Ready";
+            row.PerformanceEvidence = "old";
+            var job = row.BeginRun(null);
+            Check(job.Input == row.Input && job.Output == row.Output && job.Plan == plan &&
+                job.ExpectedSource == stamp && row.Phase == JobPhase.Queued &&
+                row.PerformanceEvidence is null && job.JobCancellation.CanBeCanceled,
+                "Admission freezes plan and source identity and clears old evidence");
+            rejected = false;
+            try { row.ResetForAnalysis(); }
+            catch (InvalidOperationException) { rejected = true; }
+            Check(rejected && row.Phase == JobPhase.Queued && row.Media == media,
+                "Active row cannot replace source metadata");
+            row.JobCancellation!.Cancel();
+            row.EndRun(batchCanceled: false);
+            Check(row.Phase == JobPhase.Canceled && row.JobCancellation is null &&
+                row.Eta is null && row.Media == media && row.ManualPlan == plan,
+                "Row cancellation settles only this row and preserves retry inputs");
+            row.ResetForAnalysis();
+            Check(row.Phase == JobPhase.Analyzing && row.Media is null && row.Stamp is null &&
+                row.Plan is null && row.ManualPlan is null && row.Output == "" &&
+                row.Report is null && row.PerformanceEvidence is null,
+                "Reanalysis discards previous source-specific state");
+        }
+        finally { File.Delete(file); }
+    }
+
     [STAThread]
     public static void Main(string[] args)
     {
@@ -38,6 +82,7 @@ internal static class DesktopSmoke
         {
             Directory.Delete(identityRoot, true);
         }
+        CheckWorkspaceRow();
         var workspace=Vanta.App.App.CreateWorkspace([],true,persistLanguage:false);
         Check(workspace is BatchWindow {IsPrimaryWorkspace:true}&&workspace.WindowStartupLocation==WindowStartupLocation.CenterScreen&&workspace.Title=="VANTA · 영상 압축","Normal startup uses one list workspace");
         Check(WorkspaceRoute.Select(true,"hevc_qsv",2)==new WorkspaceRoute("hevc_qsv",true,true)&&WorkspaceRoute.Select(true,"hevc_qsv",1)==new WorkspaceRoute("hevc_qsv",true,false)&&WorkspaceRoute.Select(true,null,3)==new WorkspaceRoute(null,true,false)&&WorkspaceRoute.Select(false,"hevc_qsv",3)==new WorkspaceRoute(null,false,false),"Primary route selection and bounded overlap");

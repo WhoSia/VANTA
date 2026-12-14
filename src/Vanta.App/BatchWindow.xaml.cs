@@ -6,7 +6,7 @@ using Vanta.Core;
 namespace Vanta.App;
 public partial class BatchWindow:Window
 {
-    private readonly ObservableCollection<Row> rows=new();
+    private readonly ObservableCollection<BatchWorkspaceRow> rows=new();
     private readonly string[] initial;
     private CancellationTokenSource? current;
     private Toolchain? tools;
@@ -17,7 +17,7 @@ public partial class BatchWindow:Window
     private RunSummary? lastRun;
     private readonly System.Diagnostics.Stopwatch batchClock=new();
     private readonly System.Windows.Threading.DispatcherTimer batchTimer=new(){Interval=TimeSpan.FromSeconds(1)};
-    private Row[]? activeRun;
+    private BatchWorkspaceRow[]? activeRun;
     private readonly TimingHistory batchHistory;
     private int activeParallel;
     private bool activeHardware;
@@ -38,40 +38,6 @@ public partial class BatchWindow:Window
     internal bool AutoGpuPending=>gpuCancellation is not null;
     internal Task AutoGpuCompletion=>gpuTask??Task.CompletedTask;
     private static string PreferencesPath=>System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"VANTA","batch-defaults.json");
-    private sealed class Row(string input,bool korean):INotifyPropertyChanged
-    {
-        public string Input {get;}=input;
-        public string Output {get;set;}="";
-        public string InputName=>System.IO.Path.GetFileName(Input);
-        public string OutputName=>System.IO.Path.GetFileName(Output);
-        public string Paths=>UiLanguage.Text(Korean,$"Source: {Input}\nOutput: {Output}",$"원본: {Input}\n출력: {Output}");
-        public bool Korean {get;set;}=korean;
-        public string Budget=>Plan is Plan p&&Media is MediaInfo m?$"{UiLanguage.Tier(Korean,p.Name)} · {(p.Codec=="libx265"?"HEVC":"H.264")} · {p.Height}p · {(Report is EncodeReport measured&&measured.HardwareEncoder is not null?UiLanguage.DeviceName(measured.HardwareEncoder):DeviceRequest??UiLanguage.Preset(Korean,p.Preset))} · {p.VideoBitsPerSecond/1000d:F0} kbps · {p.EstimateBytes(m)/1e6:F2} MB":"";
-        public string? DeviceRequest {get;set;}
-        public EncodingEta? Eta {get;set;}
-        public TimeSpan? Remaining {get;set;}
-        public double? Rate {get;set;}
-        public VerificationPhase? Verification {get;set;}
-        public long? VideoFramesCompared {get;set;}
-        public TimeSpan? VerificationStartedAt {get;set;}
-        public TimeSpan VerificationElapsed {get;set;}
-        public string? PerformanceEvidence {get;set;}
-        public TimeSpan? AdmittedAt {get;set;}
-        public CancellationTokenSource? JobCancellation {get;set;}
-        public string DisplayDetail=>Phase == JobPhase.Encoding?(Remaining is TimeSpan remain?UiLanguage.Text(Korean,"Encoding ETA ≈ ","압축 예상 잔여 ≈ ")+UiLanguage.Duration(remain):UiLanguage.Text(Korean,"Estimating encoding time","압축 예상 시간 계산 중"))+(Rate is double speed?" · "+UiLanguage.Rate(Korean,speed):""):Phase == JobPhase.Validating?UiLanguage.Verification(Korean,Verification)+UiLanguage.ComparedFrames(Korean,VideoFramesCompared)+UiLanguage.Text(Korean," · checking "," · 검증 경과 ")+UiLanguage.Duration(VerificationElapsed)+UiLanguage.Text(Korean," · ETA unknown"," · 잔여 미정"):State=="Ready"?UiLanguage.Text(Korean,ManualPlan is null?"Shared profile; size not guaranteed.":"Individual override; size not guaranteed.",ManualPlan is null?"공통 플랜 · 용량 보장 없음":"개별 설정 · 용량 보장 없음"):State=="Complete"&&Report is EncodeReport r?UiLanguage.Text(Korean,Detail,$"{r.OutputBytes/1e6:F2} MB · 실제 절감률 {1-r.OutputBytes/(double)r.InputBytes:P1} · {r.Total.TotalSeconds:F1}초 (인코딩 {r.Encoding.TotalSeconds:F1}초, 검증 {r.Validation.TotalSeconds:F1}초)")+(r.HardwareEncoder is null?"":" · "+UiLanguage.HardwarePath(Korean,r))+(r.SingleDecodeValidation?UiLanguage.Text(Korean," · combined verification preview"," · 통합 검증 미리보기"):""):Detail;
-        public string RowTooltip=>Paths+"\n"+Budget+"\n"+DisplayState+" · "+DisplayDetail;
-        public string State {get;set;}="Analyzing";
-        public JobPhase Phase => JobPhaseRules.FromStage(State);
-        public string DisplayState=>UiLanguage.Stage(Korean,State);
-        public string Detail {get;set;}="";
-        public MediaInfo? Media {get;set;}
-        public SourceStamp? Stamp {get;set;}
-        public Plan? Plan {get;set;}
-        public Plan? ManualPlan {get;set;}
-        public EncodeReport? Report {get;set;}
-        public event PropertyChangedEventHandler? PropertyChanged;
-        public void Refresh()=>PropertyChanged?.Invoke(this,new PropertyChangedEventArgs(string.Empty));
-    }
     private bool korean;
     internal bool IsKorean=>korean;
     private string T(string en,string ko)=>UiLanguage.Text(korean,en,ko);
@@ -175,7 +141,7 @@ public partial class BatchWindow:Window
         UpdateSummary();
     }
 
-    private void OnRemove(object sender,RoutedEventArgs e){if(current is null&&Queue.SelectedItem is Row r){rows.Remove(r);UpdateSummary();}}
+    private void OnRemove(object sender,RoutedEventArgs e){if(current is null&&Queue.SelectedItem is BatchWorkspaceRow r){rows.Remove(r);UpdateSummary();}}
     private void OnFolder(object sender,RoutedEventArgs e)
     {
         if(current is not null)return;
@@ -190,7 +156,7 @@ public partial class BatchWindow:Window
     }
     private void OnEditPlan(object sender,RoutedEventArgs e)
     {
-        if(current is not null||tools is null||Queue.SelectedItem is not Row r||r.Media is null||!BatchRecovery.CanEdit(r.State,true))
+        if(current is not null||tools is null||Queue.SelectedItem is not BatchWorkspaceRow r||r.Media is null||!BatchRecovery.CanEdit(r.State,true))
         {Summary.Text=T("Select an analyzed, unfinished video. Editing prepares it for the next run.","분석이 끝난 미완료 영상을 선택하세요. 수정한 설정은 다음 작업에 적용됩니다.");return;}
         try
         {
@@ -203,19 +169,19 @@ public partial class BatchWindow:Window
     }
     private void OnResetPlan(object sender,RoutedEventArgs e)
     {
-        if(current is not null||Queue.SelectedItem is not Row r||!BatchRecovery.CanEdit(r.State,r.Media is not null))
+        if(current is not null||Queue.SelectedItem is not BatchWorkspaceRow r||!BatchRecovery.CanEdit(r.State,r.Media is not null))
         {Summary.Text=T("Select an analyzed, unfinished video. Reset prepares it for the next run.","분석이 끝난 미완료 영상을 선택하세요. 초기화한 설정은 다음 작업에 적용됩니다.");return;}
         r.ManualPlan=null;r.State="Analyzing";Replan();
     }
     private void OnRetry(object sender,RoutedEventArgs e)
     {
-        if(current is not null||Queue.SelectedItem is not Row r)return;
+        if(current is not null||Queue.SelectedItem is not BatchWorkspaceRow r)return;
         if(r.State is not ("Failed" or "Canceled")){Summary.Text=T("Select a failed or canceled job.","실패하거나 취소된 작업을 선택하세요.");return;}
         if(r.Media is null){Summary.Text=T("Source analysis failed or was canceled. Use Reanalyze source.","원본 분석이 실패했거나 취소되었습니다. 원본 다시 분석을 사용하세요.");return;}
         try{r.Stamp?.RequireUnchanged(r.Input);}catch(Exception ex){Summary.Text=ex.Message;return;}
         r.State="Analyzing";Replan();
     }
-    private static bool CanReanalyze(Row row) =>
+    private static bool CanReanalyze(BatchWorkspaceRow row) =>
         row.State is "Ready" or "Failed" or "Canceled" or "Skipped";
 
     private async void OnReanalyze(object sender, RoutedEventArgs e) =>
@@ -225,21 +191,11 @@ public partial class BatchWindow:Window
     // of the old plan. Retain its queue position but discard source-specific settings.
     internal async Task ReanalyzeSelectedAsync()
     {
-        if (current is not null || Queue.SelectedItem is not Row row || !CanReanalyze(row))
+        if (current is not null || Queue.SelectedItem is not BatchWorkspaceRow row || !CanReanalyze(row))
             return;
         using var cts = new CancellationTokenSource();
         current = cts;
-        row.Media = null;
-        row.Stamp = null;
-        row.ManualPlan = null;
-        row.Plan = null;
-        row.Output = "";
-        row.DeviceRequest = null;
-        row.Report = null;
-        row.PerformanceEvidence = null;
-        row.State = "Analyzing";
-        row.Detail = "";
-        row.Refresh();
+        row.ResetForAnalysis();
         SetBusy(true);
         try
         {
@@ -269,7 +225,7 @@ public partial class BatchWindow:Window
             BeginAutoGpu(resolved);
     }
 
-    private static bool CanPrepareRetry(Row row) =>
+    private static bool CanPrepareRetry(BatchWorkspaceRow row) =>
         row.Stamp is not null && BatchRecovery.CanRetry(row.State, row.Media is not null);
 
     private void OnRetryAll(object sender, RoutedEventArgs e)
@@ -294,26 +250,26 @@ public partial class BatchWindow:Window
 
     private void OnPlayResult(object sender,RoutedEventArgs e)
     {
-        if(Queue.SelectedItem is not Row r||r.State!="Complete"||!System.IO.File.Exists(r.Output))
+        if(Queue.SelectedItem is not BatchWorkspaceRow r||r.State!="Complete"||!System.IO.File.Exists(r.Output))
         {UpdateSelection();Summary.Text=T("Select an existing completed output.","완료된 출력 파일을 선택하세요.");return;}
         try{System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(r.Output){UseShellExecute=true});}
         catch(Exception ex){Summary.Text=T("Could not open the video: "+ex.Message,"영상을 열지 못했습니다: "+ex.Message);}
     }
     private void OnOpenResult(object sender,RoutedEventArgs e)
     {
-        if(Queue.SelectedItem is not Row r||r.State!="Complete"||!System.IO.File.Exists(r.Output)){Summary.Text=T("Select an existing completed output.","완료된 출력 파일을 선택하세요.");return;}
+        if(Queue.SelectedItem is not BatchWorkspaceRow r||r.State!="Complete"||!System.IO.File.Exists(r.Output)){Summary.Text=T("Select an existing completed output.","완료된 출력 파일을 선택하세요.");return;}
         try{System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(System.IO.Path.GetDirectoryName(r.Output)!){UseShellExecute=true});}
         catch(Exception ex){Summary.Text=ex.Message;}
     }
     private void OnCopy(object sender,RoutedEventArgs e)
     {
-        if(Queue.SelectedItem is not Row r)return;
+        if(Queue.SelectedItem is not BatchWorkspaceRow r)return;
         try{Clipboard.SetText($"{r.Paths}\n{r.DisplayState}\n{r.DisplayDetail}");Summary.Text=T("Selected job details copied.","선택한 작업의 상세 정보를 복사했습니다.");}
         catch(Exception ex){Summary.Text=ex.Message;}
     }
     private void OnCopyPerformance(object sender,RoutedEventArgs e)
     {
-        if(Queue.SelectedItem is not Row {State:"Complete",PerformanceEvidence:string evidence})return;
+        if(Queue.SelectedItem is not BatchWorkspaceRow {State:"Complete",PerformanceEvidence:string evidence})return;
         try{Clipboard.SetText(evidence);Summary.Text=T("Path-free performance details copied. Review before sharing.","파일 경로 없는 성능 기록을 복사했습니다. 공유 전 확인하세요.");}
         catch(Exception ex){Summary.Text=ex.Message;}
     }
@@ -358,7 +314,7 @@ public partial class BatchWindow:Window
     private void OnHardwareSettings(object sender,System.Windows.Controls.SelectionChangedEventArgs e){if(initialized)UpdateSelection();}
     private void OnHardwareToggle(object sender,RoutedEventArgs e){if(initialized)UpdateSelection();}
     private static bool FastDevice(string? backend)=>backend is not null&&(backend.EndsWith("_nvenc",StringComparison.Ordinal)||backend.EndsWith("_qsv",StringComparison.Ordinal));
-    private string? HardwareProblem(string? backend,bool resident,bool fast,Row[] ready)
+    private string? HardwareProblem(string? backend,bool resident,bool fast,BatchWorkspaceRow[] ready)
     {
         if(backend is null||!EncoderDiagnostics.HardwareCandidates.Contains(backend))return T("Select an explicit GPU backend.","GPU 장치를 직접 선택하세요.");
         if((ThreadsBox.SelectedItem as ThreadChoice)?.Count is not null)return T("Open resource settings and set threads to Auto.","자원 설정을 열고 스레드를 자동으로 바꾸세요.");
@@ -456,7 +412,7 @@ public partial class BatchWindow:Window
     private void OnQueueDown(object sender,RoutedEventArgs e)=>MoveReady(1);
     private void MoveReady(int direction)
     {
-        if(current is not null||Queue.SelectedItem is not Row row||row.State!="Ready")return;
+        if(current is not null||Queue.SelectedItem is not BatchWorkspaceRow row||row.State!="Ready")return;
         var ready=rows.Where(r=>r.State=="Ready").ToArray();
         int index=Array.IndexOf(ready,row),target=direction==-2?0:index+direction;
         if(index<0||target<0||target>=ready.Length||target==index)return;
@@ -467,7 +423,7 @@ public partial class BatchWindow:Window
     }
     private void UpdateSelection()
     {
-        var row=Queue.SelectedItem as Row;
+        var row=Queue.SelectedItem as BatchWorkspaceRow;
         bool idle=current is null;
         RefreshCancelAction();
         ClearCompletedButton.IsEnabled = idle && rows.Any(row => row.State == "Complete");
@@ -508,8 +464,8 @@ public partial class BatchWindow:Window
         CopyPerformanceButton.IsEnabled=row?.State=="Complete"&&row.PerformanceEvidence is not null;
     }
     private string ToolScope(int parallel)=>tools!.Ffmpeg+"|"+tools.Ffprobe+"|parallel="+parallel;
-    private static string OutputScope(Row row,string toolScope)=>toolScope+"|volume="+(System.IO.Path.GetPathRoot(row.Output)??"").ToUpperInvariant();
-    private DurationRange? Reference(Row row,int? threads,string toolScope)
+    private static string OutputScope(BatchWorkspaceRow row,string toolScope)=>toolScope+"|volume="+(System.IO.Path.GetPathRoot(row.Output)??"").ToUpperInvariant();
+    private DurationRange? Reference(BatchWorkspaceRow row,int? threads,string toolScope)
     {
         if(row.Media is not MediaInfo m||row.Plan is not Plan p||row.Stamp is not SourceStamp stamp||string.IsNullOrWhiteSpace(row.Output))return null;
         string key=OutputScope(row,toolScope);
@@ -574,7 +530,7 @@ public partial class BatchWindow:Window
     }
     private void RefreshBatchProgress()
     {
-        if(activeRun is not Row[] run)return;
+        if(activeRun is not BatchWorkspaceRow[] run)return;
         foreach(var row in run)
         {
             if(row.Phase==JobPhase.Validating&&row.VerificationStartedAt is TimeSpan started)
@@ -629,7 +585,7 @@ public partial class BatchWindow:Window
         }
         UpdateSummary();
     }
-    private static async Task AnalyzeRowAsync(Row row, Toolchain toolchain, CancellationToken ct)
+    private static async Task AnalyzeRowAsync(BatchWorkspaceRow row, Toolchain toolchain, CancellationToken ct)
     {
         ct.ThrowIfCancellationRequested();
         var inspection = await SourceInspector.InspectAsync(toolchain.Ffprobe, row.Input, ct);
@@ -656,7 +612,7 @@ public partial class BatchWindow:Window
                 cts.Token.ThrowIfCancellationRequested();
                 var path=System.IO.Path.GetFullPath(raw);
                 if(rows.Any(r=>string.Equals(r.Input,path,StringComparison.OrdinalIgnoreCase)))continue;
-                var row=new Row(path,korean);rows.Add(row);
+                var row=new BatchWorkspaceRow(path,korean);rows.Add(row);
                 try
                 {
                     await AnalyzeRowAsync(row, tools, cts.Token);
@@ -692,7 +648,7 @@ public partial class BatchWindow:Window
 
     private void OnCancelSelected(object sender,RoutedEventArgs e)
     {
-        if(current is null||current.IsCancellationRequested||Queue.SelectedItem is not Row row||
+        if(current is null||current.IsCancellationRequested||Queue.SelectedItem is not BatchWorkspaceRow row||
             activeRun?.Contains(row)!=true||row.JobCancellation is not {IsCancellationRequested:false}||
             JobPhaseRules.IsSettled(row.Phase))
             return;
@@ -767,20 +723,20 @@ public partial class BatchWindow:Window
         if(current is not null||tools is null)return;
         var ready=rows.Where(r=>r.State=="Ready"&&r.Plan is not null).ToArray();
         if(ready.Length==0)return;
+        if(ready.Any(r=>r.Media is null||r.Stamp is null||string.IsNullOrWhiteSpace(r.Output)||r.JobCancellation is not null))
+        {
+            Summary.Text=T("A ready row is missing its source or plan snapshot. Reanalyze before starting.",
+                "준비된 영상의 원본 또는 계획 정보가 없습니다. 다시 분석한 후 시작하세요.");
+            return;
+        }
         if(backend is not null&&HardwareProblem(backend,resident,fast,ready) is string problem){BatchHardwareStatus.Text=problem;return;}
         int parallel=backend is null?(int)ParallelBox.SelectedItem:overlap?2:1;
         var totalThreads=(ThreadsBox.SelectedItem as ThreadChoice)?.Count;
         int? effectiveThreads;
         try{effectiveThreads=ThreadBudget.PerJob(totalThreads,parallel);}catch(ArgumentException ex){Summary.Text=ex.Message;return;}
         using var cts=new CancellationTokenSource();current=cts;
-        foreach(var r in ready)
-        {
-            r.JobCancellation?.Dispose();
-            r.JobCancellation=new CancellationTokenSource();
-            r.DeviceRequest=backend is null?null:backend+(resident?" · resident":autoResident?" · auto path":"")+(fast?(backend.EndsWith("_qsv",StringComparison.Ordinal)?" · veryfast":" · p1"):" · default");
-            r.State="Queued";r.Detail="";r.Report=null;r.Eta=new EncodingEta(r.Media?.Seconds);r.Remaining=null;r.Rate=null;r.Verification=null;r.VideoFramesCompared=null;r.VerificationStartedAt=null;r.VerificationElapsed=TimeSpan.Zero;r.PerformanceEvidence=null;r.AdmittedAt=null;r.Refresh();
-        }
-        var jobs=ready.Select(r=>new BatchJob(r.Input,r.Output,r.Plan!,r.Stamp,r.JobCancellation!.Token)).ToArray();
+        string? requestedDevice=backend is null?null:backend+(resident?" · resident":autoResident?" · auto path":"")+(fast?(backend.EndsWith("_qsv",StringComparison.Ordinal)?" · veryfast":" · p1"):" · default");
+        var jobs=ready.Select(r=>r.BeginRun(requestedDevice)).ToArray();
         lastRun = null;
         activeRun=ready;activeParallel=parallel;activeThreads=effectiveThreads;activeHardware=backend is not null;activeAcceleratedVerification=acceleratedVerification;
         activeToolKey=ToolScope(parallel);
@@ -828,13 +784,8 @@ public partial class BatchWindow:Window
         catch(Exception ex){MessageBox.Show(this,ex.Message,"VANTA");}
         finally
         {
-            foreach(var r in ready.Where(r=>JobPhaseRules.IsUnfinishedRun(r.Phase)))
-            {r.State=cts.IsCancellationRequested||r.JobCancellation?.IsCancellationRequested==true?"Canceled":"Failed";r.Refresh();}
             foreach(var r in ready)
-            {
-                r.JobCancellation?.Dispose();r.JobCancellation=null;
-                r.Eta=null;r.Remaining=null;r.Rate=null;r.Verification=null;r.VideoFramesCompared=null;r.VerificationStartedAt=null;r.VerificationElapsed=TimeSpan.Zero;r.AdmittedAt=null;r.Refresh();
-            }
+                r.EndRun(cts.IsCancellationRequested);
             batchTimer.Stop();
             batchClock.Stop();
             var runTotals = BatchTotals.From(ready.Where(r => r.State == "Complete" && r.Report is not null).Select(r => r.Report!));
