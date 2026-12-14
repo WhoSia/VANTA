@@ -547,6 +547,29 @@ internal static class DesktopSmoke
                 Get<Button>(reopened,"CancelButton").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                 await canceledPreview;
                 Check(!File.Exists(Path.Combine(root,"preview cancel_vanta.mp4"))&&!Directory.EnumerateFileSystemEntries(root,".vanta-*").Any(),"Canceled preview leaves no staged output");
+
+                // Exercise the actual selected-row WPF action, not only the Core token.
+                var keepSource = Path.Combine(root, "individual keep.mp4");
+                var stopSource = Path.Combine(root, "individual stop.mp4");
+                File.Copy(source, keepSource);
+                File.Copy(source, stopSource);
+                Get<ComboBox>(reopened, "ParallelBox").SelectedItem = 1;
+                await reopened.AddAsync([keepSource, stopSource]);
+                var selectedQueue = Get<DataGrid>(reopened, "Queue");
+                selectedQueue.SelectedIndex = selectedQueue.Items.Count - 1;
+                var selectedCancel = Get<Button>(reopened, "CancelSelectedButton");
+                var individualRun = reopened.StartAsync();
+                Check(selectedCancel.IsEnabled, "Admitted queued row enables individual cancellation");
+                selectedCancel.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                Check(!selectedCancel.IsEnabled && Get<TextBlock>(reopened, "SelectedVideoText").Text.Contains("정리 중") &&
+                    Get<TextBlock>(reopened, "BatchEtaText").Text.Contains("전체 ETA 미정"),
+                    "Individual cancel acknowledges cleanup and withholds queue ETA");
+                await individualRun;
+                Check(File.Exists(Path.Combine(root, "individual keep_vanta.mp4")) &&
+                    !File.Exists(Path.Combine(root, "individual stop_vanta.mp4")) &&
+                    !Directory.EnumerateFileSystemEntries(root, ".vanta-*").Any() &&
+                    Get<TextBlock>(reopened, "Summary").Text.Contains("최근 실행: 완료 1/2 · 실패 0 · 취소 1") &&
+                    !selectedCancel.IsEnabled, "Selected row cancels while sibling completes in WPF");
             }
             finally{reopened.Close();}
             File.Delete(output);

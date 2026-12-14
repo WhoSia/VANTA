@@ -606,10 +606,11 @@ public partial class BatchWindow:Window
         if(activeAcceleratedVerification){BatchEtaText.Text=T("Preview queue ETA unknown · standard references excluded","가속 검증 전체 ETA 미정 · 일반 압축 참고값 미적용");return;}
         if(run.Length>100){BatchEtaText.Text=T("Queue ETA unknown · large queue","전체 ETA 미정 · 대규모 대기열");return;}
         var active=new List<DurationRange?>();var queued=new List<DurationRange?>();
-        var pending=run.Where(r=>!JobPhaseRules.IsSettled(r.Phase)&&r.Phase!=JobPhase.Canceling).ToArray();
-        if(pending.Length==0&&run.Any(r=>r.Phase==JobPhase.Canceling))
-        {BatchEtaText.Text=T("Waiting for selected-job cleanup…","선택한 작업의 정리를 기다리는 중…");return;}
-        foreach(var r in pending)
+        // Cancellation cleanup may still occupy a worker or encoder/validator
+        // permit. Do not predict the queue as if that resource were already free.
+        if(run.Any(r=>r.Phase==JobPhase.Canceling))
+        {BatchEtaText.Text=T("Selected-job cleanup · queue ETA unknown","선택 영상 정리 중 · 전체 ETA 미정");return;}
+        foreach(var r in run.Where(r=>!JobPhaseRules.IsSettled(r.Phase)))
         {
             DurationRange? reference=Reference(r,activeThreads,activeToolKey);
             if(r.AdmittedAt is TimeSpan start)active.Add(QueueTiming.Remaining(reference,batchClock.Elapsed-start));
@@ -708,6 +709,7 @@ public partial class BatchWindow:Window
             JobPhaseRules.IsSettled(row.Phase))
             return;
         row.JobCancellation.Cancel();
+        row.Eta=null;row.Remaining=null;row.Rate=null;
         row.State="Canceling";
         row.Detail=T("Canceling this video. Other jobs continue.","선택한 영상만 취소 중입니다. 다른 작업은 계속됩니다.");
         row.Refresh();
@@ -801,10 +803,12 @@ public partial class BatchWindow:Window
             await StopAutoGpuAsync();
             // RunAsync handles pre-cancel and returns terminal results for every queued row.
             // Synchronous dispatch preserves order and prevents stale callbacks after completion.
-            void ApplyUpdate(BatchUpdate x)
+            void ApplyUpdate(BatchUpdate x, bool authoritativeTerminal = false)
             {
                 var r=ready[x.Index];
-                if(r.JobCancellation?.IsCancellationRequested==true&&x.Phase is not (JobPhase.Canceled or JobPhase.Complete or JobPhase.Failed))
+                if (!BatchRunUpdatePolicy.Accept(r.Phase, x,
+                    cts.IsCancellationRequested || r.JobCancellation?.IsCancellationRequested == true,
+                    authoritativeTerminal))
                     return;
                 if(x.Phase==JobPhase.Preparing&&r.AdmittedAt is null)r.AdmittedAt=batchClock.Elapsed;
                 if(x.Phase==JobPhase.Validating){r.VerificationStartedAt??=batchClock.Elapsed;r.VerificationElapsed=batchClock.Elapsed-r.VerificationStartedAt.Value;}
@@ -830,7 +834,7 @@ public partial class BatchWindow:Window
                 :await BatchEncoder.RunHardwareVerificationPreviewAsync(tools,jobs,backend,progress,cts.Token,overlap,resident,fast,autoResident)
                 :backend is null?await BatchEncoder.RunAsync(tools,jobs,parallel,progress,cts.Token,totalEncoderThreads:totalThreads)
                 :await BatchEncoder.RunHardwareTrialAsync(tools,jobs,backend,progress,cts.Token,overlap,resident,fast,autoResident);
-            foreach(var result in terminal)ApplyUpdate(result);
+            foreach(var result in terminal)ApplyUpdate(result, authoritativeTerminal: true);
         }
         catch(OperationCanceledException){}
         catch(Exception ex){MessageBox.Show(this,ex.Message,"VANTA");}
