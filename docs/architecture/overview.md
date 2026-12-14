@@ -1,6 +1,6 @@
 # VANTA architecture overview
 
-Status: current architecture map and incremental design target, reviewed 2026-12-14 KST. Source of truth is the code at the exact commit referenced by the current Windows CI; this document is explanatory and does not grant permission to bypass the engineering contract in `AGENTS.md`, `ENGINEERING_STANDARD.md` or `DEVELOPMENT_LOOP.md`.
+Status: current architecture map and incremental design target, reviewed 2026-12-14 KST. Candidate source map: 7e28882 (execution boundary 5745354). Windows CI 49207581112 and 49207871981 are pending or running at this checkpoint. Last fully verified package: 7d04c87; this document is explanatory and does not grant permission to bypass the engineering contract in `AGENTS.md`, `ENGINEERING_STANDARD.md` or `DEVELOPMENT_LOOP.md`.
 
 ## What the supplied diagram gets right — and what it obscures
 
@@ -15,7 +15,7 @@ The major responsibilities are correctly identified: desktop intake and planning
 Two details in the supplied diagram need updating:
 
 1. The default product is already a **single list-first workspace**: `App.CreateWorkspace` opens `BatchWindow` for one or many videos. `MainWindow` remains a legacy single-video compatibility path (including its old route into a batch window), not an equal second primary workspace.
-2. The diagram shows a broad fan-out from the desktop windows into Core. That reflects current orchestration, but it is also the next maintainability problem: the WPF windows still own substantial workflow state, command routing, cancellation, ETA and result projection. `BatchWindow.xaml.cs` is 830 lines and `MainWindow.xaml.cs` is 710 lines. The goal is not to split them by line count; it is to move cohesive, testable use-case/state responsibilities out of the windows.
+2. The diagram shows a broad fan-out from the desktop windows into Core. That reflects current orchestration, but it is also the next maintainability problem: the WPF windows still own substantial workflow state, command routing, cancellation, ETA and result projection. Both windows remain substantial code-behind files. The goal is not to split them by line count; it is to move cohesive, testable use-case/state responsibilities out of the windows.
 
 ## Current topology
 
@@ -39,7 +39,10 @@ flowchart TB
 
     subgraph EX[Execution]
         B[BatchEncoder\nqueue snapshot and bounded admission]
-        E[Encoder transaction]
+        ADP[Legacy entrypoints / validated adapters]
+        REQ[EncodeExecutionRequest\ncontinuous CPU / segmented CPU / hardware]
+        VP[VerificationRequest]
+        E[Encoder transaction\nsource lease + scratch + verify + commit]
         X[IEncodeExecution\ncontinuous or experimental segmented]
         PR[ProcessRunner]
         F[FFmpeg]
@@ -51,6 +54,7 @@ flowchart TB
         FP[FFprobe]
         ST[OutputStaging\ntemporary candidate and non-overwrite commit]
         R[EncodeReport / BatchUpdate]
+        UP[BatchRunUpdatePolicy\nprogress projection / terminal reconciliation]
     end
 
     U --> W
@@ -69,8 +73,12 @@ flowchart TB
     L --> GU
     GU --> F
     W --> B
-    B --> E
-    L --> E
+    B --> ADP
+    L --> ADP
+    ADP --> REQ
+    ADP --> VP
+    REQ --> E
+    VP --> E
     E --> ST
     E --> X
     X --> PR
@@ -82,7 +90,8 @@ flowchart TB
     TL --> F
     ST --> O[Published MP4]
     E --> R
-    R --> W
+    R --> UP
+    UP --> W
     R --> L
 
     subgraph RS[Research only — not a production route]
@@ -115,12 +124,24 @@ The old progress surface carries a string for display (for example, `Encoding 12
 
 `JobPhase` and `JobPhaseRules` now provide one shared semantic projection for single and batch progress. `EncodeProgress` and `BatchUpdate` expose the typed phase; both workspaces use it for lifecycle decisions. The original stage string remains the display/compatibility payload.
 
-This is an incremental boundary, **not yet a complete state machine**: it does not enforce legal transitions, and the row view model still stores its compatibility state string. Unknown or localized display text maps to `Unknown`, never to an inferred state. The next safe step is a transition table with explicit terminal reconciliation tests, not an immediate rewrite of every row state.
+This is an incremental boundary, **not yet a complete state machine**. The row view model still stores its compatibility state string; the batch-run projection now has the monotonicity and terminal reconciliation rules described below. Unrecognized strings generally map to `Unknown`; the legacy encoding-prefix classifier still needs a narrower protocol.
 
 
 ### Per-video cancellation
 
 The primary list workspace now gives each admitted row its own cancellation token, linked to the batch-wide token. A user can cancel one queued or running video while sibling jobs continue. The row enters `Canceling` while cleanup is pending; stale progress events cannot overwrite that state. Terminal `Complete`, `Failed` or `Canceled` outcomes still win, so an output already committed is never mislabeled as canceled. The batch-wide cancel remains a separate action. The Core integration test cancels one active encode and requires its sibling to finish, the canceled output to remain unpublished, and the source and staging directory to remain intact. Exact Windows CI [49145250827](https://github.com/WhoSia/VANTA/actions/runs/49145250827) passed the build, WPF control smoke, real-media workflow, FFmpeg integration and package gates. The integration test cancels one active job, verifies its sibling completes, checks no final/staging output leaks, and confirms the source hash is unchanged.
+
+### Validated execution request (candidate 5745354)
+
+The legacy Encoder entrypoints and their research flags remain callable. The adapter constructs one route object before entering the transaction: `ContinuousCpu`, `SegmentedCpu`, or `Hardware`. Hardware input-path intent is explicit: CPU decode, required resident, or automatic qualification. The request carries no GPU-only options into a CPU route, and vice versa. The existing cross-domain verification and media restrictions remain at their respective boundaries.
+
+`Encoder.EncodePreparedAsync` uses the route to create the execution strategy. It still owns the source read lease, scratch reservation, staging, strict verification and publication. Invalid split geometry is now rejected before source inspection; continuous calls still ignore unused segment counts for compatibility. The command test exercises seven independently specified argv arrays via the typed route, plus 1,360 split geometry combinations and GPU/CRF/motion contradictions. The exact Windows integration gate has not completed at this checkpoint.
+
+### Batch-run update projection (candidate 7e28882)
+
+`BatchRunUpdatePolicy` distinguishes advisory notifications from the terminal result returned by the coordinator. The actual WPF callback uses the policy. Nonterminal updates can skip optional stages or repeat the current stage, but cannot go backwards, reopen a terminal row, or overwrite a canceling row. Terminal completion requires an EncodeReport; a failed or canceled result cannot carry one. Returned terminal outcomes remain authoritative, including a completion that won a race with cancellation.
+
+Cancellation cleanup can still occupy a resource permit. Ordinary queue ETA is withheld while selected-job cleanup remains pending, rather than assuming that the canceled job has released its worker. The candidate adds 162 progress/cancel combinations, terminal counterexamples, and a real WPF selected-row click test with one worker and two new media sources. The idle editing and retry rules are not migrated to a new state machine yet.
 
 ## What must remain separate
 
@@ -139,11 +160,11 @@ The current transaction and verification boundaries are more valuable than cosme
 
 | Priority | Change | Why it matters | Gate |
 |---|---|---|---|
-| P1 | Typed batch transition policy | Prevent illegal or contradictory UI lifecycle states; centralize terminal reconciliation | Positive, invalid, cancel, failure, observer-fault and terminal-result tests |
-| P1 | Typed encode execution request | Replace the research encoder's long boolean parameter surface with explicit continuous, segmented and hardware request variants | Preserve old entrypoints as validated adapters; compare argv and reports |
-| P1 | Extract batch workspace state/controller incrementally | Reduce the 830-line window's ownership of queue rules, state transitions and execution coordination | Pure tests; unchanged actual WPF workflow and queue semantics |
+| P1 | Batch lifecycle candidate verification | Confirm actual UI and terminal reconciliation; later model idle editing/retry independently | Windows integration and routed selected-cancel test |
+| P1 | Typed execution candidate verification | Validate continuous, segmented and hardware adapter behavior | Exact argv and actual media CI; no new physical GPU claim |
+| P1 | Extract batch workspace state/controller incrementally | Reduce the window's ownership of queue rules, state transitions and execution coordination | Pure tests; unchanged actual WPF workflow and queue semantics |
 | P1 | Shared job detail/progress projection | Avoid single/batch divergence in ETA wording, verification stages, size estimates and final result interpretation | Both workspace paths tested against the same phase/result fixtures |
-| P2 | Resource-observation contract | Measure encoder, verifier, process CPU/RSS and disk contention before changing admission | Windows paired real-media runs; missing metrics reported as unknown |
+| P2 | Resource-observation contract | Extend existing research-only ProcessResourceTrace (direct-child CPU/RSS) with contention evidence before changing admission | Windows paired real-media runs; missing metrics reported as unknown |
 | P2 | Queue-order recommendation, not auto-reorder | Show a predicted makespan and per-job completion tradeoff while preserving user order by default | Held-out stage estimates, measured paired queues, explicit user confirmation |
 | P2 | Result evidence inspector | Make source, chosen route, actual output size, timeline/audio/decode checks and failure reason understandable | Evidence remains path-free and cannot affect publication |
 
@@ -172,7 +193,8 @@ Keep the list as the navigation surface. Do not bury common actions in advanced 
 ## Incremental implementation sequence
 
 - Completed in this increment: shared source inspection boundary; typed job-phase projection across single and batch progress; isolated per-video cancellation with Windows FFmpeg integration and package verification.
-- Next: add `BatchJobState` transition rules without changing the public progress payload; test every allowed and forbidden transition.
+- Candidate: validated execution request and monotone batch-run projection with real WPF click regression. Check exact CI before changing the verified package pointer.
+- Next: separate idle row/retry state from the active-run projection; narrow display-string parsing and extract a testable selected-job presentation model.
 - Then: extract the batch row/state projection from `BatchWindow` into a WPF-independent model. Keep file dialogs, clipboard, dispatcher and localization in the window.
 - Only after the batch model has a stable contract: consider a small workspace application coordinator shared by the primary and legacy routes. Do not introduce a new project solely to satisfy a diagram.
 - In parallel: gather resource and queue evidence. Keep research-only algorithms disconnected until real evidence passes the promotion gate.
@@ -186,7 +208,8 @@ Subjective 0–1 assessments; axes are independent and must not be summed.
 | Shared source inspection | .80 | .95 | .95 | .98 |
 | Typed phase projection | .75 | .90 | .92 | .95 |
 | Per-video cancellation | .90 | .95 | .96 | .90 |
-| Batch transition model | .85 | .60 | .90 | .85 |
+| Typed execution request candidate | .80 | .65 | .92 | .85 |
+| Batch-run projection candidate | .85 | .65 | .90 | .85 |
 | Batch workspace controller extraction | .80 | .55 | .88 | .72 |
 | Resource-observed queue policy | .90 | .30 | .85 | .65 |
 | User-confirmed queue recommendation | .80 | .35 | .90 | .78 |
