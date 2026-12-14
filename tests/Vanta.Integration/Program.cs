@@ -145,6 +145,7 @@ try
 {
     VerificationPolicyScreen.Run();
     ContinuousCommandScreen.Run();
+    ExecutionRequestScreen.Run();
     OutputStagingScreen.Run(root);
     await BoundedTextScreen.RunAsync();
     var resolved=await Toolchain.DiscoverAsync(ct);

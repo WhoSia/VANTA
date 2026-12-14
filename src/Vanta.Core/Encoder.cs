@@ -45,11 +45,6 @@ public static class Encoder
     internal static async Task<EncodeReport> EncodeResearchAsync(string ffmpeg,string ffprobe,string input,string output,Plan plan,CancellationToken ct=default,IProgress<EncodeProgress>? progress=null,bool experimentalSplit=false,int? encoderThreads=null,SourceStamp? expectedSource=null,int splitSegments=2,int splitWorkers=2,bool parallelAudioHash=false,bool keyframeAligned=false,int? researchCrf=null,bool longestFirst=false,bool fusedAudioValidation=false,string? researchHardwareEncoder=null,bool parallelDecodeValidation=false,bool singleDecodeValidation=false,bool interleavedAudioValidation=false,SemaphoreSlim? validationGate=null,SourceClockSnapshot? sourceClockSnapshot=null,bool tenBitSdr=false,bool extendedAudioResearch=false,MotionSearchMode motionSearch=MotionSearchMode.Default,bool interleavedFallback=false,bool gpuResident=false,bool fastHardware=false,int? qsvAsyncDepth=null,ValidationLease? encodeLease=null,bool autoResident=false,bool autoCombinedValidation=false,VerificationRequest? qualifiedHardwareVerification=null)
     {
         var clock=Stopwatch.StartNew();
-        var mark=TimeSpan.Zero;
-        TimeSpan Lap()
-        {
-            var now=clock.Elapsed;var elapsed=now-mark;mark=now;return elapsed;
-        }
         ct.ThrowIfCancellationRequested();
         progress = AdvisoryProgress<EncodeProgress>.Wrap(progress);
         if(autoResident&&(researchHardwareEncoder is null||gpuResident||qsvAsyncDepth.HasValue))throw new ArgumentException("Automatic GPU path requires an explicit backend without a forced resident path or depth.");
@@ -60,13 +55,34 @@ public static class Encoder
         if(motionSearch!=MotionSearchMode.Default&&(plan.Codec!="libx264"||plan.Preset!="veryfast"||experimentalSplit||researchCrf.HasValue||researchHardwareEncoder is not null||tenBitSdr||parallelDecodeValidation||singleDecodeValidation||fusedAudioValidation||parallelAudioHash||interleavedAudioValidation||extendedAudioResearch))
             throw new ArgumentException("Motion search research requires ordinary continuous H.264 veryfast ABR and baseline validation.");
         var verificationRequest=qualifiedHardwareVerification??VerificationRequest.FromLegacy(autoCombinedValidation,singleDecodeValidation,parallelDecodeValidation,interleavedAudioValidation,interleavedFallback,fusedAudioValidation,parallelAudioHash,experimentalSplit||researchHardwareEncoder is not null,sourceClockSnapshot is not null);
-        HardwareEncoderPolicy.ValidateAsyncDepth(researchHardwareEncoder,gpuResident,qsvAsyncDepth);
-        if(gpuResident)HardwareEncoderPolicy.ValidateResident(researchHardwareEncoder??"");
-        if(fastHardware)HardwareEncoderPolicy.ValidateFast(researchHardwareEncoder??"",true);
-        if(researchHardwareEncoder is not null)HardwareEncoderPolicy.Validate(researchHardwareEncoder,plan,experimentalSplit,researchCrf,encoderThreads);
-        ThreadBudget.ValidateEncoder(encoderThreads,experimentalSplit&&splitSegments==2&&splitWorkers==2);
-        if(researchCrf is int crf&&(crf<0||crf>51||plan.Codec!="libx264"))throw new ArgumentException("Research CRF requires H.264 and a value from 0 to 51.");
-        if((keyframeAligned||longestFirst)&&!experimentalSplit)throw new ArgumentException("Research partition or scheduling requires segmented mode.");
+        var executionRequest = EncodeExecutionRequest.FromLegacy(plan, split: experimentalSplit,
+            threads: encoderThreads, crf: researchCrf, segments: splitSegments, workers: splitWorkers,
+            keyframeAligned: keyframeAligned, longestFirst: longestFirst, motionSearch: motionSearch,
+            backend: researchHardwareEncoder, resident: gpuResident, fast: fastHardware,
+            asyncDepth: qsvAsyncDepth, autoResident: autoResident);
+        return await EncodePreparedAsync(ffmpeg, ffprobe, input, output, plan, executionRequest,
+            verificationRequest, expectedSource, sourceClockSnapshot, tenBitSdr, extendedAudioResearch,
+            validationGate, encodeLease, progress, ct, clock);
+    }
+
+    private static async Task<EncodeReport> EncodePreparedAsync(string ffmpeg, string ffprobe,
+        string input, string output, Plan plan, EncodeExecutionRequest request, VerificationRequest verificationRequest,
+        SourceStamp? expectedSource, SourceClockSnapshot? sourceClockSnapshot, bool tenBitSdr,
+        bool extendedAudioResearch, SemaphoreSlim? validationGate, ValidationLease? encodeLease,
+        IProgress<EncodeProgress>? progress, CancellationToken ct, Stopwatch clock)
+    {
+        var mark = TimeSpan.Zero;
+        TimeSpan Lap()
+        {
+            var now = clock.Elapsed;
+            var elapsed = now - mark;
+            mark = now;
+            return elapsed;
+        }
+        ct.ThrowIfCancellationRequested();
+        var hardware = request as EncodeExecutionRequest.Hardware;
+        bool experimentalSplit = request is EncodeExecutionRequest.SegmentedCpu;
+        bool gpuResident = hardware?.InputPath == HardwareInputPath.RequiredResident;
         input=Path.GetFullPath(input); output=Path.GetFullPath(output);
         if(string.Equals(input,output,StringComparison.OrdinalIgnoreCase)||File.Exists(output)) throw new IOException("Output must be a new file");
         if(!string.Equals(Path.GetExtension(output),".mp4",StringComparison.OrdinalIgnoreCase)) throw new ArgumentException("Only MP4 is supported in this prototype");
@@ -81,20 +97,20 @@ public static class Encoder
         if(!details.Supported) throw new NotSupportedException(details.Reason);
         var source=details.Info;
         if(gpuResident&&(source.Codec is not ("h264" or "hevc")||details.PixelFormat!="yuv420p"))throw new NotSupportedException("Resident trial requires 8-bit 4:2:0 AVC/HEVC input.");
-        if(tenBitSdr&&(details.PixelFormat!="yuv420p10le"||plan.Codec!="libx265"||experimentalSplit||researchHardwareEncoder is not null||plan.Height!=source.Height))
+        if(tenBitSdr&&(details.PixelFormat!="yuv420p10le"||plan.Codec!="libx265"||experimentalSplit||hardware is not null||plan.Height!=source.Height))
             throw new NotSupportedException("10-bit SDR research requires full-resolution continuous software HEVC.");
         bool extendedAudio=details.Audio.Any(a=>a.Codec!="aac");
         if(extendedAudio&&experimentalSplit)throw new NotSupportedException("Extended audio copy requires continuous encoding.");
         var verification=VerificationPolicy.Resolve(verificationRequest,extendedAudio,source.AudioTracks);
         PlanRules.Validate(plan,source);
         string? residentCheck=null;TimeSpan residentQualification=TimeSpan.Zero;
-        if(autoResident)
+        if(hardware?.InputPath == HardwareInputPath.Automatic)
         {
             var probeClock=Stopwatch.StartNew();
             progress?.Report(new("Checking GPU path",null));
             // The source is already inspected and leased. Reuse the exact metadata,
             // rather than starting another probe and reopening the source.
-            residentCheck=await ResidentQualification.CheckPreparedAsync(ffmpeg,ffprobe,input,details,plan,researchHardwareEncoder!,stamp,fastHardware,ct);
+            residentCheck=await ResidentQualification.CheckPreparedAsync(ffmpeg,ffprobe,input,details,plan,hardware.Backend,stamp,hardware.Fast,ct);
             ct.ThrowIfCancellationRequested();stamp.RequireUnchanged(input);
             gpuResident=residentCheck=="Sample passed";
             residentQualification=probeClock.Elapsed;
@@ -102,19 +118,24 @@ public static class Encoder
         }
         var dir=Path.GetDirectoryName(output)!;
         // ABR estimate only; CRF research has no bitrate-derived size contract.
-        using var reservation=researchCrf.HasValue?null:ScratchBudget.Shared.Reserve(dir,plan.EstimateBytes(source),experimentalSplit);
+        using var reservation=request.ResearchCrf.HasValue?null:ScratchBudget.Shared.Reserve(dir,plan.EstimateBytes(source),experimentalSplit);
         using var staging=new OutputStaging(output);
         var temp=staging.Path;
-        var command=researchHardwareEncoder is null
-            ?ContinuousEncodeCommand.Software(input,plan,source.Height,encoderThreads,researchCrf,motionSearch,tenBitSdr)
-            :ContinuousEncodeCommand.Hardware(input,plan,source.Codec,source.Height,researchHardwareEncoder,gpuResident,fastHardware,qsvAsyncDepth);
+        IEncodeExecution execution = request switch
+        {
+            EncodeExecutionRequest.ContinuousCpu cpu => new ContinuousExecution(ffmpeg,
+                cpu.Command(input, plan, source.Height, tenBitSdr), source.Seconds),
+            EncodeExecutionRequest.SegmentedCpu split => new SegmentedExecution(ffmpeg, ffprobe, input,
+                details, plan, split.EncoderThreads, split.Segments, split.Workers, split.KeyframeAligned,
+                split.ResearchCrf, split.LongestFirst),
+            EncodeExecutionRequest.Hardware device => new ContinuousExecution(ffmpeg,
+                device.Command(input, plan, source.Codec, source.Height, gpuResident), source.Seconds),
+            _ => throw new InvalidOperationException("Unknown execution request.")
+        };
         var preparation=Lap();
         {
             // x265 stats paths use encoder-specific escaping; keep two-pass disabled until tested.
             if(plan.TwoPass) throw new NotSupportedException("Two-pass encoding is pending Windows path and timing validation");
-            IEncodeExecution execution=experimentalSplit
-                ?new SegmentedExecution(ffmpeg,ffprobe,input,details,plan,encoderThreads,splitSegments,splitWorkers,keyframeAligned,researchCrf,longestFirst)
-                :new ContinuousExecution(ffmpeg,command,source.Seconds);
             await execution.ExecuteAsync(temp,progress,ct);
             var encoding=Lap();
             TimeSpan admissionWait=TimeSpan.Zero;
@@ -130,7 +151,7 @@ public static class Encoder
             VerifyPhase(VerificationPhase.Publishing);
             var bytes=staging.Publish(input,stamp,ct);
             var publication=Lap();
-            var report=new EncodeReport(preparation,encoding,measured.OutputProbe,measured.Timeline,measured.AudioHash,measured.Decode,publication,mark,bytes,source.Bytes){ConcurrentTimelineDecode=measured.Overlap,SingleDecodeValidation=verification.SingleDecode,RequestedEncoderThreads=encoderThreads,InterleavedAudioPeakPending=measured.AudioPending,InterleavedAudioFallbackUsed=verification.InterleavedFallback&&measured.AudioPending is null,ValidationAdmissionWait=admissionWait,AppliedPlan=plan,HardwareEncoder=researchHardwareEncoder,GpuResident=gpuResident,HardwarePreset=researchHardwareEncoder is string device?HardwareEncoderPolicy.FastPreset(device,fastHardware):null,QsvAsyncDepth=qsvAsyncDepth,ResidentQualification=residentCheck,HardwareQualification=residentQualification};
+            var report=new EncodeReport(preparation,encoding,measured.OutputProbe,measured.Timeline,measured.AudioHash,measured.Decode,publication,mark,bytes,source.Bytes){ConcurrentTimelineDecode=measured.Overlap,SingleDecodeValidation=verification.SingleDecode,RequestedEncoderThreads=request.EncoderThreads,InterleavedAudioPeakPending=measured.AudioPending,InterleavedAudioFallbackUsed=verification.InterleavedFallback&&measured.AudioPending is null,ValidationAdmissionWait=admissionWait,AppliedPlan=plan,HardwareEncoder=hardware?.Backend,GpuResident=gpuResident,HardwarePreset=hardware is not null?HardwareEncoderPolicy.FastPreset(hardware.Backend,hardware.Fast):null,QsvAsyncDepth=hardware?.AsyncDepth,ResidentQualification=residentCheck,HardwareQualification=residentQualification};
             // Publication is the commit point. A completion observer cannot turn
             // an already-published verified output into a failed encode.
             progress?.Report(new("Complete",1));
