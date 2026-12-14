@@ -22,7 +22,7 @@ internal sealed class BatchWorkspaceRow(string input,bool korean):INotifyPropert
     public TimeSpan VerificationElapsed {get;set;}
     public string? PerformanceEvidence {get;set;}
     public TimeSpan? AdmittedAt {get;set;}
-    public CancellationTokenSource? JobCancellation {get;set;}
+    public CancellationTokenSource? JobCancellation {get;private set;}
     public string DisplayDetail=>Phase == JobPhase.Encoding?(Remaining is TimeSpan remain?UiLanguage.Text(Korean,"Encoding ETA ≈ ","압축 예상 잔여 ≈ ")+UiLanguage.Duration(remain):UiLanguage.Text(Korean,"Estimating encoding time","압축 예상 시간 계산 중"))+(Rate is double speed?" · "+UiLanguage.Rate(Korean,speed):""):Phase == JobPhase.Validating?UiLanguage.Verification(Korean,Verification)+UiLanguage.ComparedFrames(Korean,VideoFramesCompared)+UiLanguage.Text(Korean," · checking "," · 검증 경과 ")+UiLanguage.Duration(VerificationElapsed)+UiLanguage.Text(Korean," · ETA unknown"," · 잔여 미정"):State=="Ready"?UiLanguage.Text(Korean,ManualPlan is null?"Shared profile; size not guaranteed.":"Individual override; size not guaranteed.",ManualPlan is null?"공통 플랜 · 용량 보장 없음":"개별 설정 · 용량 보장 없음"):State=="Complete"&&Report is EncodeReport r?UiLanguage.Text(Korean,Detail,$"{r.OutputBytes/1e6:F2} MB · 실제 절감률 {1-r.OutputBytes/(double)r.InputBytes:P1} · {r.Total.TotalSeconds:F1}초 (인코딩 {r.Encoding.TotalSeconds:F1}초, 검증 {r.Validation.TotalSeconds:F1}초)")+(r.HardwareEncoder is null?"":" · "+UiLanguage.HardwarePath(Korean,r))+(r.SingleDecodeValidation?UiLanguage.Text(Korean," · combined verification preview"," · 통합 검증 미리보기"):""):Detail;
     public string RowTooltip=>Paths+"\n"+Budget+"\n"+DisplayState+" · "+DisplayDetail;
     public string State {get;set;}="Analyzing";
@@ -40,8 +40,8 @@ internal sealed class BatchWorkspaceRow(string input,bool korean):INotifyPropert
     // row-scoped cancellation lifetime; the window owns the batch token.
     internal void ResetForAnalysis()
     {
-        if (JobCancellation is not null)
-            throw new InvalidOperationException("Cannot replace an admitted source.");
+        if (JobCancellation is not null || Phase == JobPhase.Complete)
+            throw new InvalidOperationException("Cannot replace an admitted or completed source.");
         Media = null;
         Stamp = null;
         ManualPlan = null;
@@ -56,10 +56,12 @@ internal sealed class BatchWorkspaceRow(string input,bool korean):INotifyPropert
         Refresh();
     }
 
+    internal bool CanBeginRun => Phase == JobPhase.Ready && Plan is not null && Media is not null &&
+        Stamp is not null && !string.IsNullOrWhiteSpace(Output) && JobCancellation is null;
+
     internal BatchJob BeginRun(string? requestedDevice)
     {
-        if (Phase != JobPhase.Ready || Plan is null || Media is null ||
-            Stamp is null || string.IsNullOrWhiteSpace(Output) || JobCancellation is not null)
+        if (!CanBeginRun || Plan is not Plan plan || Media is not MediaInfo media || Stamp is not SourceStamp stamp)
             throw new InvalidOperationException("Only a fully prepared row can enter a new run.");
         JobCancellation = new CancellationTokenSource();
         ClearTransientProgress();
@@ -68,13 +70,15 @@ internal sealed class BatchWorkspaceRow(string input,bool korean):INotifyPropert
         Detail = "";
         Report = null;
         PerformanceEvidence = null;
-        Eta = new EncodingEta(Media.Seconds);
+        Eta = new EncodingEta(media.Seconds);
         Refresh();
-        return new BatchJob(Input, Output, Plan, Stamp, JobCancellation.Token);
+        return new BatchJob(Input, Output, plan, stamp, JobCancellation.Token);
     }
 
     internal void EndRun(bool batchCanceled)
     {
+        if (JobCancellation is null)
+            return;
         if (JobPhaseRules.IsUnfinishedRun(Phase))
             State = batchCanceled || JobCancellation?.IsCancellationRequested == true ? "Canceled" : "Failed";
         JobCancellation?.Dispose();

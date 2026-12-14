@@ -42,10 +42,34 @@ internal static class DesktopSmoke
             Check(row.Phase == JobPhase.Canceled && row.JobCancellation is null &&
                 row.Eta is null && row.Media == media && row.ManualPlan == plan,
                 "Row cancellation settles only this row and preserves retry inputs");
-            row.ResetForAnalysis();
-            Check(row.Phase == JobPhase.Analyzing && row.Media is null && row.Stamp is null &&
-                row.Plan is null && row.ManualPlan is null && row.Output == "" &&
-                row.Report is null && row.PerformanceEvidence is null,
+            row.State = "Ready";
+            var retry = row.BeginRun(null);
+            Check(!retry.JobCancellation.IsCancellationRequested && retry.JobCancellation != job.JobCancellation,
+                "Retry creates a fresh cancellation lifetime");
+            var report = new EncodeReport(TimeSpan.Zero, TimeSpan.Zero, TimeSpan.Zero, TimeSpan.Zero,
+                TimeSpan.Zero, TimeSpan.Zero, TimeSpan.Zero, TimeSpan.Zero, 500, 1000);
+            row.Report = report;
+            row.State = "Complete";
+            row.EndRun(batchCanceled: true);
+            Check(row.Phase == JobPhase.Complete && row.Report == report && row.Output == "destination.mp4",
+                "Late batch cancellation preserves a completed report");
+            rejected = false;
+            try { row.ResetForAnalysis(); }
+            catch (InvalidOperationException) { rejected = true; }
+            Check(rejected && row.Report == report, "Completed row rejects direct reanalysis");
+            var failed = new BatchWorkspaceRow("other.mp4", false)
+            {
+                Media = media, Stamp = stamp, Plan = plan, ManualPlan = plan,
+                Output = "other output.mp4", State = "Ready"
+            };
+            failed.BeginRun(null);
+            failed.EndRun(batchCanceled: false);
+            Check(failed.Phase == JobPhase.Failed && failed.JobCancellation is null,
+                "Missing terminal result is reconciled to failure");
+            failed.ResetForAnalysis();
+            Check(failed.Phase == JobPhase.Analyzing && failed.Media is null && failed.Stamp is null &&
+                failed.Plan is null && failed.ManualPlan is null && failed.Output == "" &&
+                failed.Report is null && failed.PerformanceEvidence is null,
                 "Reanalysis discards previous source-specific state");
         }
         finally { File.Delete(file); }

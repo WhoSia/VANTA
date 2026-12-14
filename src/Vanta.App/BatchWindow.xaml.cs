@@ -723,7 +723,7 @@ public partial class BatchWindow:Window
         if(current is not null||tools is null)return;
         var ready=rows.Where(r=>r.State=="Ready"&&r.Plan is not null).ToArray();
         if(ready.Length==0)return;
-        if(ready.Any(r=>r.Media is null||r.Stamp is null||string.IsNullOrWhiteSpace(r.Output)||r.JobCancellation is not null))
+        if(ready.Any(r=>!r.CanBeginRun))
         {
             Summary.Text=T("A ready row is missing its source or plan snapshot. Reanalyze before starting.",
                 "준비된 영상의 원본 또는 계획 정보가 없습니다. 다시 분석한 후 시작하세요.");
@@ -736,14 +736,15 @@ public partial class BatchWindow:Window
         try{effectiveThreads=ThreadBudget.PerJob(totalThreads,parallel);}catch(ArgumentException ex){Summary.Text=ex.Message;return;}
         using var cts=new CancellationTokenSource();current=cts;
         string? requestedDevice=backend is null?null:backend+(resident?" · resident":autoResident?" · auto path":"")+(fast?(backend.EndsWith("_qsv",StringComparison.Ordinal)?" · veryfast":" · p1"):" · default");
-        var jobs=ready.Select(r=>r.BeginRun(requestedDevice)).ToArray();
         lastRun = null;
-        activeRun=ready;activeParallel=parallel;activeThreads=effectiveThreads;activeHardware=backend is not null;activeAcceleratedVerification=acceleratedVerification;
-        activeToolKey=ToolScope(parallel);
-        batchClock.Restart();BatchProgressCard.Visibility=Visibility.Visible;batchTimer.Start();
-        SetBusy(true);RefreshBatchProgress();
+        batchClock.Restart();
         try
         {
+            var jobs=ready.Select(r=>r.BeginRun(requestedDevice)).ToArray();
+            activeRun=ready;activeParallel=parallel;activeThreads=effectiveThreads;activeHardware=backend is not null;activeAcceleratedVerification=acceleratedVerification;
+            activeToolKey=ToolScope(parallel);
+            BatchProgressCard.Visibility=Visibility.Visible;batchTimer.Start();
+            SetBusy(true);RefreshBatchProgress();
             await StopAutoGpuAsync();
             // RunAsync handles pre-cancel and returns terminal results for every queued row.
             // Synchronous dispatch preserves order and prevents stale callbacks after completion.
