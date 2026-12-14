@@ -1,6 +1,6 @@
 # VANTA architecture overview
 
-Status: current architecture map and incremental design target, reviewed 2026-12-14 KST. Candidate source map: 7e28882 (execution boundary 5745354). Windows CI 49207581112 and 49207871981 are pending or running at this checkpoint. Last fully verified package: 7d04c87; this document is explanatory and does not grant permission to bypass the engineering contract in `AGENTS.md`, `ENGINEERING_STANDARD.md` or `DEVELOPMENT_LOOP.md`.
+Status: current architecture map and incremental design target, reviewed 2026-12-15 KST. Verified source: 57eae4a (Windows CI 49372361885). Candidate source map: f69e9b8 (workspace row lifecycle); exact CI pending at this checkpoint. Earlier execution and run-projection Windows CI 49207581112 and 49207871981 passed. Last fully verified package: 57eae4a; this document is explanatory and does not grant permission to bypass the engineering contract in `AGENTS.md`, `ENGINEERING_STANDARD.md` or `DEVELOPMENT_LOOP.md`.
 
 ## What the supplied diagram gets right — and what it obscures
 
@@ -27,6 +27,8 @@ flowchart TB
         W[Primary list-first workspace\nBatchWindow]
         L[Legacy single compatibility\nMainWindow]
         D[Batch plan dialog]
+        WR[BatchWorkspaceRow\nrow admission and cleanup — candidate]
+        SD[SelectedJobDetails\nread-only localized projection]
     end
 
     subgraph AD[Admission and planning]
@@ -60,6 +62,9 @@ flowchart TB
     U --> W
     U -. legacy entry .-> L
     W --> D
+    W --> WR
+    W --> SD
+    WR --> SD
     W --> TI
     L --> TI
     W --> SI
@@ -72,7 +77,8 @@ flowchart TB
     W --> GU
     L --> GU
     GU --> F
-    W --> B
+    WR -->|frozen BatchJob| B
+    W -->|coordinates run| B
     B --> ADP
     L --> ADP
     ADP --> REQ
@@ -92,6 +98,7 @@ flowchart TB
     E --> R
     R --> UP
     UP --> W
+    W -->|applies accepted updates| WR
     R --> L
 
     subgraph RS[Research only — not a production route]
@@ -135,13 +142,21 @@ The primary list workspace now gives each admitted row its own cancellation toke
 
 The legacy Encoder entrypoints and their research flags remain callable. The adapter constructs one route object before entering the transaction: `ContinuousCpu`, `SegmentedCpu`, or `Hardware`. Hardware input-path intent is explicit: CPU decode, required resident, or automatic qualification. The request carries no GPU-only options into a CPU route, and vice versa. The existing cross-domain verification and media restrictions remain at their respective boundaries.
 
-`Encoder.EncodePreparedAsync` uses the route to create the execution strategy. It still owns the source read lease, scratch reservation, staging, strict verification and publication. Invalid split geometry is now rejected before source inspection; continuous calls still ignore unused segment counts for compatibility. The command test exercises seven independently specified argv arrays via the typed route, plus 1,360 split geometry combinations and GPU/CRF/motion contradictions. The exact Windows integration gate has not completed at this checkpoint.
+`Encoder.EncodePreparedAsync` uses the route to create the execution strategy. It still owns the source read lease, scratch reservation, staging, strict verification and publication. Invalid split geometry is now rejected before source inspection; continuous calls still ignore unused segment counts for compatibility. The command test exercises seven independently specified argv arrays via the typed route, plus 1,360 split geometry combinations and GPU/CRF/motion contradictions. The exact Windows integration gate 49207581112 passed.
 
 ### Batch-run update projection (candidate 7e28882)
 
 `BatchRunUpdatePolicy` distinguishes advisory notifications from the terminal result returned by the coordinator. The actual WPF callback uses the policy. Nonterminal updates can skip optional stages or repeat the current stage, but cannot go backwards, reopen a terminal row, or overwrite a canceling row. Terminal completion requires an EncodeReport; a failed or canceled result cannot carry one. Returned terminal outcomes remain authoritative, including a completion that won a race with cancellation.
 
-Cancellation cleanup can still occupy a resource permit. Ordinary queue ETA is withheld while selected-job cleanup remains pending, rather than assuming that the canceled job has released its worker. The candidate adds 162 progress/cancel combinations, terminal counterexamples, and a real WPF selected-row click test with one worker and two new media sources. The idle editing and retry rules are not migrated to a new state machine yet.
+Cancellation cleanup can still occupy a resource permit. Ordinary queue ETA is withheld while selected-job cleanup remains pending, rather than assuming that the canceled job has released its worker. The implementation adds 162 progress/cancel combinations, terminal counterexamples, and a real WPF selected-row click test with one worker and two new media sources. Exact Windows CI 49207871981 passed. The idle editing and retry rules are not migrated to a new state machine yet.
+
+### Workspace row and selected-video projection
+
+The selected-video details projection (57eae4a, exact Windows CI 49372361885 passed) distinguishes planned settings and estimated size from the applied plan, actual CPU/GPU route, completed bytes and verification wall time. Failed and reanalyzed rows cannot display stale completion claims.
+
+The next candidate (0f31013 plus f69e9b8) moves the row view model out of the window and centralizes `CanBeginRun`, `BeginRun`, `EndRun` and `ResetForAnalysis`. It snapshots a complete source stamp and plan into a BatchJob and gives each attempt a fresh token. Incomplete rows are refused before any admission; direct reanalysis of admitted or completed rows is refused; cleanup leaves a completed report intact even if batch cancellation was requested. Admission is inside the existing try/finally boundary. Unadmitted rows are not reconciled as failed. These are application-layer rules, not new publication or verification authority. DesktopSmoke tests cover incomplete admission, canceled/retried rows, successful terminal preservation and missing terminal results. Exact CI is pending.
+
+The model has no Window or Dispatcher dependency, but still uses the existing App localization helper and mutable presentation properties. This is not a complete MVVM or workspace-controller migration. The window retains queue collection ownership, settings, file dialogs, scheduling calls, dispatcher and accepted progress application.
 
 ## What must remain separate
 
@@ -193,8 +208,8 @@ Keep the list as the navigation surface. Do not bury common actions in advanced 
 ## Incremental implementation sequence
 
 - Completed in this increment: shared source inspection boundary; typed job-phase projection across single and batch progress; isolated per-video cancellation with Windows FFmpeg integration and package verification.
-- Candidate: validated execution request and monotone batch-run projection with real WPF click regression. Check exact CI before changing the verified package pointer.
-- Next: separate idle row/retry state from the active-run projection; narrow display-string parsing and extract a testable selected-job presentation model.
+- Verified: validated execution request, monotone batch-run projection, routed per-video cancellation and selected-video details. Candidate: workspace row admission/cleanup extraction; check exact CI before changing the verified package pointer.
+- Next: verify row lifecycle candidate; separate progress application and idle editing policy incrementally; narrow display-string parsing. Keep selected-job presentation projection separate from execution.
 - Then: extract the batch row/state projection from `BatchWindow` into a WPF-independent model. Keep file dialogs, clipboard, dispatcher and localization in the window.
 - Only after the batch model has a stable contract: consider a small workspace application coordinator shared by the primary and legacy routes. Do not introduce a new project solely to satisfy a diagram.
 - In parallel: gather resource and queue evidence. Keep research-only algorithms disconnected until real evidence passes the promotion gate.
