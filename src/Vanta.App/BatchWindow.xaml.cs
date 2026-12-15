@@ -748,30 +748,39 @@ public partial class BatchWindow:Window
             await StopAutoGpuAsync();
             // RunAsync handles pre-cancel and returns terminal results for every queued row.
             // Synchronous dispatch preserves order and prevents stale callbacks after completion.
-            void ApplyUpdate(BatchUpdate x, bool authoritativeTerminal = false)
+            void ApplyUpdate(BatchUpdate update, bool authoritativeTerminal = false)
             {
-                var r=ready[x.Index];
-                if (!BatchRunUpdatePolicy.Accept(r.Phase, x,
-                    cts.IsCancellationRequested || r.JobCancellation?.IsCancellationRequested == true,
+                var row = ready[update.Index];
+                if (!row.ApplyRunUpdate(update, batchClock.Elapsed, cts.IsCancellationRequested,
                     authoritativeTerminal))
                     return;
-                if(x.Phase==JobPhase.Preparing&&r.AdmittedAt is null)r.AdmittedAt=batchClock.Elapsed;
-                if(x.Phase==JobPhase.Validating){r.VerificationStartedAt??=batchClock.Elapsed;r.VerificationElapsed=batchClock.Elapsed-r.VerificationStartedAt.Value;}
-                if(x.Phase==JobPhase.Complete&&r.Phase!=JobPhase.Complete&&x.Report is EncodeReport completed&&r.Media is MediaInfo source)
+
+                // Evidence and timing references are advisory; only the returned
+                // terminal result is used for these observations, after row state.
+                if (!authoritativeTerminal || update.Phase != JobPhase.Complete ||
+                    update.Report is not EncodeReport report || row.Media is not MediaInfo media)
+                    return;
+                try
                 {
-                    try{r.PerformanceEvidence=CompletedRunEvidence.Json(source,completed,tools?.Version,false);}
-                    catch(Exception){r.PerformanceEvidence=null;}
+                    row.PerformanceEvidence = CompletedRunEvidence.Json(media, report, tools?.Version, false);
                 }
-                if(!activeHardware&&!activeAcceleratedVerification&&x.Phase==JobPhase.Complete&&r.Phase!=JobPhase.Complete&&x.Report is EncodeReport observed&&r.Media is MediaInfo m&&r.Plan is Plan p&&r.Stamp is SourceStamp stamp)
-                    batchHistory.Record(new(r.Input,m,p,activeThreads,OutputScope(r,activeToolKey),observed.Total,stamp));
-                var state=x.Phase==JobPhase.Encoding&&new EncodeProgress(x.Stage,x.Fraction).DisplayPercentText is string percent?$"Encoding {percent}":x.Stage;
-                r.Eta?.Observe(new(x.Stage,x.Fraction),batchClock.Elapsed);
-                var remaining=r.Eta?.Remaining(batchClock.Elapsed);
-                var rate=cts.IsCancellationRequested?null:r.Eta?.RealtimeRate(batchClock.Elapsed);
-                if(JobPhaseRules.IsSettled(x.Phase))r.Eta=null;
-                if(r.State==state&&r.Detail==(x.Detail??"")&&r.Report==x.Report&&r.Remaining==remaining&&r.Rate==rate&&r.Verification==x.Verification&&r.VideoFramesCompared==x.VideoFramesCompared)return;
-                r.Remaining=remaining;r.Rate=rate;r.Verification=x.Verification;r.VideoFramesCompared=x.VideoFramesCompared;
-                r.State=state;r.Detail=x.Detail??"";r.Report=x.Report;r.Refresh();
+                catch (Exception)
+                {
+                    row.PerformanceEvidence = null;
+                }
+                if (!activeHardware && !activeAcceleratedVerification &&
+                    row.Plan is Plan plan && row.Stamp is SourceStamp stamp)
+                {
+                    try
+                    {
+                        batchHistory.Record(new(row.Input, media, plan, activeThreads,
+                            OutputScope(row, activeToolKey), report.Total, stamp));
+                    }
+                    catch (Exception)
+                    {
+                        System.Diagnostics.Debug.WriteLine("VANTA timing reference unavailable.");
+                    }
+                }
             }
             var progress=new UiProgress(x=>Dispatcher.Invoke(()=>{ApplyUpdate(x);UpdateSummary();RefreshBatchProgress();}));
             var terminal=acceleratedVerification

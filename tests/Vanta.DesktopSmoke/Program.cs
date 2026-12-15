@@ -48,9 +48,26 @@ internal static class DesktopSmoke
                 "Retry creates a fresh cancellation lifetime");
             var report = new EncodeReport(TimeSpan.Zero, TimeSpan.Zero, TimeSpan.Zero, TimeSpan.Zero,
                 TimeSpan.Zero, TimeSpan.Zero, TimeSpan.Zero, TimeSpan.Zero, 500, 1000);
-            row.Report = report;
-            row.State = "Complete";
+            Check(row.ApplyRunUpdate(new BatchUpdate(0, "Preparing", null), TimeSpan.FromSeconds(1), false) &&
+                row.AdmittedAt == TimeSpan.FromSeconds(1), "Row records admission");
+            Check(row.ApplyRunUpdate(new BatchUpdate(0, "Encoding", .2), TimeSpan.FromSeconds(2), false) &&
+                row.Phase == JobPhase.Encoding, "Row projects encoding progress");
+            Check(row.ApplyRunUpdate(new BatchUpdate(0, "Validating", null), TimeSpan.FromSeconds(3), false) &&
+                row.VerificationStartedAt == TimeSpan.FromSeconds(3), "Row records validation start");
+            Check(!row.ApplyRunUpdate(new BatchUpdate(0, "Encoding", .8), TimeSpan.FromSeconds(4), false) &&
+                row.Phase == JobPhase.Validating, "Late encoding cannot overwrite validation");
+            row.JobCancellation!.Cancel();
+            Check(!row.ApplyRunUpdate(new BatchUpdate(0, "Validating", null), TimeSpan.FromSeconds(5), false),
+                "Cancellation suppresses advisory progress");
+            Check(row.ApplyRunUpdate(new BatchUpdate(0, "Complete", 1, Report: report),
+                TimeSpan.FromSeconds(6), true, authoritativeTerminal: true) && row.Report == report &&
+                row.Eta is null && row.Remaining is null && row.Rate is null,
+                "Authoritative completion wins cancellation and clears advisory ETA");
+            Check(!row.ApplyRunUpdate(new BatchUpdate(0, "Canceled", null), TimeSpan.FromSeconds(7), true),
+                "Late conflicting notification cannot replace completed report");
             row.EndRun(batchCanceled: true);
+            Check(!row.ApplyRunUpdate(new BatchUpdate(0, "Failed", null), TimeSpan.FromSeconds(8), true,
+                authoritativeTerminal: true), "Released run ignores further events");
             Check(row.Phase == JobPhase.Complete && row.Report == report && row.Output == "destination.mp4",
                 "Late batch cancellation preserves a completed report");
             rejected = false;
@@ -107,6 +124,8 @@ internal static class DesktopSmoke
             Directory.Delete(identityRoot, true);
         }
         CheckWorkspaceRow();
+        Check(UiLanguage.DevelopmentVersion == typeof(Plan).Assembly.GetName().Version?.ToString(3),
+            "App and Core development version metadata agree");
         var workspace=Vanta.App.App.CreateWorkspace([],true,persistLanguage:false);
         Check(workspace is BatchWindow {IsPrimaryWorkspace:true}&&workspace.WindowStartupLocation==WindowStartupLocation.CenterScreen&&workspace.Title=="VANTA · 영상 압축","Normal startup uses one list workspace");
         Check(WorkspaceRoute.Select(true,"hevc_qsv",2)==new WorkspaceRoute("hevc_qsv",true,true)&&WorkspaceRoute.Select(true,"hevc_qsv",1)==new WorkspaceRoute("hevc_qsv",true,false)&&WorkspaceRoute.Select(true,null,3)==new WorkspaceRoute(null,true,false)&&WorkspaceRoute.Select(false,"hevc_qsv",3)==new WorkspaceRoute(null,false,false),"Primary route selection and bounded overlap");

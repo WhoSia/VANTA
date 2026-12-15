@@ -75,6 +75,56 @@ internal sealed class BatchWorkspaceRow(string input,bool korean):INotifyPropert
         return new BatchJob(Input, Output, plan, stamp, JobCancellation.Token);
     }
 
+    // Applies the Core event protocol on the owning dispatcher, without knowing
+    // about controls, timing history, or performance export.
+    internal bool ApplyRunUpdate(BatchUpdate update, TimeSpan elapsed, bool batchCanceled,
+        bool authoritativeTerminal = false)
+    {
+        if (JobCancellation is null ||
+            !BatchRunUpdatePolicy.Accept(Phase, update,
+                batchCanceled || JobCancellation.IsCancellationRequested, authoritativeTerminal))
+            return false;
+
+        var phase = update.Phase;
+        if (phase == JobPhase.Preparing)
+            AdmittedAt ??= elapsed;
+        if (phase == JobPhase.Validating)
+        {
+            VerificationStartedAt ??= elapsed;
+            VerificationElapsed = elapsed - VerificationStartedAt.Value;
+        }
+
+        var progress = new EncodeProgress(update.Stage, update.Fraction);
+        var state = phase == JobPhase.Encoding && progress.DisplayPercentText is string percent
+            ? $"Encoding {percent}" : update.Stage;
+        Eta?.Observe(progress, elapsed);
+        var remaining = Eta?.Remaining(elapsed);
+        var rate = batchCanceled || JobCancellation.IsCancellationRequested
+            ? null : Eta?.RealtimeRate(elapsed);
+        if (JobPhaseRules.IsSettled(phase))
+        {
+            Eta = null;
+            remaining = null;
+            rate = null;
+        }
+        if (phase != JobPhase.Complete || Report != update.Report)
+            PerformanceEvidence = null;
+        if (State == state && Detail == (update.Detail ?? "") && Report == update.Report &&
+            Remaining == remaining && Rate == rate && Verification == update.Verification &&
+            VideoFramesCompared == update.VideoFramesCompared)
+            return true;
+
+        State = state;
+        Detail = update.Detail ?? "";
+        Report = update.Report;
+        Remaining = remaining;
+        Rate = rate;
+        Verification = update.Verification;
+        VideoFramesCompared = update.VideoFramesCompared;
+        Refresh();
+        return true;
+    }
+
     internal void EndRun(bool batchCanceled)
     {
         if (JobCancellation is null)
