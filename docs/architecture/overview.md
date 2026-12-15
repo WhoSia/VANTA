@@ -1,6 +1,6 @@
 # VANTA architecture overview
 
-Status: current architecture map and incremental design target, reviewed 2026-12-15 KST. Verified source: 57eae4a (Windows CI 49372361885). Candidate source map: f69e9b8 (workspace row lifecycle); exact CI pending at this checkpoint. Earlier execution and run-projection Windows CI 49207581112 and 49207871981 passed. Last fully verified package: 57eae4a; this document is explanatory and does not grant permission to bypass the engineering contract in `AGENTS.md`, `ENGINEERING_STANDARD.md` or `DEVELOPMENT_LOOP.md`.
+Status: 0.6.0 candidate source 0011b9f, 2026-12-15 KST. Last verified 0.5.0 source f69e9b8, Windows 49379759745. Exact 0.6.0 CI 49428533123 pending; previous version-metadata workflow failures 49427890506 and 49428032074 retained. Repaired workflow a99d423, CI 49428441588 running at checkpoint. This map is explanatory; AGENTS.md and ENGINEERING_STANDARD.md remain normative.
 
 ## What the supplied diagram gets right — and what it obscures
 
@@ -27,7 +27,7 @@ flowchart TB
         W[Primary list-first workspace\nBatchWindow]
         L[Legacy single compatibility\nMainWindow]
         D[Batch plan dialog]
-        WR[BatchWorkspaceRow\nrow admission and cleanup — candidate]
+        WR[BatchWorkspaceRow\nadmission, progress projection, cleanup]
         SD[SelectedJobDetails\nread-only localized projection]
     end
 
@@ -96,16 +96,19 @@ flowchart TB
     TL --> F
     ST --> O[Published MP4]
     E --> R
-    R --> UP
-    UP --> W
-    W -->|applies accepted updates| WR
+    R --> W
+    W -->|dispatcher: ApplyRunUpdate| WR
+    WR -->|checks policy| UP
+    W -->|authoritative completion only| H[TimingHistory / CompletedRunEvidence]
     R --> L
 
     subgraph RS[Research only — not a production route]
         Q[TwoStageOrder\nbounded two-stage DP]
+        QC[TwoStageOrderCertificate\ninterval lower bound; abstain]
         A[BatchThreadAllocator\nrequested encoder-thread leases]
     end
     B -. isolated experiments .-> Q
+    Q -. candidate order .-> QC
     B -. adaptive research lane .-> A
 ```
 
@@ -154,9 +157,9 @@ Cancellation cleanup can still occupy a resource permit. Ordinary queue ETA is w
 
 The selected-video details projection (57eae4a, exact Windows CI 49372361885 passed) distinguishes planned settings and estimated size from the applied plan, actual CPU/GPU route, completed bytes and verification wall time. Failed and reanalyzed rows cannot display stale completion claims.
 
-The next candidate (0f31013 plus f69e9b8) moves the row view model out of the window and centralizes `CanBeginRun`, `BeginRun`, `EndRun` and `ResetForAnalysis`. It snapshots a complete source stamp and plan into a BatchJob and gives each attempt a fresh token. Incomplete rows are refused before any admission; direct reanalysis of admitted or completed rows is refused; cleanup leaves a completed report intact even if batch cancellation was requested. Admission is inside the existing try/finally boundary. Unadmitted rows are not reconciled as failed. These are application-layer rules, not new publication or verification authority. DesktopSmoke tests cover incomplete admission, canceled/retried rows, successful terminal preservation and missing terminal results. Exact CI is pending.
+The verified row extraction (0f31013 plus f69e9b8) moves the row view model out of the window and centralizes `CanBeginRun`, `BeginRun`, `EndRun` and `ResetForAnalysis`. It snapshots a complete source stamp and plan into a BatchJob and gives each attempt a fresh token. Incomplete rows are refused before any admission; direct reanalysis of admitted or completed rows is refused; cleanup leaves a completed report intact even if batch cancellation was requested. Admission is inside the existing try/finally boundary. Unadmitted rows are not reconciled as failed. These are application-layer rules, not new publication or verification authority. DesktopSmoke tests cover incomplete admission, canceled/retried rows, successful terminal preservation and missing terminal results. Exact Windows CI 49379759745 passed.
 
-The model has no Window or Dispatcher dependency, but still uses the existing App localization helper and mutable presentation properties. This is not a complete MVVM or workspace-controller migration. The window retains queue collection ownership, settings, file dialogs, scheduling calls, dispatcher and accepted progress application.
+The model has no Window or Dispatcher dependency, but still uses the existing App localization helper and mutable presentation properties. This is not a complete MVVM or workspace-controller migration. The window retains queue collection ownership, settings, file dialogs, scheduling calls and dispatcher. Candidate 6d8b782 moves accepted progress application into BatchWorkspaceRow.ApplyRunUpdate: lifecycle policy, timestamps, estimator state and report reconciliation are in the row; optional timing history and performance evidence are produced only after authoritative terminal results, and their failure does not overwrite the row. Terminal event and late-cancel controls are added. The current 0.6.0 Windows gates are pending.
 
 ## What must remain separate
 
@@ -208,9 +211,9 @@ Keep the list as the navigation surface. Do not bury common actions in advanced 
 ## Incremental implementation sequence
 
 - Completed in this increment: shared source inspection boundary; typed job-phase projection across single and batch progress; isolated per-video cancellation with Windows FFmpeg integration and package verification.
-- Verified: validated execution request, monotone batch-run projection, routed per-video cancellation and selected-video details. Candidate: workspace row admission/cleanup extraction; check exact CI before changing the verified package pointer.
-- Next: verify row lifecycle candidate; separate progress application and idle editing policy incrementally; narrow display-string parsing. Keep selected-job presentation projection separate from execution.
-- Then: extract the batch row/state projection from `BatchWindow` into a WPF-independent model. Keep file dialogs, clipboard, dispatcher and localization in the window.
+- Verified through 0.5.0: execution request, run projection, per-video cancellation, selected-video details and row lifecycle extraction. 0.6.0 candidate: version source unification, row progress projection and interval certificate. Check exact CI before changing the verified package pointer.
+- Next: verify 0.6.0, extract idle plan/retry policy, narrow display-string parsing, measure dispatcher/event overhead and investigate persistent session summaries. Keep selected-job presentation separate from execution.
+- Then: make queue plan generation a testable service, preserving source stamp and collision checks. Keep file dialogs, clipboard and dispatcher in the window.
 - Only after the batch model has a stable contract: consider a small workspace application coordinator shared by the primary and legacy routes. Do not introduce a new project solely to satisfy a diagram.
 - In parallel: gather resource and queue evidence. Keep research-only algorithms disconnected until real evidence passes the promotion gate.
 
@@ -231,3 +234,15 @@ Subjective 0–1 assessments; axes are independent and must not be summed.
 | Selected-job result inspector | .90 | .45 | .92 | .85 |
 
 These scores rank the next experiments, not completed quality claims. Source inspection, typed phases and per-video cancellation have passed their exact Windows CI gates. Interactive owner acceptance, physical GPU throughput and representative real-queue scheduling remain separate evidence requirements.
+
+## 0.6.0 SOLID audit — actual dependencies, not class counts
+
+| Principle | Current evidence | Remaining gap / next change |
+|---|---|---|
+| SRP | SourceInspector, Encoder, OutputVerifier, OutputStaging and row projection have distinct responsibilities | BatchWindow still owns queue planning, route choice, orchestration and aggregate rendering; extract planning before introducing a controller |
+| OCP | Typed execution variants and IEncodeExecution allow specific strategy substitutions | BatchEncoder still translates many flags; consider a small validated batch execution request without changing defaults |
+| LSP | Continuous and segmented strategies share the staging contract | Require the same integrity and cancellation gates; not a proof of substitutability for every media input |
+| ISP | Narrow IEncodeExecution and existing IProgress contracts | Avoid adding interfaces to value objects or pure policies just for SOLID appearance |
+| DIP | Core does not reference WPF; row receives Core event values | WPF still calls concrete coordinator methods; extract an application use case only once a second genuine caller/test seam requires it |
+
+The most important dependency direction is that advisory history/export must not decide completion. Actual output publication stays owned by Encoder, and the returned BatchUpdate report remains authoritative. No automatic queue reorder. See [interval scheduling evidence](../research/throughput-loop/two-stage-certificate-20261215.md).

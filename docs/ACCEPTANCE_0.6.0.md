@@ -16,3 +16,7 @@ Owner direction 2026-12-15 KST authorizes development advancement, not stable pu
 | Stable distribution | Separate approval, owner-PC usability and documented limitations |
 
 All source lease, timestamps, frame/audio identity, full decode, scratch cleanup, cancellation and non-overwriting publication gates remain mandatory. First 0.6.0 CI pending. No independent archive inspection or physical GPU acceptance.
+
+## First candidate checkpoint
+
+Development version source Directory.Build.props, UI uses assembly version and Windows CI derives package version. Candidate 6d8b782 moves row progress and terminal application out of the window, with optional observations after authoritative result. CI 49427890506 and 49428032074 failed before any job due to malformed workflow interpolation; repaired from last valid workflow at a99d423 (CI 49428441588). New research-only certificate 0011b9f, Windows CI 49428533123 and synthetic throughput 49428533117 pending/running. No verified 0.6.0 download yet; retain f69e9b8.
