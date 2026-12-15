@@ -1,7 +1,7 @@
 # Development loop and approval gates
 
-Current approved development version: 0.5.0 — Verified Acceleration & Everyday Workflow.
-Status: owner requested version advancement and a less restrictive version gate on 2026-12-07 KST. Interpret as approval to advance development version to 0.5.0, not as approval to tag a stable release. Historical 0.4.0 approval was 2026-11-25 KST. 0.3.0 last verified build 457eb66, interactive owner acceptance pending; retain that limitation. 0.2.0 core/development-preview gate accepted at 5a7f687 (CI 45521060956); 0.1.0 core accepted at 7815ef5. No new version/tag/release without approval.
+Current approved development version: 0.6.0 — Product Architecture & Adaptive Execution.
+Status: owner requested 0.6.0 advancement, architecture visualization, SOLID and product-grade algorithms on 2026-12-15 KST. Development advancement only, not stable release approval. Historical 0.5.0 approval was 2026-12-07 KST; earlier verified previews remain rollback references.
 
 Repeat Evaluate → Prioritize → Implement → Verify → Reassess. Use vectors (user value, implementation coverage, evidence coverage, integrity confidence) in [0,1]; label subjective judgments. No linear sum. Failed hard gates outrank enhancements; prioritize blockers and dependencies, then Pareto tradeoffs and smallest useful changes. Record evidence against the exact SHA. No claims of verification from inspection alone.
 

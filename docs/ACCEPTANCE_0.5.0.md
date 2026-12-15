@@ -46,3 +46,7 @@ Exact source commit 7d04c87cabb467077713917531d622336a90b914 Windows CI [4914525
 Exact Windows CI [49207581112](https://github.com/WhoSia/VANTA/actions/runs/49207581112) for 5745354 and [49207871981](https://github.com/WhoSia/VANTA/actions/runs/49207871981) for 7e28882 succeeded; associated research runs 49207581143 and 49207871934 also completed successfully (no new performance conclusion from success alone). Exact 57eae4a Windows CI [49372361885](https://github.com/WhoSia/VANTA/actions/runs/49372361885) passed with selected-video details and stale-plan regression. Artifact 16800162567, 361757 bytes, Actions SHA256 a3248c4b68fd51a1dd7743aaa42121b41a0ee55a3d354afd1e9ca479a07b5b48, expires 2026-12-21T19:31:52Z. No independent archive inspection or owner-PC acceptance.
 
 New candidate f69e9b8 extracts row admission and cleanup, rejects incomplete source/plan snapshots, prevents admitted/completed source reset, retains successful reports and creates fresh cancellation on retry. Additional row-model tests in DesktopSmoke; exact candidate CI pending. No source lease, verification or publication change.
+
+## Closing verified development checkpoint
+
+Exact f69e9b8 Windows CI 49379759745 succeeded. Artifact 16803053751, 362344 bytes, Actions SHA256 4b5380ed5b5c46cff22a5ed46489a427772b31b8ab1405eaa5da48e379461139, expiry 2026-12-21T20:10:59Z. Owner requested 0.6.0 advancement 2026-12-15 KST. No stable tag, physical GPU evidence or independent package inspection.
