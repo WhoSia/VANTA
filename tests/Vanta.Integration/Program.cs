@@ -147,6 +147,7 @@ try
     ContinuousCommandScreen.Run();
     ExecutionRequestScreen.Run();
     BatchRunUpdateScreen.Run();
+    TwoStageOrderCertificateScreen.Run();
     OutputStagingScreen.Run(root);
     await BoundedTextScreen.RunAsync();
     var resolved=await Toolchain.DiscoverAsync(ct);
