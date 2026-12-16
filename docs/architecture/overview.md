@@ -1,6 +1,6 @@
 # VANTA architecture overview
 
-Status: verified 0.6.0 source b0e3ebd, Windows CI 49756388364, 2026-12-16 KST. Planning candidate 7f8e335 and research sampling selector 066c22d await their exact CI. This map is explanatory; AGENTS.md and ENGINEERING_STANDARD.md remain normative.
+Status: verified 0.6.0 source 066c22d, Windows CI 49760648639, 2026-12-16 KST. Naming allocator 99c95a8 and research grouping 4195a3c await their exact Windows CI. This map is explanatory; AGENTS.md and ENGINEERING_STANDARD.md remain normative.
 
 ## What the supplied diagram gets right — and what it obscures
 
@@ -289,3 +289,20 @@ flowchart TD
 ```
 
 Planning reads shared controls once at the caller and no longer sets a plan before an output name is resolved. Missing or changed source clears the stale source-specific settings and disables retry until explicit reanalysis; ordinary output-directory failure retains source metadata and manual settings. Existing completed rows and files remain untouched. Dispatcher-owned mutable row projection remains in App, Core policies remain WPF-free. CI 49759401355 failed because of a missing IO import; repair CI 49760234205 pending full integration. The new research-only selector is pure and bounded; it does not probe media, run FFmpeg, or change plans. Its window weights are not a quality measurement or a file-size guarantee. Full source admission, lease and publication remain in Encoder. See [sample research](../research/throughput-loop/weighted-sample-window-screen-20261216.md).
+
+## Per-pass naming ownership and sample grouping
+
+```mermaid
+flowchart TD
+    W[BatchWorkspacePlanning] --> N[OutputNames.Allocator: per-pass reservation snapshot and cursor]
+    N --> C[Shared name suggestion: reserve and check current filesystem]
+    C --> R[Ready row plan and path]
+    R --> E[Encoder: independent non-overwriting publication]
+    subgraph Isolated research
+      S[SampleWindowSelection] --> G[SampleLaunchGrouping: bounded model]
+      G --> H[Groups of adjacent representative windows]
+      U[Cost bounds and maximum span] --> G
+    end
+```
+
+Planning owns one allocator for the pass; OutputNames no longer lives in the BatchEncoder file. Existing standalone API remains. Same-stem searches resume after the last allocated suffix, memory checks precede filesystem checks; newly occupied candidate names are checked. A name observed occupied may remain skipped until the next planning pass even if freed externally. No file created by naming, no change to publication authority. Tests compare 128 allocations to baseline and exercise file/directory collisions, reservation isolation, external change, fresh pass and exhaustion. This is not a Windows UI latency claim. Research grouping is a pure bounded DP, not a runner. It maximizes conditional lower savings by grouping neighboring windows only if the assumed saved launch cost exceeds extra decoded gap cost. A full-source single-launch experiment regressed sharply for widely spaced samples. See [local screening](../research/throughput-loop/naming-and-sample-launch-20261216.md).
