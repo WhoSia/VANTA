@@ -12,9 +12,9 @@ internal static class BatchWorkspacePlanning
         string sharedPreset, string? destinationDirectory)
     {
         var snapshot = rows.ToArray();
-        var reserved = snapshot.Select(row => row.Input).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        foreach (var row in snapshot.Where(row => row.Phase == JobPhase.Complete))
-            reserved.Add(row.Output);
+        var names = new OutputNames.Allocator(snapshot.Select(row => row.Input)
+            .Concat(snapshot.Where(row => row.Phase == JobPhase.Complete).Select(row => row.Output)),
+            destinationDirectory);
 
         foreach (var row in snapshot)
         {
@@ -57,7 +57,7 @@ internal static class BatchWorkspacePlanning
                 {
                     // Resolve both before applying either. A naming failure must
                     // not leave a partially prepared plan on a failed row.
-                    string output = OutputNames.Suggest(row.Input, reserved, destinationDirectory);
+                    string output = names.Suggest(row.Input);
                     row.Plan = plan;
                     row.Output = output;
                     row.State = "Ready";

@@ -1,25 +1,5 @@
 namespace Vanta.Core;
 
-public static class OutputNames
-{
-    public static string Suggest(string input,ISet<string>? reserved=null,string? destinationDirectory=null)
-    {
-        input=Path.GetFullPath(input);
-        var dir=destinationDirectory is null?Path.GetDirectoryName(input)!:Path.GetFullPath(destinationDirectory);
-        if(!Directory.Exists(dir))throw new DirectoryNotFoundException(dir);
-        var stem=Path.GetFileNameWithoutExtension(input)+"_vanta";
-        for(int i=1;i<=10000;i++)
-        {
-            var path=Path.Combine(dir,stem+(i==1?"":$"_{i}")+".mp4");
-            if(!File.Exists(path)&&!Directory.Exists(path)&&(reserved is null||!reserved.Contains(path))&&!string.Equals(path,input,StringComparison.OrdinalIgnoreCase))
-            {
-                reserved?.Add(path);
-                return path;
-            }
-        }
-        throw new IOException("No available output filename.");
-    }
-}
 public sealed record BatchJob(string Input,string Output,Plan Plan,SourceStamp? ExpectedSource=null,CancellationToken JobCancellation=default);
 public sealed record BatchUpdate(int Index,string Stage,double? Fraction,string? Detail=null,EncodeReport? Report=null)
 {

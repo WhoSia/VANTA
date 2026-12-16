@@ -1,0 +1,65 @@
+namespace Vanta.Core;
+
+// Name suggestions are advisory; Encoder/OutputStaging still enforce
+// non-overwriting publication independently.
+public static class OutputNames
+{
+    private const int MaxSuffix = 10000;
+
+    public static string Suggest(string input, ISet<string>? reserved = null, string? destinationDirectory = null)
+    {
+        var (source, stem) = Resolve(input, destinationDirectory);
+        return Find(source, stem, reserved, 1, out _);
+    }
+
+    // A single, synchronous planning pass owns its reservations and cursors.
+    // A name observed occupied is not reconsidered until a new pass. Newly
+    // occupied names are still checked immediately before each suggestion.
+    public sealed class Allocator
+    {
+        private readonly HashSet<string> reserved;
+        private readonly Dictionary<string, int> next = new(StringComparer.OrdinalIgnoreCase);
+        private readonly string? destinationDirectory;
+
+        public Allocator(IEnumerable<string> reservedPaths, string? destinationDirectory = null)
+        {
+            reserved = new(reservedPaths.Select(Path.GetFullPath), StringComparer.OrdinalIgnoreCase);
+            this.destinationDirectory = destinationDirectory;
+        }
+
+        public string Suggest(string input)
+        {
+            var (source, stem) = Resolve(input, destinationDirectory);
+            string output = Find(source, stem, reserved, next.GetValueOrDefault(stem, 1), out int after);
+            next[stem] = after;
+            return output;
+        }
+    }
+
+    private static (string Source, string Stem) Resolve(string input, string? destinationDirectory)
+    {
+        string source = Path.GetFullPath(input);
+        string directory = destinationDirectory is null
+            ? Path.GetDirectoryName(source)! : Path.GetFullPath(destinationDirectory);
+        if (!Directory.Exists(directory))
+            throw new DirectoryNotFoundException(directory);
+        return (source, Path.Combine(directory, Path.GetFileNameWithoutExtension(source) + "_vanta"));
+    }
+
+    private static string Find(string source, string stem, ISet<string>? reserved, int start, out int after)
+    {
+        for (int i = start; i <= MaxSuffix; i++)
+        {
+            string path = stem + (i == 1 ? "" : $"_{i}") + ".mp4";
+            // In-memory rejection before the filesystem calls.
+            if (string.Equals(path, source, StringComparison.OrdinalIgnoreCase) ||
+                reserved?.Contains(path) == true || File.Exists(path) || Directory.Exists(path))
+                continue;
+            reserved?.Add(path);
+            after = i + 1;
+            return path;
+        }
+        after = MaxSuffix + 1;
+        throw new IOException("No available output filename.");
+    }
+}
