@@ -149,6 +149,7 @@ try
     BatchRunUpdateScreen.Run();
     TwoStageOrderCertificateScreen.Run();
     SampleWindowSelectionScreen.Run();
+    SampleLaunchGroupingScreen.Run();
     OutputNameAllocatorScreen.Run(root);
     OutputStagingScreen.Run(root);
     await BoundedTextScreen.RunAsync();
