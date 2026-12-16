@@ -510,7 +510,19 @@ internal static class DesktopSmoke
                 Get<ComboBox>(batch,"SharedPresetBox").SelectedValue="veryfast";
                 Get<ComboBox>(batch,"ParallelBox").SelectedItem=2;
                 Get<ComboBox>(batch,"ThreadsBox").SelectedIndex=0;
-                await batch.AddAsync([source,second]);
+                await batch.AddAsync([source, second, source, Path.Combine(root, ".", Path.GetFileName(second))]);
+                var intakeQueue = Get<DataGrid>(batch, "Queue");
+                Check(intakeQueue.Items.Count == 2 &&
+                    ((BatchWorkspaceRow)intakeQueue.Items[0]).Input == source &&
+                    ((BatchWorkspaceRow)intakeQueue.Items[1]).Input == second,
+                    "Duplicate paths in an intake preserve only the first occurrence and queue order");
+                var firstIntakeRow = (BatchWorkspaceRow)intakeQueue.Items[0];
+                int planningRefreshes = 0;
+                firstIntakeRow.PropertyChanged += (_, _) => planningRefreshes++;
+                await batch.AddAsync([source, second, source]);
+                Check(intakeQueue.Items.Count == 2 && firstIntakeRow.CanBeginRun &&
+                    planningRefreshes == 1,
+                    "Duplicate-only intake revalidates existing rows in one planning pass");
                 Check(ReferenceEquals(Get<DataGrid>(batch,"Queue").SelectedItem,Get<DataGrid>(batch,"Queue").Items[0])
                     &&Get<Button>(batch,"EditPlanButton").IsEnabled,"First intake selects a ready row for immediate editing");
                 Check(Get<TextBlock>(batch,"SelectedSizeText").Text.Contains("원본") &&

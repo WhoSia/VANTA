@@ -606,11 +606,14 @@ public partial class BatchWindow:Window
         {
             await StopAutoGpuAsync();cts.Token.ThrowIfCancellationRequested();
             tools=await Toolchain.DiscoverAsync(cts.Token);
+            // Intake owns the queue until finally releases current; all other
+            // mutations are disabled. Reuse one membership index for this pass.
+            var knownPaths = rows.Select(row => row.Input).ToHashSet(StringComparer.OrdinalIgnoreCase);
             foreach(var raw in paths)
             {
                 cts.Token.ThrowIfCancellationRequested();
                 var path=System.IO.Path.GetFullPath(raw);
-                if(rows.Any(r=>string.Equals(r.Input,path,StringComparison.OrdinalIgnoreCase)))continue;
+                if (!knownPaths.Add(path)) continue;
                 var row=new BatchWorkspaceRow(path,korean);rows.Add(row);
                 try
                 {
@@ -620,7 +623,6 @@ public partial class BatchWindow:Window
                 catch(Exception ex){row.State="Failed";row.Detail=ex.Message;}
                 row.Refresh();
             }
-            Replan();
         }
         catch(OperationCanceledException){}
         catch(Exception ex){MessageBox.Show(this,ex.Message,"VANTA");}
