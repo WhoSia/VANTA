@@ -20,3 +20,7 @@ All source lease, timestamps, frame/audio identity, full decode, scratch cleanup
 ## First candidate checkpoint
 
 Development version source Directory.Build.props, UI uses assembly version and Windows CI derives package version. Candidate 6d8b782 moves row progress and terminal application out of the window, with optional observations after authoritative result. CI 49427890506 and 49428032074 failed before any job due to malformed workflow interpolation; repaired from last valid workflow at a99d423 (CI 49428441588). New research-only certificate 0011b9f, Windows CI 49428533123 and synthetic throughput 49428533117 pending/running. No verified 0.6.0 download yet; retain f69e9b8.
+
+## Verified 0.6.0 development preview — 2026-12-16 KST
+
+Exact a99d423 Windows CI [49428441588](https://github.com/WhoSia/VANTA/actions/runs/49428441588) succeeded after workflow repair. Exact 0011b9f Windows CI [49428533123](https://github.com/WhoSia/VANTA/actions/runs/49428533123) succeeded including integration and package gates. Artifact 16829061106, 363913 bytes, Actions SHA256 030fc4096b201f96bccec6bb8773f1ebeccab46f8b0e2a3ef7fab4baa7fa4e47, expiry 2026-12-22T00:36:57Z. Synthetic throughput 49428533117 succeeded; success alone is not a new speedup claim. 0.6.0 preview promoted; 0.5.0 f69e9b8 remains rollback. No independent ZIP inspection, owner-PC acceptance, physical GPU claim, automatic order change or stable tag.
