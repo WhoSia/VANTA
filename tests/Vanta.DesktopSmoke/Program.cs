@@ -7,6 +7,28 @@ using Vanta.Core;
 
 internal static class DesktopSmoke
 {
+    private static void CheckBatchPresentationRefresh()
+    {
+        Check(BatchPresentationRefresh.RequiresImmediate(JobPhase.Queued, null,
+            new BatchUpdate(0, "Preparing", null)), "Admission refreshes aggregate immediately");
+        Check(!BatchPresentationRefresh.RequiresImmediate(JobPhase.Encoding, null,
+            new BatchUpdate(0, "Encoding", .5)), "Same-phase sample is timer-driven");
+        Check(BatchPresentationRefresh.RequiresImmediate(JobPhase.Encoding, null,
+            new BatchUpdate(0, "Validating", null) { Verification = VerificationPhase.Timeline }),
+            "Validation entry refreshes aggregate immediately");
+        Check(BatchPresentationRefresh.RequiresImmediate(JobPhase.Validating, VerificationPhase.Timeline,
+            new BatchUpdate(0, "Validating", null) { Verification = VerificationPhase.AudioIdentity }),
+            "Verification subphase refreshes immediately");
+        Check(!BatchPresentationRefresh.RequiresImmediate(JobPhase.Validating, VerificationPhase.Timeline,
+            new BatchUpdate(0, "Validating", null)
+            { Verification = VerificationPhase.Timeline, VideoFramesCompared = 256 }),
+            "Frame count samples need no full queue scan");
+        Check(BatchPresentationRefresh.RequiresImmediate(JobPhase.Canceling, null,
+            new BatchUpdate(0, "Canceled", null)), "Cancellation settlement refreshes immediately");
+        Check(BatchPresentationRefresh.RequiresImmediate(JobPhase.Complete, null,
+            new BatchUpdate(0, "Complete", 1)), "Terminal reconciliation always refreshes");
+    }
+
     private static void CheckWorkspaceRow()
     {
         var row = new BatchWorkspaceRow("source.mp4", false);
@@ -124,6 +146,7 @@ internal static class DesktopSmoke
             Directory.Delete(identityRoot, true);
         }
         CheckWorkspaceRow();
+        CheckBatchPresentationRefresh();
         Check(UiLanguage.DevelopmentVersion == typeof(Plan).Assembly.GetName().Version?.ToString(3),
             "App and Core development version metadata agree");
         var workspace=Vanta.App.App.CreateWorkspace([],true,persistLanguage:false);

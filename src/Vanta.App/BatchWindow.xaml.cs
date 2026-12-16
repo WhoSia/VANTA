@@ -49,7 +49,12 @@ public partial class BatchWindow:Window
         gpuCheck=diagnostic??((t,c,ct)=>EncoderDiagnostics.CheckAsync(t,c,ct,quick:true));
         InitializeComponent();ApplyLanguageResources();
         if(primaryWorkspace)WindowStartupLocation=WindowStartupLocation.CenterScreen;
-        batchTimer.Tick+=(_,_)=>RefreshBatchProgress();
+        batchTimer.Tick += (_, _) =>
+        {
+            RefreshBatchProgress();
+            if (Queue.SelectedItem is BatchWorkspaceRow row && JobPhaseRules.IsRunning(row.Phase))
+                RefreshSelectedDetails(row);
+        };
         Queue.ItemsSource=rows;
         ProfileBox.ItemsSource=new[]{"Quality","Balanced","Compact"}.Select(p=>new ProfileChoice(p,UiLanguage.Tier(korean,p))).ToArray();
         ProfileBox.SelectedIndex=1;
@@ -444,15 +449,7 @@ public partial class BatchWindow:Window
         RefreshPrimaryAction(readyCount);
         QueueFirstButton.IsEnabled=QueueUpButton.IsEnabled=idle&&readyIndex>0;
         QueueDownButton.IsEnabled=idle&&readyIndex>=0&&readyIndex<readyCount-1;
-        SelectedVideoText.Text=row is null?T("No video selected","선택된 영상 없음"):$"{row.InputName} — {row.DisplayState}";
-        var details = SelectedJobDetails.Create(korean, row?.Phase ?? JobPhase.Unknown,
-            row?.Media, row?.Plan, row?.Report, row?.DeviceRequest, row?.DisplayDetail);
-        SelectedSizeText.Text = details.Size;
-        SelectedSizeText.Visibility = string.IsNullOrEmpty(details.Size)
-            ? Visibility.Collapsed : Visibility.Visible;
-        SelectedDetailsText.Text = details.Description;
-        SelectedDetailsExpander.Visibility = string.IsNullOrEmpty(details.Description)
-            ? Visibility.Collapsed : Visibility.Visible;
+        RefreshSelectedDetails(row);
         EditPlanButton.IsEnabled=idle&&tools is not null&&row is not null&&BatchRecovery.CanEdit(row.State,row.Media is not null);
         ResetPlanButton.IsEnabled=EditPlanButton.IsEnabled&&row?.ManualPlan is not null;
         RetryButton.IsEnabled=idle&&row is not null&&BatchRecovery.CanRetry(row.State,row.Media is not null);
@@ -463,6 +460,20 @@ public partial class BatchWindow:Window
         CancelSelectedButton.IsEnabled=current is not null&&!current.IsCancellationRequested&&row is not null&&activeRun?.Contains(row)==true&&row.JobCancellation is {IsCancellationRequested:false}&&!JobPhaseRules.IsSettled(row.Phase);
         CopyPerformanceButton.IsEnabled=row?.State=="Complete"&&row.PerformanceEvidence is not null;
     }
+    // Sampled text presentation is separate from queue-wide command eligibility.
+    private void RefreshSelectedDetails(BatchWorkspaceRow? row)
+    {
+        SelectedVideoText.Text=row is null?T("No video selected","선택된 영상 없음"):$"{row.InputName} — {row.DisplayState}";
+        var details = SelectedJobDetails.Create(korean, row?.Phase ?? JobPhase.Unknown,
+            row?.Media, row?.Plan, row?.Report, row?.DeviceRequest, row?.DisplayDetail);
+        SelectedSizeText.Text = details.Size;
+        SelectedSizeText.Visibility = string.IsNullOrEmpty(details.Size)
+            ? Visibility.Collapsed : Visibility.Visible;
+        SelectedDetailsText.Text = details.Description;
+        SelectedDetailsExpander.Visibility = string.IsNullOrEmpty(details.Description)
+            ? Visibility.Collapsed : Visibility.Visible;
+    }
+
     private string ToolScope(int parallel)=>tools!.Ffmpeg+"|"+tools.Ffprobe+"|parallel="+parallel;
     private static string OutputScope(BatchWorkspaceRow row,string toolScope)=>toolScope+"|volume="+(System.IO.Path.GetPathRoot(row.Output)??"").ToUpperInvariant();
     private DurationRange? Reference(BatchWorkspaceRow row,int? threads,string toolScope)
@@ -482,7 +493,6 @@ public partial class BatchWindow:Window
     {
         UpdateSelection();
         int ready=rows.Count(r=>r.State=="Ready");
-        RefreshPrimaryAction(ready);
         var pending=rows.Where(r=>r.State=="Ready"&&r.Plan is not null&&r.Media is not null).ToArray();
         double inputBytes=pending.Sum(r=>(double)r.Media!.Bytes), budget=pending.Sum(r=>r.Plan!.EstimateBytes(r.Media!));
         int running=rows.Count(r=>JobPhaseRules.IsRunning(r.Phase)), queued=rows.Count(r=>r.Phase==JobPhase.Queued), analyzing=rows.Count(r=>r.Phase==JobPhase.Analyzing);
@@ -748,18 +758,19 @@ public partial class BatchWindow:Window
             await StopAutoGpuAsync();
             // RunAsync handles pre-cancel and returns terminal results for every queued row.
             // Synchronous dispatch preserves order and prevents stale callbacks after completion.
-            void ApplyUpdate(BatchUpdate update, bool authoritativeTerminal = false)
+            bool ApplyUpdate(BatchUpdate update, bool authoritativeTerminal = false)
             {
                 var row = ready[update.Index];
+                bool refresh = BatchPresentationRefresh.RequiresImmediate(row.Phase, row.Verification, update);
                 if (!row.ApplyRunUpdate(update, batchClock.Elapsed, cts.IsCancellationRequested,
                     authoritativeTerminal))
-                    return;
+                    return false;
 
                 // Evidence and timing references are advisory; only the returned
                 // terminal result is used for these observations, after row state.
                 if (!authoritativeTerminal || update.Phase != JobPhase.Complete ||
                     update.Report is not EncodeReport report || row.Media is not MediaInfo media)
-                    return;
+                    return refresh;
                 try
                 {
                     row.PerformanceEvidence = CompletedRunEvidence.Json(media, report, tools?.Version, false);
@@ -781,8 +792,19 @@ public partial class BatchWindow:Window
                         System.Diagnostics.Debug.WriteLine("VANTA timing reference unavailable.");
                     }
                 }
+                return refresh;
             }
-            var progress=new UiProgress(x=>Dispatcher.Invoke(()=>{ApplyUpdate(x);UpdateSummary();RefreshBatchProgress();}));
+            // Every event still updates the row/ETA in order. Only a semantic
+            // boundary refreshes the full queue immediately; the existing
+            // one-second timer samples aggregate and selected detail progress.
+            var progress = new UiProgress(update => Dispatcher.Invoke(() =>
+            {
+                if (ApplyUpdate(update))
+                {
+                    UpdateSummary();
+                    RefreshBatchProgress();
+                }
+            }));
             var terminal=acceleratedVerification
                 ?backend is null?await BatchEncoder.RunAcceleratedVerificationPreviewAsync(tools,jobs,parallel,progress,cts.Token,totalThreads)
                 :await BatchEncoder.RunHardwareVerificationPreviewAsync(tools,jobs,backend,progress,cts.Token,overlap,resident,fast,autoResident)
