@@ -11,7 +11,7 @@ internal static class FusedSourceProbeScreen
     private const string PacketFields = "packet=codec_type,stream_index,pts_time,data_hash";
 
     internal static async Task RunAsync(string ffmpeg, string ffprobe, string input, IReadOnlyList<int> audioIndices,
-        CancellationToken ct)
+        CancellationToken ct, bool fullDecode = false)
     {
         ct.ThrowIfCancellationRequested();
         using var lease = new FileStream(input, FileMode.Open, FileAccess.Read, FileShare.Read);
@@ -36,7 +36,7 @@ internal static class FusedSourceProbeScreen
         var reference = Parse(video + "\n" + audio, audioIndices);
         var candidate = Parse(combined, audioIndices);
         RequireEqual(reference, candidate);
-        var selective = await ReadSelectiveAsync(ffmpeg, input, audioIndices, ct);
+        var selective = await ReadSelectiveAsync(ffmpeg, input, audioIndices, ct, fullDecode);
         RequireEqual(reference, selective, timestampTolerance: .00000051);
         stamp.RequireUnchanged(input);
         lease.Position = 0;
@@ -116,7 +116,7 @@ internal static class FusedSourceProbeScreen
     }
 
     private static async Task<Observation> ReadSelectiveAsync(string ffmpeg, string input,
-        IReadOnlyList<int> audioIndices, CancellationToken ct)
+        IReadOnlyList<int> audioIndices, CancellationToken ct, bool fullDecode)
     {
         ct.ThrowIfCancellationRequested();
         // Local fixture-only scratch; not a production staging candidate.
@@ -125,13 +125,18 @@ internal static class FusedSourceProbeScreen
         try
         {
             string audioPath = Path.Combine(scratch, "audio.framehash");
-            var result = await ProcessRunner.RunAsync(ffmpeg,
-                ["-v","error","-xerror","-nostdin","-n","-copyts","-i",input,
-                 "-map","0:V:0","-an","-fps_mode","passthrough",
-                 "-stats_enc_pre:v","pipe:1","-stats_enc_pre_fmt:v","{n} {ptsi} {tbi}",
-                 "-f","null","-",
-                 "-map","0:a","-c:a","copy","-avoid_negative_ts","disabled",
-                 "-f","framehash","-hash","sha256",audioPath], ct);
+            var args = new List<string> { "-v","error","-xerror","-nostdin","-n","-copyts","-i",input,
+                "-map","0:V:0" };
+            if (fullDecode)
+                args.AddRange(["-map","0:a?"]);
+            else
+                args.Add("-an");
+            args.AddRange(["-fps_mode","passthrough",
+                "-stats_enc_pre:v","pipe:1","-stats_enc_pre_fmt:v","{n} {ptsi} {tbi}",
+                "-f","null","-",
+                "-map","0:a","-c:a","copy","-avoid_negative_ts","disabled",
+                "-f","framehash","-hash","sha256",audioPath]);
+            var result = await ProcessRunner.RunAsync(ffmpeg, args, ct);
             if (result.ExitCode != 0 || !string.IsNullOrWhiteSpace(result.Error))
                 throw new InvalidDataException("Selective observation failed");
             var frames = new List<double>();

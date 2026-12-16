@@ -260,6 +260,10 @@ try
     Check(staleRejected&&!File.Exists(staleOut)&&!Directory.EnumerateFileSystemEntries(root,".vanta-*").Any(),"Stale source must not publish");
     Console.WriteLine("Source stamp, Windows write lease and stale plan rejection passed.");
     Check(firstReport.OutputBytes==new FileInfo(output).Length && firstReport.Total>TimeSpan.Zero && firstReport.Validation>TimeSpan.Zero && firstReport.AudioHashCheck>TimeSpan.Zero,"Encode report fields");
+    var selectiveOutputDetails = await Probe.InspectAsync(resolved.Ffprobe, output, ct);
+    Check(selectiveOutputDetails.Supported, selectiveOutputDetails.Reason);
+    await FusedSourceProbeScreen.RunAsync(resolved.Ffmpeg, resolved.Ffprobe, output,
+        selectiveOutputDetails.AudioStreamIndices, ct, fullDecode: true);
     Check(firstReport.Preparation+firstReport.Encoding+firstReport.Validation+firstReport.Publication==firstReport.Total,"Phase time accounting");
     Console.WriteLine("Encode report accounting passed.");
     Check(events.Any(x=>x.Stage=="Encoding"&&x.Fraction>0)&&events.Any(x=>x.Stage=="Validating")&&events.Last().Stage=="Complete","Actual progress stages");
@@ -505,6 +509,10 @@ try
     await FusedSourceProbeScreen.RunAsync(resolved.Ffmpeg, resolved.Ffprobe, vfr, vf.AudioStreamIndices, ct);
     await Encoder.EncodeAsync("ffmpeg","ffprobe",vfr,vfrOut,plan,ct);
     Check(File.Exists(vfrOut),"VFR output absent");
+    var selectiveVfrOutputDetails = await Probe.InspectAsync(resolved.Ffprobe, vfrOut, ct);
+    Check(selectiveVfrOutputDetails.Supported, selectiveVfrOutputDetails.Reason);
+    await FusedSourceProbeScreen.RunAsync(resolved.Ffmpeg, resolved.Ffprobe, vfrOut,
+        selectiveVfrOutputDetails.AudioStreamIndices, ct, fullDecode: true);
     Console.WriteLine("VFR and two independently offset audio streams passed.");
     await PacketTimeline.ValidateAsync(resolved.Ffprobe,vfr,vfrOut,2,ct,compareAudioPayloads:true);
     var mov=Path.Combine(root,"copied MOV.mov");
