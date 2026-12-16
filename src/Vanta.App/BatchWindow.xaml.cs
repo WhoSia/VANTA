@@ -183,7 +183,6 @@ public partial class BatchWindow:Window
         if(current is not null||Queue.SelectedItem is not BatchWorkspaceRow r)return;
         if(r.State is not ("Failed" or "Canceled")){Summary.Text=T("Select a failed or canceled job.","실패하거나 취소된 작업을 선택하세요.");return;}
         if(r.Media is null){Summary.Text=T("Source analysis failed or was canceled. Use Reanalyze source.","원본 분석이 실패했거나 취소되었습니다. 원본 다시 분석을 사용하세요.");return;}
-        try{r.Stamp?.RequireUnchanged(r.Input);}catch(Exception ex){Summary.Text=ex.Message;return;}
         r.State="Analyzing";Replan();
     }
     private static bool CanReanalyze(BatchWorkspaceRow row) =>
@@ -452,7 +451,7 @@ public partial class BatchWindow:Window
         RefreshSelectedDetails(row);
         EditPlanButton.IsEnabled=idle&&tools is not null&&row is not null&&BatchRecovery.CanEdit(row.State,row.Media is not null);
         ResetPlanButton.IsEnabled=EditPlanButton.IsEnabled&&row?.ManualPlan is not null;
-        RetryButton.IsEnabled=idle&&row is not null&&BatchRecovery.CanRetry(row.State,row.Media is not null);
+        RetryButton.IsEnabled=idle&&tools is not null&&row is not null&&CanPrepareRetry(row);
         ReanalyzeButton.IsEnabled = idle && row is not null && CanReanalyze(row);
         RemoveButton.IsEnabled=idle&&row is not null;
         PlayResultButton.IsEnabled=OpenResultButton.IsEnabled=row is not null&&row.State=="Complete"&&System.IO.File.Exists(row.Output);
@@ -576,22 +575,12 @@ public partial class BatchWindow:Window
     }
     private void Replan()
     {
-        var reserved=rows.Select(r=>r.Input).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        foreach(var r in rows.Where(r=>r.State=="Complete"))reserved.Add(r.Output);
-        foreach(var r in rows.Where(r=>r.Media is not null&&(r.State is "Ready" or "Skipped" or "Analyzing")))
+        if (tools is not null)
         {
-            r.Plan=null;r.Output="";r.DeviceRequest=null;
-            try
-            {
-                var m=r.Media!;
-                r.Stamp?.RequireUnchanged(r.Input);
-                var p=BatchPlanSelection.Resolve(m,tools!.Codecs,((ProfileChoice)ProfileBox.SelectedItem).Key,(RecommendationBox.SelectedItem as RecommendationChoice)?.Codec,r.ManualPlan,(string)SharedPresetBox.SelectedValue);
-                if(p is null){r.State="Skipped";r.Detail=T("Selected codec or budget tier unavailable; choose another or use single-file settings.","선택한 코덱 또는 플랜을 사용할 수 없습니다. 다른 플랜을 선택하거나 개별 설정을 수정하세요.");r.Refresh();continue;}
-                r.Plan=p;r.Output=OutputNames.Suggest(r.Input,reserved,destinationDirectory);
-                r.State="Ready";r.Detail=r.ManualPlan is null?T("Shared profile; size not guaranteed.","공통 플랜 · 용량 보장 없음"):T("Individual override; size not guaranteed.","개별 설정 · 용량 보장 없음");
-            }
-            catch(Exception ex){r.State="Failed";r.Detail=ex.Message;}
-            r.Refresh();
+            BatchWorkspacePlanning.Replan(rows, tools.Codecs,
+                ((ProfileChoice)ProfileBox.SelectedItem).Key,
+                (RecommendationBox.SelectedItem as RecommendationChoice)?.Codec,
+                (string)SharedPresetBox.SelectedValue, destinationDirectory);
         }
         UpdateSummary();
     }

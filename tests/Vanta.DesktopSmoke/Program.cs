@@ -29,6 +29,51 @@ internal static class DesktopSmoke
             new BatchUpdate(0, "Complete", 1)), "Terminal reconciliation always refreshes");
     }
 
+    private static void CheckWorkspacePlanning()
+    {
+        string root = Path.Combine(Path.GetTempPath(), "vanta-planning-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(root);
+        try
+        {
+            string input = Path.Combine(root, "clip.mp4");
+            string reserved = Path.Combine(root, "clip_vanta.mp4");
+            File.WriteAllBytes(input, [1, 2, 3]);
+            File.WriteAllBytes(reserved, [4]);
+            var media = new MediaInfo(1000, 2, 640, 360, 24, "h264", 0, 0);
+            var plan = new Plan("Custom", "libx264", 360, 128000, 0, "veryfast", false);
+            var row = new BatchWorkspaceRow(input, false)
+            {
+                Media = media, Stamp = SourceStamp.Capture(input), ManualPlan = plan
+            };
+            var completed = new BatchWorkspaceRow("prior.mp4", false)
+            {
+                State = "Complete", Output = reserved
+            };
+            void Replan(string? destination = null) =>
+                BatchWorkspacePlanning.Replan([row, completed], ["libx264"],
+                    "Balanced", null, "medium", destination);
+            Replan();
+            Check(row.CanBeginRun && row.Plan == plan &&
+                row.Output == Path.Combine(root, "clip_vanta_2.mp4"),
+                "Planning preserves explicit settings and occupied names");
+            Replan(Path.Combine(root, "missing"));
+            Check(row.Phase == JobPhase.Failed && row.Plan is null && row.Output == "" &&
+                row.Media == media && row.ManualPlan == plan && row.Stamp is not null,
+                "Naming failure cannot retain a partial plan and remains retryable");
+            row.State = "Analyzing";
+            Replan();
+            Check(row.CanBeginRun, "Naming failure can recover with unchanged source");
+            File.AppendAllText(input, "changed");
+            Replan();
+            Check(row.Phase == JobPhase.Failed && row.Media is null && row.Stamp is null &&
+                row.Plan is null && row.ManualPlan is null && row.Output == "" &&
+                completed.Phase == JobPhase.Complete && completed.Output == reserved &&
+                File.ReadAllBytes(reserved).SequenceEqual(new byte[] {4}),
+                "Changed source invalidates snapshot, not published sibling");
+        }
+        finally { Directory.Delete(root, true); }
+    }
+
     private static void CheckWorkspaceRow()
     {
         var row = new BatchWorkspaceRow("source.mp4", false);
@@ -146,6 +191,7 @@ internal static class DesktopSmoke
             Directory.Delete(identityRoot, true);
         }
         CheckWorkspaceRow();
+        CheckWorkspacePlanning();
         CheckBatchPresentationRefresh();
         Check(UiLanguage.DevelopmentVersion == typeof(Plan).Assembly.GetName().Version?.ToString(3),
             "App and Core development version metadata agree");
@@ -609,8 +655,10 @@ internal static class DesktopSmoke
                     "Preparing retries leaves prior run snapshot unchanged");
                 queue.SelectedIndex = 1;
                 var failedSelection = queue.SelectedItem;
-                Check(Get<Button>(batch,"ReanalyzeButton").IsEnabled,
-                    "Changed source can be explicitly reanalyzed in place");
+                Check(Get<Button>(batch,"ReanalyzeButton").IsEnabled &&
+                    !Get<Button>(batch,"RetryButton").IsEnabled && !retryAll.IsEnabled &&
+                    Get<TextBlock>(batch,"SelectedSizeText").Visibility == Visibility.Collapsed,
+                    "Changed source requires explicit reanalysis; stale retry and metadata are unavailable");
                 File.Copy(second, fourth, overwrite: true);
                 long replacementBytes = new FileInfo(fourth).Length;
                 await batch.ReanalyzeSelectedAsync();
