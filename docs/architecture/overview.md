@@ -1,6 +1,6 @@
 # VANTA architecture overview
 
-Status: verified 0.6.0 source 066c22d, Windows CI 49760648639, 2026-12-16 KST. Naming allocator 99c95a8 and research grouping 4195a3c await their exact Windows CI. This map is explanatory; AGENTS.md and ENGINEERING_STANDARD.md remain normative.
+Status: verified 0.6.0 source 4195a3c, Windows CI 49774740740, 2026-12-16 KST. Selective observation differential tests ff6acc33 await exact CI. This map is explanatory; AGENTS.md and ENGINEERING_STANDARD.md remain normative.
 
 ## What the supplied diagram gets right — and what it obscures
 
@@ -306,3 +306,23 @@ flowchart TD
 ```
 
 Planning owns one allocator for the pass; OutputNames no longer lives in the BatchEncoder file. Existing standalone API remains. Same-stem searches resume after the last allocated suffix, memory checks precede filesystem checks; newly occupied candidate names are checked. A name observed occupied may remain skipped until the next planning pass even if freed externally. No file created by naming, no change to publication authority. Tests compare 128 allocations to baseline and exercise file/directory collisions, reservation isolation, external change, fresh pass and exhaustion. This is not a Windows UI latency claim. Research grouping is a pure bounded DP, not a runner. It maximizes conditional lower savings by grouping neighboring windows only if the assumed saved launch cost exceeds extra decoded gap cost. A full-source single-launch experiment regressed sharply for widely spaced samples. See [local screening](../research/throughput-loop/naming-and-sample-launch-20261216.md).
+
+## Selective-demux research boundary
+
+```mermaid
+flowchart TD
+    A[Source read lease] --> S[Source demux: research candidate]
+    S --> V[Independent decoded video clocks]
+    S --> H[Copied AAC packet hashes and PTS]
+    E[Encoder writes closed staged candidate] --> O[Output demux: research candidate]
+    O --> D[Strict full video and audio decode]
+    O --> K[Copied AAC packet hashes and PTS]
+    V --> C[Compare frame clocks and track packet evidence]
+    H --> C
+    D --> C
+    K --> C
+    C -. future integration only .-> M[Mandatory metadata and integrity gates]
+    M --> P[Encoder-controlled publish]
+```
+
+Current combined verification already merges output video clock and strict decode, but separately probes source/output audio packets. Selective FFmpeg null output plus copied-audio framehash can obtain both observations with one demux process per file; output still fully decodes video and audio. Tests compare each observation to independent FFprobe reference on existing small CFR and VFR fixtures, including actual encoded outputs, negative observations, source hash and scratch cleanup. Bounded stdout capture is suitable for fixture tests only. No new Core verifier strategy or publication authority. Local proxy 24.30% and 61.88% median validation-kernel reductions on two synthetic fixtures, but changing source decoder from FFprobe to FFmpeg and auto threading are confounders: on the high-bitrate source, FFprobe 4-thread control also materially reduced time. Do not generalize or add improvements. Next direct matched-thread/format differential, bounded stream protocol, output-error/cancellation tests, large natural media and hardware-independent integrity checks. See [raw evidence and limitations](../research/throughput-loop/selective-demux-20261216.md).

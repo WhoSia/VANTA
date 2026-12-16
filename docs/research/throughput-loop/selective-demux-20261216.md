@@ -1,0 +1,75 @@
+# Selective-demux verification screening — 2026-12-16 KST
+
+## Goal and constraints
+
+Current OutputVerifier supports ordinary serial, parallel, single-decode and interleaved verification. The combined route compares independent decoded source clocks with strict decoded output clocks, then compares per-track audio packets; mandatory metadata and Encoder publication remain independent. Hypothesis: one source demux and one output demux may produce equivalent video and audio observations while keeping full output video/audio decoding. No packet-PTS-only substitute for decoded frame clocks, no weakening of source lease or publication. Native libavformat could dispatch by stream identity (FFmpeg API https://ffmpeg.org/doxygen/7.1/group__lavf__decoding.html, https://ffmpeg.org/doxygen/trunk/group__lavc__decoding.html); local development headers unavailable. CLI-based test is smaller and has no new dependency.
+
+## Environment and corpus
+
+Linux FFmpeg/FFprobe 7.1.5, cgroup CPU quota 4. Three generated sources, 8bit yuv420p AVC + two AAC 96kbps 48kHz sine tracks (440/880 Hz). Source CFR testsrc2 640x360 30fps 8s, x264 veryfast CRF19 threads4. VFR derivative selects frames where n mod 7 != 0, fps_mode vfr, x264 veryfast threads4 with audio copy. High fixture testsrc2 1280x720 30fps 4s plus noise=alls=35:allf=t+u:all_seed=27, x264 ultrafast CRF15 threads4, intentionally very high compressed bitrate, not representative natural media. No private media.
+
+| Fixture | Bytes | SHA256 | Decoded frames | Packets per audio track |
+|---|---:|---|---:|---:|
+| CFR |1213702|86dc5a01bd071d132691843647d8f19b9427588c197b0a38399b52a37cfdc577|240|376|
+| VFR |799408|fdc44be54779494fcb96739aa372397a035acfe3d6dda898bc70010a4b724887|205|376|
+| High |68513481|c6669fa9c81c3490f4540c385142875362d28bee78cdcf1868017aaf3d6f7b96|120|189|
+
+## Source-observation experiments
+
+Separate: sequential ffprobe -v error -select_streams v:0 -show_frames -show_entries frame=media_type,stream_index,best_effort_timestamp_time and ffprobe -v error -select_streams a -show_packets -show_entries packet=codec_type,stream_index,pts_time,data_hash -show_data_hash sha256, both compact=p=1:nk=0. Fused FFprobe: one invocation, both show_frames and show_packets, both entry lists joined with colon, all streams; hash all packet payloads, including unnecessary video. Parse relevant video frame and audio packet observations. All records exactly match independent separate reference. No output encode, all source hashes unchanged. Timer includes launch, capture and parsing; reference and final comparisons/hash outside timed interval. Alternating paired order. Source-observation seconds (each row same-repetition pairs), rounded to six decimals:
+
+| Fixture | Separate | Fused FFprobe | Paired reduction median |
+|---|---|---|---:|
+|CFR|.362000,.365678,.421258,.386127|.309655,.302881,.333463,.368872|15.816%|
+|VFR|.288090,.392445,.421221,.353235|.246088,.346847,.317701,.248861|19.578%|
+|High|2.589226,2.500625,2.513378|2.499375,2.763863,2.733701|-8.766%|
+
+Counterexample: high source all-packet hashing loses in two of three repeats. Do not assume fewer processes implies faster.
+
+Selective FFmpeg: -v error -xerror -nostdin -n -copyts -i INPUT -map 0:V:0 -an -fps_mode passthrough -stats_enc_pre:v pipe:1 -stats_enc_pre_fmt:v '{n} {ptsi} {tbi}' -f null - -map 0:a -c:a copy -avoid_negative_ts disabled -f framehash -hash sha256 TEMP_AUDIO_FILE. Audio framehash stream numbers map to source audio order (1,2 in these fixtures); time base from #tb, payload SHA-256 from main field, side-data hashes are not claimed equivalent. Video ordinals exact. Audio counts/hashes exact; timestamps within 0.51 microseconds of separate six-decimal reference, both source hashes unchanged. Successful exit, no error stderr. Temporary directory deleted after each run; source observation timed inclusive of capture, parse and scratch. New independent three paired repetitions alternating order:
+
+| Fixture | Separate | Selective FFmpeg | Paired reduction median |
+|---|---|---|---:|
+|CFR|.462991,.445379,.441905|.281425,.437428,.256246|39.216%|
+|VFR|.363502,.385944,.355411|.357569,.201240,.220951|37.832%|
+|High|2.590537,2.649689,2.246155|.855314,.813069,.839511|66.983%|
+
+Different CLI decode implementation/thread configuration is a material confound, not solely an I/O fusion effect.
+
+## Critical-path counterexample: early source observation
+
+CFR source. x264 ultrafast or medium ABR600k, input decoder threads2, encoder threads4, timescale90000, fps passthrough, audio copied. Both treatments independently fuse source FFprobe observations. Post: encode, source fused observation and output strict AV decoder overlap, then output audio packet probe. Early: overlap source observation with encode, then output strict decoder, then output audio probe. Three alternating pairs each. Timer includes all processes and parser; comparisons/hash outside. Exact source and output observations against reference, output timestamps/audio vs source common origin <=2ms; identical output file hashes for each preset across all six runs (ultrafast bf4d665903822f799e4bacab7a0ddb3c35467ae9758ada20a9c157bf499c32cc 824283 bytes; medium ce58ae3517ab3558e929d065d0db61ee7416762bf0c807c7ad8be609d2fb4c24 797451 bytes). Source hash unchanged.
+
+| Preset | Post seconds | Early seconds | Paired reduction median |
+|---|---|---|---:|
+|ultrafast|.856090,1.151188,.756346|1.057890,.641994,.874590|-15.634%|
+|medium|1.450544,1.365144,1.582759|1.545939,1.639708,1.420135|-6.576%|
+
+Encoder-return seconds post/early respectively: ultrafast [.392979,.682885,.356009]/[.704776,.308697,.549936], medium [.915307,.897099,1.094285]/[1.026617,1.187933,1.095150]. No general early-overlap promotion, CPU resource competition and run variability. Physical GPU path not measured.
+
+## Verification-kernel replay
+
+Fixed outputs of CFR and high source generated libx264 veryfast ABR1500k threads4, decoder threads4, timescale90000, fps passthrough, audio copied. CFR output 1627901 bytes SHA256 714cd7229be6d6a21c747a8acb65b539b957dd22abfc0f6a699725999d298297 (larger than source, not a compression/quality success); high output 837103 bytes SHA256 d647a23b188c9bf9b4121b64e167d6677fdcbf5907580c1ccc79ff028734a312 (no perceptual quality measurement). All output/source hashes immutable, independent reference decoded clocks and per-track payload hashes checked; common origin timestamp difference within 2ms. Baseline proxy: concurrently run source FFprobe decoded clocks and strict FFmpeg output AV decode with clock observation, then concurrently run source and output audio FFprobes. Selective: two concurrent FFmpeg invocations, one selective observation per file; output null mapping includes all audio streams, full strict AV decode; both audio framehash records copied. All measured observations match separate reference within 0.51 microseconds and exact counts/hashes; clean diagnostics. Python capture/parse and temporary scratch included, no production OutputVerifier metadata/side-data, app/lease, publication or independent quality test timing; not C# streaming. Six pairs across two fixtures.
+
+| Fixture | Baseline seconds | Selective seconds | Paired reduction median |
+|---|---|---|---:|
+|CFR|.482918,.461132,.405482|.364068,.349072,.328327|24.301%|
+|High|2.278601,2.160048,2.582450|.905373,.823397,.896725|61.881%|
+
+Per-pair reductions: CFR 24.611%,24.301%,19.028%; high 60.266%,61.881%,65.276%. Good candidate, but narrow synthetic source family and short durations, all repeated same media. No universal performance claim.
+
+## Decoder-policy confound control
+
+High source only. Three rotated blocks, separate observation baseline, FFprobe video -threads 4 with same independent audio probe, and FFmpeg strict video-only decoder clock (same stats_enc_pre settings) followed by separate FFprobe audio. All observations equivalent, source hash unchanged. Seconds:
+
+| Method | Reps 0/1/2 | Median |
+|---|---|---:|
+|FFprobe default|2.540556,2.327196,3.015474|2.540556|
+|FFprobe video threads4|.976356,1.235237,1.151379|1.151379|
+|FFmpeg video + separate audio probe|1.594736,1.004646,1.011934|1.011934|
+
+A large portion of apparent selective win can be recovered without fusion by changing decoder policy. The selective prior-block high median .839511 is descriptively lower, but not a directly paired comparison against tuned controls. Do not combine improvement percentages or attribute causation solely to fusion. Next paired factorial: auto vs bounded decoder threads, separate vs selective on same decoder executable/arguments, observe CPU time and memory, scale with independent natural video, source and output, and actual Windows route.
+
+## Implemented evidence boundary and next gates
+
+6eebed7 adds differential fused FFprobe observation tests on existing independently offset AAC CFR/VFR integration sources. 16684f7 adds selective framehash capture and strict clock reference comparison; ff6acc33 extends to real encoded CFR/VFR outputs with full AV decode. Exact C# Windows CI pending. Uses bounded ProcessRunner capture and fixture-only temporary file; the file size cap is checked after capture, not a production real-time disk cap. Tests deliberately reject changed/missing frames, changed payload hash, missing clock field, wrong framehash algorithm and malformed record. No production caller, no new verification policy, no default or stable tag. Need a bounded streaming/spool protocol, explicit track mapping and timebase checks including edits, B-frames, VFR, negative timestamps, AAC priming, malformed/truncated media, unsupported codecs, resource limits, process/cancellation cleanup, and independent source/output validation. The required metadata/audio layout/timestamp/full decode and publication gates stay unchanged. For long videos, avoid retaining unbounded packet hashes or using a final staged file without strict decode. Consider source observation during GPU encode only after measured contention and exact integrity; current CPU early-overlap evidence is negative.
