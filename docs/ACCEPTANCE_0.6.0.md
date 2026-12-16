@@ -24,3 +24,7 @@ Development version source Directory.Build.props, UI uses assembly version and W
 ## Verified 0.6.0 development preview — 2026-12-16 KST
 
 Exact a99d423 Windows CI [49428441588](https://github.com/WhoSia/VANTA/actions/runs/49428441588) succeeded after workflow repair. Exact 0011b9f Windows CI [49428533123](https://github.com/WhoSia/VANTA/actions/runs/49428533123) succeeded including integration and package gates. Artifact 16829061106, 363913 bytes, Actions SHA256 030fc4096b201f96bccec6bb8773f1ebeccab46f8b0e2a3ef7fab4baa7fa4e47, expiry 2026-12-22T00:36:57Z. Synthetic throughput 49428533117 succeeded; success alone is not a new speedup claim. 0.6.0 preview promoted; 0.5.0 f69e9b8 remains rollback. No independent ZIP inspection, owner-PC acceptance, physical GPU claim, automatic order change or stable tag.
+
+## Follow-up candidates
+
+88c76f6 Windows CI [49755896661](https://github.com/WhoSia/VANTA/actions/runs/49755896661) presentation refresh optimization; row events, cancel and terminal handling preserved. b0e3ebd Windows CI [49756388364](https://github.com/WhoSia/VANTA/actions/runs/49756388364) dual objective certificate and bounded recommendation research. Exact results pending at checkpoint. Last verified artifact remains 16829061106. Separate local decoder thread screening did not justify a default change; see research note. No stable release or user-PC acceptance.

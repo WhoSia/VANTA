@@ -1,6 +1,6 @@
 # VANTA architecture overview
 
-Status: verified 0.6.0 source 0011b9f, Windows CI 49428533123, 2026-12-16 KST. Workflow failures 49427890506 and 49428032074 remain recorded; repaired a99d423 CI 49428441588 also passed. This map is explanatory; AGENTS.md and ENGINEERING_STANDARD.md remain normative.
+Status: verified 0.6.0 source 0011b9f, Windows CI 49428533123, 2026-12-16 KST. New candidates 88c76f6 (presentation refresh) and b0e3ebd (dual queue certificates) await their exact CI. This map is explanatory; AGENTS.md and ENGINEERING_STANDARD.md remain normative.
 
 ## What the supplied diagram gets right — and what it obscures
 
@@ -246,3 +246,24 @@ These scores rank the next experiments, not completed quality claims. Source ins
 | DIP | Core does not reference WPF; row receives Core event values | WPF still calls concrete coordinator methods; extract an application use case only once a second genuine caller/test seam requires it |
 
 The most important dependency direction is that advisory history/export must not decide completion. Actual output publication stays owned by Encoder, and the returned BatchUpdate report remains authoritative. No automatic queue reorder. See [interval scheduling evidence](../research/throughput-loop/two-stage-certificate-20261215.md).
+
+## 0.6.0 follow-up: presentation and recommendation boundaries
+
+```mermaid
+flowchart LR
+    C[BatchEncoder: ordered notifications] --> W[BatchWindow: dispatcher]
+    W --> R[BatchWorkspaceRow.ApplyRunUpdate]
+    R --> P[BatchRunUpdatePolicy]
+    W --> D[BatchPresentationRefresh]
+    D -->|phase or terminal| S[Full queue summary and controls]
+    T[Existing 1s timer] --> F[Sampled queue progress and selected details]
+    R --> F
+    C -->|returned terminal result| E[Authoritative reconciliation and optional evidence]
+    subgraph Research only
+      N[TwoStageOrder: nominal DP] --> J[TwoStageOrderRecommendation]
+      I[Bounded insertion search] --> J
+      B[TwoStageOrderCertificate: makespan and total completion] --> J
+    end
+```
+
+88c76f6 retains synchronous row application of every event. Only phase/subphase transitions or terminal updates trigger the immediate expensive aggregate refresh. The existing timer samples elapsed/ETA and selected detail text; cancellation actions and final settlement still refresh immediately. Removed duplicate primary action evaluation. This reduces queue-wide recomputation frequency, not FFmpeg compute or dispatcher round trips; actual Windows UI timing remains unmeasured. Seven policy controls and inherited real-media/cancellation workflows run in Windows 49755896661. b0e3ebd adds the weighted total-completion certificate and bounded insertion recommendation. No production caller, no queue mutation; Windows 49756388364 pending at checkpoint. See [research details](../research/throughput-loop/dual-objective-and-decoder-screen-20261216.md).
