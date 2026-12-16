@@ -28,3 +28,9 @@ Exact a99d423 Windows CI [49428441588](https://github.com/WhoSia/VANTA/actions/r
 ## Follow-up candidates
 
 88c76f6 Windows CI [49755896661](https://github.com/WhoSia/VANTA/actions/runs/49755896661) presentation refresh optimization; row events, cancel and terminal handling preserved. b0e3ebd Windows CI [49756388364](https://github.com/WhoSia/VANTA/actions/runs/49756388364) dual objective certificate and bounded recommendation research. Exact results pending at checkpoint. Last verified artifact remains 16829061106. Separate local decoder thread screening did not justify a default change; see research note. No stable release or user-PC acceptance.
+
+## Verified follow-up and planning/sampling candidates — 2026-12-16 KST
+
+Exact 88c76f6 Windows CI [49755896661](https://github.com/WhoSia/VANTA/actions/runs/49755896661) and b0e3ebd Windows CI [49756388364](https://github.com/WhoSia/VANTA/actions/runs/49756388364) succeeded. Latest verified artifact 16980230833, 367472 bytes, Actions SHA256 4b7f5a904cfe16a77cb298a3b5fef6fece618c159f23decc912ddbb07a4197d4, expiry 2026-12-23T08:56:23Z. No independent archive inspection or owner-PC acceptance.
+
+Planning extraction 62a4cd7 failed Windows 49759401355 at Build desktop (missing System.IO import for IOException). Corrected 7f8e335, CI [49760234205](https://github.com/WhoSia/VANTA/actions/runs/49760234205) passed the build/WPF steps, FFmpeg integration in progress at checkpoint. Source change invalidation requires explicit reanalysis; naming-only failure retains retryable metadata. Research selector 066c22d Windows [49760648639](https://github.com/WhoSia/VANTA/actions/runs/49760648639) pending; synthetic throughput [49760653071](https://github.com/WhoSia/VANTA/actions/runs/49760653071) running. No default changes. See [sample experiments](research/throughput-loop/weighted-sample-window-screen-20261216.md). Keep b0e3ebd verified download until exact candidate gates pass.

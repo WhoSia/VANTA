@@ -1,6 +1,6 @@
 # VANTA architecture overview
 
-Status: verified 0.6.0 source 0011b9f, Windows CI 49428533123, 2026-12-16 KST. New candidates 88c76f6 (presentation refresh) and b0e3ebd (dual queue certificates) await their exact CI. This map is explanatory; AGENTS.md and ENGINEERING_STANDARD.md remain normative.
+Status: verified 0.6.0 source b0e3ebd, Windows CI 49756388364, 2026-12-16 KST. Planning candidate 7f8e335 and research sampling selector 066c22d await their exact CI. This map is explanatory; AGENTS.md and ENGINEERING_STANDARD.md remain normative.
 
 ## What the supplied diagram gets right — and what it obscures
 
@@ -267,3 +267,25 @@ flowchart LR
 ```
 
 88c76f6 retains synchronous row application of every event. Only phase/subphase transitions or terminal updates trigger the immediate expensive aggregate refresh. The existing timer samples elapsed/ETA and selected detail text; cancellation actions and final settlement still refresh immediately. Removed duplicate primary action evaluation. This reduces queue-wide recomputation frequency, not FFmpeg compute or dispatcher round trips; actual Windows UI timing remains unmeasured. Seven policy controls and inherited real-media/cancellation workflows run in Windows 49755896661. b0e3ebd adds the weighted total-completion certificate and bounded insertion recommendation. No production caller, no queue mutation; Windows 49756388364 pending at checkpoint. See [research details](../research/throughput-loop/dual-objective-and-decoder-screen-20261216.md).
+
+## Planning boundary and bounded sample selection — 2026-12-16
+
+```mermaid
+flowchart TD
+    W[BatchWindow: capture settings and consent] --> P[BatchWorkspacePlanning]
+    P --> S[SourceStamp: require unchanged]
+    S -->|unchanged| B[BatchPlanSelection]
+    S -->|changed or unavailable| R[Invalidate old row snapshot]
+    R --> A[Explicit source reanalysis]
+    B --> N[OutputNames: collision-safe suggestion]
+    N -->|both plan and name resolved| J[Ready BatchWorkspaceRow]
+    N -->|failure| F[Failed: metadata retained for retry]
+    J --> E[BatchJob admission]
+    E --> T[Encoder: independent source and publish gates]
+    subgraph Isolated research
+      Q[Equal-duration packet-byte bins] --> L[SampleWindowSelection]
+      L --> M[Weighted representative windows]
+    end
+```
+
+Planning reads shared controls once at the caller and no longer sets a plan before an output name is resolved. Missing or changed source clears the stale source-specific settings and disables retry until explicit reanalysis; ordinary output-directory failure retains source metadata and manual settings. Existing completed rows and files remain untouched. Dispatcher-owned mutable row projection remains in App, Core policies remain WPF-free. CI 49759401355 failed because of a missing IO import; repair CI 49760234205 pending full integration. The new research-only selector is pure and bounded; it does not probe media, run FFmpeg, or change plans. Its window weights are not a quality measurement or a file-size guarantee. Full source admission, lease and publication remain in Encoder. See [sample research](../research/throughput-loop/weighted-sample-window-screen-20261216.md).
