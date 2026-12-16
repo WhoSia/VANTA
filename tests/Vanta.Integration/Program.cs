@@ -185,7 +185,7 @@ try
     var before=Hash(input);
     var source=await Probe.InspectAsync("ffprobe",input,ct);
     Check(source.Supported,source.Reason);
-    await FusedSourceProbeScreen.RunAsync(resolved.Ffprobe, input, source.AudioStreamIndices, ct);
+    await FusedSourceProbeScreen.RunAsync(resolved.Ffmpeg, resolved.Ffprobe, input, source.AudioStreamIndices, ct);
     var sourceInspection = await SourceInspector.InspectAsync("ffprobe", input, ct);
     Check(sourceInspection.Details.Supported && sourceInspection.Details.Info == source.Info &&
         sourceInspection.Stamp.Bytes == new FileInfo(input).Length,
@@ -502,7 +502,7 @@ try
     await Run("-v","error","-nostdin","-n","-f","lavfi","-i","testsrc2=s=320x180:r=30:d=12","-f","lavfi","-i","sine=frequency=440:sample_rate=48000:duration=12","-itsoffset","0.15","-f","lavfi","-i","sine=frequency=880:sample_rate=48000:duration=11.85","-map","0:v","-map","1:a","-map","2:a","-vf","select=not(mod(n\\,2))+not(mod(n\\,5))","-fps_mode","vfr","-c:v","libx264","-pix_fmt","yuv420p","-c:a","aac",vfr);
     var vf=await Probe.InspectAsync("ffprobe",vfr,ct);
     Check(vf.Supported && vf.Info.AudioTracks==2,vf.Reason);
-    await FusedSourceProbeScreen.RunAsync(resolved.Ffprobe, vfr, vf.AudioStreamIndices, ct);
+    await FusedSourceProbeScreen.RunAsync(resolved.Ffmpeg, resolved.Ffprobe, vfr, vf.AudioStreamIndices, ct);
     await Encoder.EncodeAsync("ffmpeg","ffprobe",vfr,vfrOut,plan,ct);
     Check(File.Exists(vfrOut),"VFR output absent");
     Console.WriteLine("VFR and two independently offset audio streams passed.");
