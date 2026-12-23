@@ -64,9 +64,10 @@ public static class PacketTimeline
         using var p=Open(ffprobe,source,"v:0",true,false);
         await using var resource=ProcessResourceTrace.Track(p,"source-clock-capture");
         var stderr=BoundedProcessText.ReadDiagnosticAsync(p.StandardError);
+        var records=new BoundedLineReader(p.StandardOutput);
         try
         {
-            while(await ReadAsync(p.StandardOutput,"best_effort_timestamp_time",ct) is double time)
+            while(await ReadAsync(records,"best_effort_timestamp_time",ct) is double time)
             {
                 if(frames.Count>=SourceClockSnapshot.MaxFrames)throw new NotSupportedException("Source clock research frame limit");
                 frames.Add(time);
@@ -89,10 +90,11 @@ public static class PacketTimeline
         using var p=OpenStrictDecoder(ffmpeg,output);
         await using var resource=ProcessResourceTrace.Track(p,"output-strict-decode");
         var stderr=BoundedProcessText.ReadDiagnosticAsync(p.StandardError);
+        var records=new BoundedLineReader(p.StandardOutput);
         double? origin=null;int count=0;
         try
         {
-            while(await ReadStrictAsync(p.StandardOutput,count,ct) is double time)
+            while(await ReadStrictAsync(records,count,ct) is double time)
             {
                 if(count>=snapshot.Count)throw new InvalidDataException("Additional decoded output frame");
                 double delta=time-snapshot.At(count);origin??=delta;
@@ -130,7 +132,7 @@ public static class PacketTimeline
         // Match ffprobe's six-decimal timestamp convention before tolerance comparison.
         return Math.Round(seconds,6,MidpointRounding.AwayFromZero);
     }
-    private static async Task<double?> ReadStrictAsync(StreamReader reader,long ordinal,CancellationToken ct)
+    private static async Task<double?> ReadStrictAsync(BoundedLineReader reader,long ordinal,CancellationToken ct)
     {
         var line=await reader.ReadLineAsync(ct);
         return line is null?null:ParseStrictFrame(line,ordinal);
@@ -144,7 +146,7 @@ public static class PacketTimeline
         foreach(var a in args)psi.ArgumentList.Add(a);
         return Process.Start(psi)??throw new InvalidOperationException("Cannot start timeline probe");
     }
-    private static async Task<double?> ReadAsync(StreamReader reader,string key,CancellationToken ct)
+    private static async Task<double?> ReadAsync(BoundedLineReader reader,string key,CancellationToken ct)
     {
         while(await reader.ReadLineAsync(ct) is string line)
         {
@@ -170,7 +172,7 @@ public static class PacketTimeline
         }
     }
     private sealed record AudioPacket(double Pts,string Hash);
-    private static async Task<AudioPacket?> ReadPacketAsync(StreamReader reader,CancellationToken ct)
+    private static async Task<AudioPacket?> ReadPacketAsync(BoundedLineReader reader,CancellationToken ct)
     {
         while(await reader.ReadLineAsync(ct) is string line)
         {
@@ -213,6 +215,8 @@ public static class PacketTimeline
             b=strictDecoder is null?Open(exe,output,selector,video,payload):OpenStrictDecoder(strictDecoder,output);
             outputResource=ProcessResourceTrace.Track(b,strictDecoder is not null?"output-strict-decode":video?"output-video-clock":"output-audio-packets");
             be=BoundedProcessText.ReadDiagnosticAsync(b.StandardError);
+            var sourceRecords=new BoundedLineReader(a.StandardOutput);
+            var outputRecords=new BoundedLineReader(b.StandardOutput);
             double? origin=sharedOrigin; long count=0;
             var key=video?"best_effort_timestamp_time":"pts_time";
             while(true)
@@ -220,16 +224,16 @@ public static class PacketTimeline
                 double? x,y;
                 if(payload)
                 {
-                    var ap=await ReadPacketAsync(a.StandardOutput,ct);
-                    var bp=await ReadPacketAsync(b.StandardOutput,ct);
+                    var ap=await ReadPacketAsync(sourceRecords,ct);
+                    var bp=await ReadPacketAsync(outputRecords,ct);
                     x=ap?.Pts;y=bp?.Pts;
                     if(ap is not null&&bp is not null&&ap.Hash!=bp.Hash)
                         throw new InvalidDataException($"Audio packet payload changed in {selector} at {count}");
                 }
                 else
                 {
-                    x=await ReadAsync(a.StandardOutput,key,ct);
-                    y=strictDecoder is null?await ReadAsync(b.StandardOutput,key,ct):await ReadStrictAsync(b.StandardOutput,count,ct);
+                    x=await ReadAsync(sourceRecords,key,ct);
+                    y=strictDecoder is null?await ReadAsync(outputRecords,key,ct):await ReadStrictAsync(outputRecords,count,ct);
                 }
                 if(x is null && y is null) break;
                 if(x is null || y is null) throw new InvalidDataException($"Timestamp count mismatch: {selector}");

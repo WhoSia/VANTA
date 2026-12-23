@@ -26,6 +26,56 @@ internal static class BoundedTextScreen
             bool rejected=false;try{await BoundedProcessText.ReadOutputAsync(reader);}catch(InvalidDataException){rejected=true;}
             Check(rejected&&reader.Peek()==-1,"Oversized stdout is rejected after drain");
         }
+        await CheckLinesAsync();
         Console.WriteLine("Bounded process capture, drain, exact-cap and overflow controls passed.");
+    }
+
+    private static async Task CheckLinesAsync()
+    {
+        // Compare against the framework's line semantics across CR, LF,
+        // CRLF, buffer boundaries, empty lines and an unterminated last line.
+        string sample = new string('x', 4095) + "\r\n\n" +
+            new string('y', 4096) + "\rZ\n" + new string('z', 8192);
+        using var expected = new StringReader(sample);
+        using var input = new StringReader(sample);
+        var actual = new BoundedLineReader(input, 8192);
+        while (true)
+        {
+            string? line = expected.ReadLine();
+            Check(await actual.ReadLineAsync(default) == line, "Bounded line differs from framework");
+            if (line is null) break;
+        }
+        Check(await actual.ReadLineAsync(default) is null, "Repeat EOF");
+        var random = new Random(20261223);
+        for (int i = 0; i < 64; i++)
+        {
+            string content = string.Concat(Enumerable.Range(0, random.Next(0, 12000))
+                .Select(_ => "abcd\r\n"[random.Next(6)]));
+            using var a = new StringReader(content);
+            using var b = new StringReader(content);
+            var bounded = new BoundedLineReader(b);
+            while (true)
+            {
+                var next = a.ReadLine();
+                Check(await bounded.ReadLineAsync(default) == next, "Random line mismatch");
+                if (next is null) break;
+            }
+        }
+        using var oversized = new StringReader(new string('x', 20000));
+        var capped = new BoundedLineReader(oversized, 4096);
+        for (int i = 0; i < 2; i++)
+        {
+            bool rejected = false;
+            try { await capped.ReadLineAsync(default); }
+            catch (InvalidDataException) { rejected = true; }
+            Check(rejected, "Oversized record and attempted resume must fail");
+        }
+        Check(oversized.Peek() != -1, "Oversized line refuses before consuming remainder");
+        using var canceled = new CancellationTokenSource();
+        canceled.Cancel();
+        bool wasCanceled = false;
+        try { await actual.ReadLineAsync(canceled.Token); }
+        catch (OperationCanceledException) { wasCanceled = true; }
+        Check(wasCanceled, "Buffered or EOF read honors cancellation");
     }
 }

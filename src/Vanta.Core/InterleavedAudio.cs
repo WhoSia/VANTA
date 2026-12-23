@@ -82,7 +82,7 @@ internal static class InterleavedAudio
         foreach(var x in new[]{"-v","error","-select_streams","a","-show_packets","-show_entries","packet=stream_index,pts_time,data_hash","-show_data_hash","sha256","-of","compact=p=1:nk=0",path})psi.ArgumentList.Add(x);
         return Process.Start(psi)??throw new InvalidOperationException("Cannot start interleaved audio probe");
     }
-    private static async Task<AudioPacketJoin.Packet?> Read(StreamReader reader,CancellationToken ct)
+    private static async Task<AudioPacketJoin.Packet?> Read(BoundedLineReader reader,CancellationToken ct)
     {
         while(await reader.ReadLineAsync(ct) is string row)
             if(!string.IsNullOrWhiteSpace(row))return AudioPacketJoin.Parse(row);
@@ -100,11 +100,13 @@ internal static class InterleavedAudio
         {
             b=Open(exe,output);be=BoundedProcessText.ReadDiagnosticAsync(b.StandardError);
             outputResource=ProcessResourceTrace.Track(b,"output-interleaved-audio");
+            var sourceRecords=new BoundedLineReader(a.StandardOutput);
+            var outputRecords=new BoundedLineReader(b.StandardOutput);
             bool aDone=false,bDone=false;
             while(!aDone||!bDone)
             {
-                if(!aDone){var p=await Read(a.StandardOutput,ct);if(p is null)aDone=true;else join.Push(true,p.Value);}
-                if(!bDone){var p=await Read(b.StandardOutput,ct);if(p is null)bDone=true;else join.Push(false,p.Value);}
+                if(!aDone){var p=await Read(sourceRecords,ct);if(p is null)aDone=true;else join.Push(true,p.Value);}
+                if(!bDone){var p=await Read(outputRecords,ct);if(p is null)bDone=true;else join.Push(false,p.Value);}
             }
             await a.WaitForExitAsync(ct);await b.WaitForExitAsync(ct);
             if(a.ExitCode!=0||b.ExitCode!=0||!string.IsNullOrWhiteSpace(await ae)||!string.IsNullOrWhiteSpace(await be))
