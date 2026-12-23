@@ -683,6 +683,15 @@ internal static class DesktopSmoke
                     Get<TextBlock>(batch,"Summary").Text.Contains("최근 실행: 완료 0/2"),
                     "Reanalysis prepares only and retains last run");
                 File.Delete(fourth);
+                // The actual edit command must refuse a stale source before
+                // opening a modal dialog and invalidate the old ready row.
+                Get<Button>(batch,"EditPlanButton").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                Check(((BatchWorkspaceRow)queue.SelectedItem).Phase == JobPhase.Failed &&
+                    Get<TextBlock>(batch,"SelectedSizeText").Visibility == Visibility.Collapsed &&
+                    !Get<Button>(batch,"EditPlanButton").IsEnabled &&
+                    !Get<Button>(batch,"RetryButton").IsEnabled &&
+                    Get<Button>(batch,"ReanalyzeButton").IsEnabled,
+                    "Edit admission refuses missing source and clears stale ready state");
                 await batch.ReanalyzeSelectedAsync();
                 Check(Get<TextBlock>(batch,"Summary").Text.Contains("실패 1") &&
                     Get<TextBlock>(batch,"SelectedSizeText").Visibility == Visibility.Collapsed &&

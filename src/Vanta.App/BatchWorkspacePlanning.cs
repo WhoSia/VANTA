@@ -25,22 +25,8 @@ internal static class BatchWorkspacePlanning
             row.Plan = null;
             row.Output = "";
             row.DeviceRequest = null;
-            try
-            {
-                if (row.Stamp is not SourceStamp stamp)
-                    throw new IOException("Source analysis snapshot unavailable. Reanalyze source.");
-                stamp.RequireUnchanged(row.Input);
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-            {
-                // A stale or inaccessible source must be explicitly reanalyzed.
-                // Retrying its old settings or displaying old metadata is misleading.
-                row.ResetForAnalysis();
-                row.State = "Failed";
-                row.Detail = ex.Message;
-                row.Refresh();
+            if (!RequireCurrentSource(row))
                 continue;
-            }
 
             try
             {
@@ -72,6 +58,27 @@ internal static class BatchWorkspacePlanning
                 row.Detail = ex.Message;
             }
             row.Refresh();
+        }
+    }
+
+    // Shared by replan and the edit-dialog admission. Stale metadata must
+    // not remain eligible even when no plan dialog is opened.
+    internal static bool RequireCurrentSource(BatchWorkspaceRow row)
+    {
+        try
+        {
+            if (row.Stamp is not SourceStamp stamp)
+                throw new IOException("Source analysis snapshot unavailable. Reanalyze source.");
+            stamp.RequireUnchanged(row.Input);
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            row.ResetForAnalysis();
+            row.State = "Failed";
+            row.Detail = ex.Message;
+            row.Refresh();
+            return false;
         }
     }
 }

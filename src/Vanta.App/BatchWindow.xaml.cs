@@ -165,7 +165,11 @@ public partial class BatchWindow:Window
         {Summary.Text=T("Select an analyzed, unfinished video. Editing prepares it for the next run.","분석이 끝난 미완료 영상을 선택하세요. 수정한 설정은 다음 작업에 적용됩니다.");return;}
         try
         {
-            r.Stamp?.RequireUnchanged(r.Input);
+            if (!BatchWorkspacePlanning.RequireCurrentSource(r))
+            {
+                UpdateSummary();
+                return;
+            }
             var dialog=new BatchPlanDialog(r.Media,tools.Codecs,r.ManualPlan??r.Plan,korean){Owner=this};
             if(dialog.ShowDialog()!=true||dialog.Result is null)return;
             r.ManualPlan=dialog.Result;r.State="Analyzing";Replan();
