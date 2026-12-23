@@ -40,6 +40,9 @@ def reference(path):
         tracks[k] for k in sorted(tracks)]
 
 def observations(text, audio):
+    return observations_text(text, audio.read_text())
+
+def observations_text(text, audio_text):
     frames = []
     for line in text.splitlines():
         n, pts, tb = line.split()
@@ -47,7 +50,7 @@ def observations(text, audio):
         frames.append(float(int(pts) * Fraction(tb)))
     bases, tracks = {}, {}
     algorithm = False
-    for line in audio.read_text().splitlines():
+    for line in audio_text.splitlines():
         if line.startswith('#hash:'):
             assert line == '#hash: SHA256'
             algorithm = True

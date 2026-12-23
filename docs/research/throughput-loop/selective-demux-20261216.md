@@ -90,3 +90,24 @@ A large portion of apparent selective win can be recovered without fusion by cha
 | Noisy | Yes | 4 | 4.570 | 4.187 | 10.40% | 9.40% | 4/4 |
 
 **Decision:** reject blanket source fusion. Its apparent earlier large speedup is not robust to matching the decoder for this high-complexity source; see raw per-pair variability. The strict AV output-shaped observation lane is more promising (4/4 positive for both fixtures at 4 requested threads). This is only a replay of fixed inputs, not actual VANTA output verification or end-to-end improvement. Prefer an asymmetric experiment: leave source observation independent for high-cost sources, investigate fused output observation while keeping full AV decoding, exact video/audio timing, metadata and publication gates. No production rule based on these two fixtures, no new decoder default, no stable tag. Next discriminating step: bounded streaming/spool protocol, corruption/cancel and timestamp edge controls, independently selected real output media, matched Windows resource evidence, and measured product wall time. Do not claim an adaptive threshold without held-out evidence.
+
+## Single-pipe tagged output transport — 2026-12-23 KST
+
+A potential way to eliminate framehash scratch is to tag video records with `V ` in `-stats_enc_pre_fmt:v` and send both video-clock records and the audio framehash muxer to `pipe:1`. Two independent FFmpeg writers do not establish an atomic record-framing contract: even a clean short screen cannot prove arbitrary-length/platform integrity. Do not adopt this as production transport.
+
+[Executable screen](scripts/mixed-observation-screen.py) · [first block, parser scratch replay](mixed-observation-parser-spool-20261223.json) · [second block, in-memory mixed parser](mixed-observation-20261223.json). Same FFmpeg, strict full AV null decode, two copied AAC tracks, matched requested decoder threads, four alternating pairs per fixture/thread/block (64 executions, 32 matched pairs). CFR120: 1440 frames, 518 packets per track, 9,247,581 bytes; VFR: 463 frames, 777 packets per track, 4,236,625 bytes. Every execution passed independent frame clock and audio payload/timestamp comparison, unchanged source SHA-256 verified after each. Strict decoder exit and stderr checked. Mixed stdout was demultiplexed by prefix and parsed only after capture. No streaming memory guarantee; no Windows ABI, corruption or cancellation test for mixed transport.
+
+| Parser block | Fixture | Threads | Separate-stream wall median s | Mixed wall median s | Paired median reduction |
+|---|---|---:|---:|---:|---:|
+| Scratch replay | CFR120 | 1 | 1.081 | 1.573 | 1.23% |
+| Scratch replay | CFR120 | 4 | 1.390 | 1.561 | -25.08% |
+| Scratch replay | VFR | 1 | .800 | .498 | 26.44% |
+| Scratch replay | VFR | 4 | .641 | .723 | -16.70% |
+| In-memory mixed | CFR120 | 1 | .739 | 1.671 | -125.98% |
+| In-memory mixed | CFR120 | 4 | 1.348 | 1.835 | -31.63% |
+| In-memory mixed | VFR | 1 | .615 | .589 | -17.54% |
+| In-memory mixed | VFR | 4 | .665 | .545 | 18.10% |
+
+The first block wrote demultiplexed mixed audio text to temporary storage solely to reuse the fixture parser; the second removed that instrumentation cost, while retaining separate-path audio scratch. The paired median differs from the ratio of treatment medians, especially with small samples and variable runs. Results change sign under repeat blocks. **Reject mixed pipe as near-term product path:** no robust speed advantage, and byte-interleaving/cross-platform risk is not justified. A temporary local C# fixture candidate was discarded without committing because no transport contract was established. Next candidate is an independently framed/bounded side channel or separate strict decode plus streaming audio check; benchmark against current production, not against obsolescent controls. No default changes or speedup claim.
+
+Separately, b215d21 addresses the existing production verification record-size hole using a 64 Ki-character line cap and the existing cleanup path. b0905f2 adds a live two-child oversized unterminated record refusal/cleanup test, not a mixed-pipe test. Their exact Windows results are pending at checkpoint.

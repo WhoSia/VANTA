@@ -1,0 +1,285 @@
+{
+  "ffmpeg": "ffmpeg version 7.1.6-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers",
+  "fixtures": [
+    {
+      "name": "cfr120",
+      "sha256": "cb4ac65ed693851397b008d6d5674f3e1f4affeb82a3a8752ad8e78c7e726de4",
+      "bytes": 9247581,
+      "video_frames": 1440,
+      "audio_packets": [
+        518,
+        518
+      ],
+      "runs": [
+        {
+          "threads": 1,
+          "rep": 0,
+          "mixed": false,
+          "pass": true,
+          "seconds": 0.7790975400000661,
+          "stdout_chars": 26819
+        },
+        {
+          "threads": 1,
+          "rep": 0,
+          "mixed": true,
+          "pass": true,
+          "seconds": 2.5395244030000867,
+          "stdout_chars": 146452
+        },
+        {
+          "threads": 1,
+          "rep": 1,
+          "mixed": true,
+          "pass": true,
+          "seconds": 1.659111332999828,
+          "stdout_chars": 146452
+        },
+        {
+          "threads": 1,
+          "rep": 1,
+          "mixed": false,
+          "pass": true,
+          "seconds": 0.8111695589998362,
+          "stdout_chars": 26819
+        },
+        {
+          "threads": 1,
+          "rep": 2,
+          "mixed": false,
+          "pass": true,
+          "seconds": 0.6799995859998944,
+          "stdout_chars": 26819
+        },
+        {
+          "threads": 1,
+          "rep": 2,
+          "mixed": true,
+          "pass": true,
+          "seconds": 1.6824738069999512,
+          "stdout_chars": 146452
+        },
+        {
+          "threads": 1,
+          "rep": 3,
+          "mixed": true,
+          "pass": true,
+          "seconds": 0.7414803540000321,
+          "stdout_chars": 146452
+        },
+        {
+          "threads": 1,
+          "rep": 3,
+          "mixed": false,
+          "pass": true,
+          "seconds": 0.6984793770000124,
+          "stdout_chars": 26819
+        },
+        {
+          "threads": 4,
+          "rep": 0,
+          "mixed": false,
+          "pass": true,
+          "seconds": 1.404009212000119,
+          "stdout_chars": 26819
+        },
+        {
+          "threads": 4,
+          "rep": 0,
+          "mixed": true,
+          "pass": true,
+          "seconds": 1.785245502999942,
+          "stdout_chars": 146452
+        },
+        {
+          "threads": 4,
+          "rep": 1,
+          "mixed": true,
+          "pass": true,
+          "seconds": 2.033560368000053,
+          "stdout_chars": 146452
+        },
+        {
+          "threads": 4,
+          "rep": 1,
+          "mixed": false,
+          "pass": true,
+          "seconds": 1.4940597289999005,
+          "stdout_chars": 26819
+        },
+        {
+          "threads": 4,
+          "rep": 2,
+          "mixed": false,
+          "pass": true,
+          "seconds": 1.2358444020001116,
+          "stdout_chars": 26819
+        },
+        {
+          "threads": 4,
+          "rep": 2,
+          "mixed": true,
+          "pass": true,
+          "seconds": 1.884356106000041,
+          "stdout_chars": 146452
+        },
+        {
+          "threads": 4,
+          "rep": 3,
+          "mixed": true,
+          "pass": true,
+          "seconds": 1.5920432430000346,
+          "stdout_chars": 146452
+        },
+        {
+          "threads": 4,
+          "rep": 3,
+          "mixed": false,
+          "pass": true,
+          "seconds": 1.2920530040000813,
+          "stdout_chars": 26819
+        }
+      ]
+    },
+    {
+      "name": "vfr",
+      "sha256": "1ecd20d60d3ab460b15806f01d01980fb3c35a4bbe8b17203a9ff7e8bcfbcc5d",
+      "bytes": 4236625,
+      "video_frames": 463,
+      "audio_packets": [
+        777,
+        777
+      ],
+      "runs": [
+        {
+          "threads": 1,
+          "rep": 0,
+          "mixed": false,
+          "pass": true,
+          "seconds": 0.7605179040001531,
+          "stdout_chars": 8497
+        },
+        {
+          "threads": 1,
+          "rep": 0,
+          "mixed": true,
+          "pass": true,
+          "seconds": 1.088342596000075,
+          "stdout_chars": 184192
+        },
+        {
+          "threads": 1,
+          "rep": 1,
+          "mixed": true,
+          "pass": true,
+          "seconds": 0.664833101999875,
+          "stdout_chars": 184192
+        },
+        {
+          "threads": 1,
+          "rep": 1,
+          "mixed": false,
+          "pass": true,
+          "seconds": 0.494344528000056,
+          "stdout_chars": 8497
+        },
+        {
+          "threads": 1,
+          "rep": 2,
+          "mixed": false,
+          "pass": true,
+          "seconds": 0.7365984959999423,
+          "stdout_chars": 8497
+        },
+        {
+          "threads": 1,
+          "rep": 2,
+          "mixed": true,
+          "pass": true,
+          "seconds": 0.5130519269998786,
+          "stdout_chars": 184192
+        },
+        {
+          "threads": 1,
+          "rep": 3,
+          "mixed": true,
+          "pass": true,
+          "seconds": 0.3915721119999489,
+          "stdout_chars": 184192
+        },
+        {
+          "threads": 1,
+          "rep": 3,
+          "mixed": false,
+          "pass": true,
+          "seconds": 0.38924821999989945,
+          "stdout_chars": 8497
+        },
+        {
+          "threads": 4,
+          "rep": 0,
+          "mixed": false,
+          "pass": true,
+          "seconds": 0.6335237539999525,
+          "stdout_chars": 8497
+        },
+        {
+          "threads": 4,
+          "rep": 0,
+          "mixed": true,
+          "pass": true,
+          "seconds": 0.5372864679998202,
+          "stdout_chars": 184192
+        },
+        {
+          "threads": 4,
+          "rep": 1,
+          "mixed": true,
+          "pass": true,
+          "seconds": 0.5487711780001518,
+          "stdout_chars": 184192
+        },
+        {
+          "threads": 4,
+          "rep": 1,
+          "mixed": false,
+          "pass": true,
+          "seconds": 0.6541297090000171,
+          "stdout_chars": 8497
+        },
+        {
+          "threads": 4,
+          "rep": 2,
+          "mixed": false,
+          "pass": true,
+          "seconds": 0.6767682439999589,
+          "stdout_chars": 8497
+        },
+        {
+          "threads": 4,
+          "rep": 2,
+          "mixed": true,
+          "pass": true,
+          "seconds": 0.5408272439999564,
+          "stdout_chars": 184192
+        },
+        {
+          "threads": 4,
+          "rep": 3,
+          "mixed": true,
+          "pass": true,
+          "seconds": 0.5493639429998893,
+          "stdout_chars": 184192
+        },
+        {
+          "threads": 4,
+          "rep": 3,
+          "mixed": false,
+          "pass": true,
+          "seconds": 0.693326518000049,
+          "stdout_chars": 8497
+        }
+      ]
+    }
+  ]
+}
