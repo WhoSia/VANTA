@@ -78,4 +78,43 @@ internal static class BoundedTextScreen
         catch (OperationCanceledException) { wasCanceled = true; }
         Check(wasCanceled, "Buffered or EOF read honors cancellation");
     }
+
+    internal static async Task CheckLiveProbeAsync(string root, CancellationToken ct)
+    {
+        string dir = Path.Combine(root, "long-line");
+        Directory.CreateDirectory(dir);
+        string source = Path.Combine(dir, "source.mp4");
+        string peer = Path.Combine(dir, "peer.mp4");
+        File.WriteAllText(source + ".test-line-mode", "overflow");
+        File.WriteAllText(peer + ".test-line-mode", "peer");
+        string fakeProbe = Path.Combine(AppContext.BaseDirectory,
+            "Vanta.Integration" + (OperatingSystem.IsWindows() ? ".exe" : ""));
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        timeout.CancelAfter(TimeSpan.FromSeconds(20));
+        try
+        {
+            bool rejected = false;
+            try { await PacketTimeline.ValidateAsync(fakeProbe, source, peer, 0, timeout.Token); }
+            catch (InvalidDataException ex) when (ex.Message.Contains("line limit"))
+            { rejected = true; }
+            Check(rejected, "Actual timeline comparison must reject oversized unterminated record");
+            foreach (string path in new[] { source, peer })
+            {
+                int pid = int.Parse(File.ReadAllText(path + ".test-line-pid"),
+                    System.Globalization.CultureInfo.InvariantCulture);
+                bool exited;
+                try
+                {
+                    using var process = System.Diagnostics.Process.GetProcessById(pid);
+                    exited = process.HasExited;
+                }
+                catch (ArgumentException) { exited = true; }
+                Check(exited, "Oversized record must terminate and join both live probes");
+            }
+        }
+        finally
+        {
+            Directory.Delete(dir, recursive: true);
+        }
+    }
 }

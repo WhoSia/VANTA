@@ -16,6 +16,31 @@ if(args.Length==7&&args[0]=="-v"&&args[1]=="error"&&args[2]=="-show_format"&&arg
         Console.Error.WriteLine("Synthetic error-level probe diagnostic");
     return;
 }
+// Marked fake frame-clock probe for a fail-closed live-child test.
+if (args.Length == 10 && args[0] == "-v" && args[1] == "error" &&
+    args[2] == "-select_streams" && args[3] == "v:0" &&
+    args[4] == "-show_frames" && File.Exists(args[9] + ".test-line-mode"))
+{
+    string path = args[9];
+    string pid = path + ".test-line-pid";
+    File.WriteAllText(pid + ".tmp", Environment.ProcessId.ToString(
+        System.Globalization.CultureInfo.InvariantCulture));
+    File.Move(pid + ".tmp", pid);
+    if (File.ReadAllText(path + ".test-line-mode") == "overflow")
+    {
+        string peer = Path.Combine(Path.GetDirectoryName(path)!, "peer.mp4.test-line-pid");
+        using var peerTimeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+        while (!File.Exists(peer))
+            await Task.Delay(20, peerTimeout.Token);
+        using var stdout = Console.OpenStandardOutput();
+        await stdout.WriteAsync(System.Text.Encoding.ASCII.GetBytes(
+            new string('x', BoundedLineReader.RecordLimit + 1)));
+        await stdout.FlushAsync();
+    }
+    // Neither probe exits or terminates the record naturally.
+    await Task.Delay(TimeSpan.FromSeconds(30));
+    return;
+}
 if(args.Length==4&&args[0]=="--public-motion-fixture")
 {
     using var motionTimeout=new CancellationTokenSource(TimeSpan.FromMinutes(24));
@@ -153,6 +178,7 @@ try
     OutputNameAllocatorScreen.Run(root);
     OutputStagingScreen.Run(root);
     await BoundedTextScreen.RunAsync();
+    await BoundedTextScreen.CheckLiveProbeAsync(root,ct);
     var resolved=await Toolchain.DiscoverAsync(ct);
     Check(Path.IsPathFullyQualified(resolved.Ffmpeg)&&Path.IsPathFullyQualified(resolved.Ffprobe)&&resolved.Codecs.Contains("libx264")&&resolved.Codecs.Contains("libx265"),"Toolchain resolution");
     var softwareCheck=await EncoderDiagnostics.CheckAsync(resolved,["libx264","libx265"],ct);
