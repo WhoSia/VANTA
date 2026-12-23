@@ -1,6 +1,6 @@
 # VANTA architecture overview
 
-Status: verified 0.6.0 source ff6a322, Windows CI 49928058065. Stale-source edit admission candidate 93953c6 awaits exact CI (2026-12-23 KST). Selective observation screens passed their prior exact Windows CI, research only. This map is explanatory; AGENTS.md and ENGINEERING_STANDARD.md remain normative.
+Status: verified 0.6.0 source 93953c6, Windows CI 51284344673. Streaming record cap candidate b215d21 awaits exact CI (2026-12-23 KST). Selective observation screens passed their prior exact Windows CI, research only. This map is explanatory; AGENTS.md and ENGINEERING_STANDARD.md remain normative.
 
 ## What the supplied diagram gets right — and what it obscures
 
@@ -346,3 +346,19 @@ flowchart TD
 ```
 
 Indexed intake replaces repeated queue scans with expected O(n + m) membership work for n existing rows and m incoming paths; the underlying media probes and file IO remain. The previous successful path performed a second replan in finally. Exact ff6a322 CI passed, not a measured Windows latency result. Candidate 93953c6 shares source-stamp admission before the editor and replan; it clears stale metadata, manual plan and ready status if missing or changed, and exposes explicit reanalysis. Real-media routed edit regression added; CI pending. The dialog remains a planning aid, not a source lease.
+
+
+## Bounded machine-record transport (candidate b215d21)
+
+```mermaid
+flowchart TD
+    A[Source FFprobe or strict output FFmpeg] --> B[BoundedLineReader: 4096-char input buffer]
+    B -->|record within 64 Ki characters| C[Existing timestamp or packet parser]
+    B -->|oversized record| F[InvalidDataException]
+    C --> D[Existing count, clock and hash comparison]
+    D --> V[Other mandatory verification gates]
+    V --> P[Encoder publication authority]
+    F --> X[Existing process finally: kill and join]
+```
+
+This bounds individual records independent of media duration, including lines without a terminator. Existing ordinary per-track, strict output, source snapshot and interleaved probes consume the reader. Overflow is malformed observation, not an interleave-buffer refusal; it cannot select weaker fallback. The cap is in UTF-16 characters, not bytes; real working allocation includes buffer, current record, parser and diagnostics. No change to comparison tolerance, source lease or output publish. The progress observer path is not migrated here; it needs a distinct drain-through-failure contract. Exact Windows CI pending; no measured throughput claim.
