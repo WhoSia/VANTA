@@ -42,3 +42,10 @@ Exact 7f8e335 Windows [49760234205](https://github.com/WhoSia/VANTA/actions/runs
 ## Verified naming/grouping and selective-observation candidates — 2026-12-16 KST
 
 Windows 49773856422 (99c95a8), synthetic stage 49773856391 and throughput 49773856385, Windows 49774740740 (4195a3c), throughput 49774740855 all succeeded. Verified artifact 16987167950, 371681 bytes, Actions SHA256 2dfe072c3a1031bd1cc9c3aa24497541223d1350dec2492b9bf7e7380a6ece5e, expiry 2026-12-23T10:34:40Z. No independent archive inspection or owner-PC acceptance. 6eebed7, 16684f7 and ff6acc33 add differential probe tests only; no product execution or verification changes. See [selective observation screening](research/throughput-loop/selective-demux-20261216.md). Exact new Windows gates pending at documentation checkpoint; no promotion based on local proxy.
+
+
+## Verified indexed intake and edit-admission follow-up — 2026-12-23 KST
+
+Exact Windows CI [49785279894](https://github.com/WhoSia/VANTA/actions/runs/49785279894), [49786005186](https://github.com/WhoSia/VANTA/actions/runs/49786005186), [49786424485](https://github.com/WhoSia/VANTA/actions/runs/49786424485) passed the respective selective-observation screens; synthetic throughput 49785279697 and 49786424504 succeeded, 49786005519 canceled. No production default change.
+
+Exact ff6a322 Windows CI [49928058065](https://github.com/WhoSia/VANTA/actions/runs/49928058065) passed, including duplicate intake and one planning refresh. Artifact 17059567195, 371756 bytes, Actions SHA256 3c7d3abc64e46cf4645e03e787dbf61ee2b0ccdaf90310013b2c8f25fb7f7c32, expires 2026-12-23T23:15:51Z. No independent archive inspection or physical GPU/owner-PC acceptance. Candidate 93953c6 shares stale-source admission between plan editing and replanning; exact Windows CI [51284344673](https://github.com/WhoSia/VANTA/actions/runs/51284344673) pending at checkpoint. No stable release.

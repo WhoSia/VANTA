@@ -24,6 +24,10 @@ Four spaces, no tabs; braces and one statement per line for new substantive code
 
 Validate before opening or starting work; preserve read lease and expected source stamp until publication. Non-overwriting final move only after all mandatory checks; failure/cancel before commit leaves no final output, never delete completed output. Dispose acquired resources in reverse order. Await child termination and drains; cancel siblings and join on failure. Distinguish progress observers from data parsers: a parser failure fails validation, observer failure must not change already committed outcomes. Use bounded data and process admission; no speculative retries on corruption. Do not claim a UI progress percent, speed or ETA without matching evidence. Keep ordinary and combined timing lanes separate.
 
+## Reflective architecture review and product finish
+
+For material changes to execution, concurrency, performance, UX state, or failure routes, inspect a compact source-grounded Mermaid diagram in the existing architecture map, reuse unchanged views, and update affected edges after a verified change. Distinguish actual callers from proposals; turn findings into concrete tests or changes. Prefer complete user journeys, recoverable failure states and measured cost over adding research modes. Retire only after caller, test, compatibility and recovery checks; keep isolated research out of the default product path. No extra diagram or document for mechanical edits.
+
 ## Review checklist
 
 1. Name responsibility and caller; locate duplicate policy before adding a new one.

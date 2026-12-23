@@ -1,6 +1,6 @@
 # VANTA architecture overview
 
-Status: verified 0.6.0 source 4195a3c, Windows CI 49774740740, 2026-12-16 KST. Selective observation differential tests ff6acc33 await exact CI. This map is explanatory; AGENTS.md and ENGINEERING_STANDARD.md remain normative.
+Status: verified 0.6.0 source ff6a322, Windows CI 49928058065. Stale-source edit admission candidate 93953c6 awaits exact CI (2026-12-23 KST). Selective observation screens passed their prior exact Windows CI, research only. This map is explanatory; AGENTS.md and ENGINEERING_STANDARD.md remain normative.
 
 ## What the supplied diagram gets right — and what it obscures
 
@@ -326,3 +326,23 @@ flowchart TD
 ```
 
 Current combined verification already merges output video clock and strict decode, but separately probes source/output audio packets. Selective FFmpeg null output plus copied-audio framehash can obtain both observations with one demux process per file; output still fully decodes video and audio. Tests compare each observation to independent FFprobe reference on existing small CFR and VFR fixtures, including actual encoded outputs, negative observations, source hash and scratch cleanup. Bounded stdout capture is suitable for fixture tests only. No new Core verifier strategy or publication authority. Local proxy 24.30% and 61.88% median validation-kernel reductions on two synthetic fixtures, but changing source decoder from FFprobe to FFmpeg and auto threading are confounders: on the high-bitrate source, FFprobe 4-thread control also materially reduced time. Do not generalize or add improvements. Next direct matched-thread/format differential, bounded stream protocol, output-error/cancellation tests, large natural media and hardware-independent integrity checks. See [raw evidence and limitations](../research/throughput-loop/selective-demux-20261216.md).
+
+
+## Intake and plan-editor source validity
+
+```mermaid
+flowchart TD
+    I[AddAsync] --> H[Full path case-insensitive hash index]
+    H -->|new path| A[Analyze source and stamp]
+    H -->|duplicate| J[Skip]
+    A --> F[Finally: one replan]
+    J --> F
+    E[Edit selected plan] --> C[RequireCurrentSource]
+    F --> C
+    C -->|current| P[Ready plan or edit dialog]
+    C -->|missing or changed| R[Invalidate metadata; failed row]
+    R --> X[Explicit reanalysis]
+    P --> L[Encoder source lease and publication gates]
+```
+
+Indexed intake replaces repeated queue scans with expected O(n + m) membership work for n existing rows and m incoming paths; the underlying media probes and file IO remain. The previous successful path performed a second replan in finally. Exact ff6a322 CI passed, not a measured Windows latency result. Candidate 93953c6 shares source-stamp admission before the editor and replan; it clears stale metadata, manual plan and ready status if missing or changed, and exposes explicit reanalysis. Real-media routed edit regression added; CI pending. The dialog remains a planning aid, not a source lease.
