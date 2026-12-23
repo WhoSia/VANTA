@@ -1,0 +1,543 @@
+{
+  "ffmpeg": "ffmpeg version 7.1.6-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers",
+  "logical_cpus": 9,
+  "repeats": 4,
+  "fixtures": [
+    {
+      "name": "ordinary",
+      "bytes": 5009236,
+      "sha256": "c1fd1b19df17f0fa9100661ea4a71a6e8aea56343d1841d45252a2838bdf2d47",
+      "frames": 180,
+      "audio_packets": [
+        260,
+        260
+      ],
+      "runs": [
+        {
+          "full_av_decode": false,
+          "rep": 0,
+          "threads": 1,
+          "fused": false,
+          "wall_s": 0.8653057469999794,
+          "child_cpu_s": 0.958142
+        },
+        {
+          "full_av_decode": false,
+          "rep": 0,
+          "threads": 1,
+          "fused": true,
+          "wall_s": 0.6060544279999931,
+          "child_cpu_s": 0.6442970000000001
+        },
+        {
+          "full_av_decode": false,
+          "rep": 0,
+          "threads": 4,
+          "fused": false,
+          "wall_s": 0.6173927539999795,
+          "child_cpu_s": 0.7722910000000001
+        },
+        {
+          "full_av_decode": false,
+          "rep": 0,
+          "threads": 4,
+          "fused": true,
+          "wall_s": 0.396861892000004,
+          "child_cpu_s": 0.4992589999999997
+        },
+        {
+          "full_av_decode": false,
+          "rep": 1,
+          "threads": 1,
+          "fused": true,
+          "wall_s": 0.2412711970000032,
+          "child_cpu_s": 0.26577899999999977
+        },
+        {
+          "full_av_decode": false,
+          "rep": 1,
+          "threads": 4,
+          "fused": false,
+          "wall_s": 0.5901961719999917,
+          "child_cpu_s": 0.7732899999999998
+        },
+        {
+          "full_av_decode": false,
+          "rep": 1,
+          "threads": 4,
+          "fused": true,
+          "wall_s": 0.46155533399996784,
+          "child_cpu_s": 0.5441650000000005
+        },
+        {
+          "full_av_decode": false,
+          "rep": 1,
+          "threads": 1,
+          "fused": false,
+          "wall_s": 0.8011185910000336,
+          "child_cpu_s": 0.8154779999999997
+        },
+        {
+          "full_av_decode": false,
+          "rep": 2,
+          "threads": 4,
+          "fused": false,
+          "wall_s": 0.5583376619999854,
+          "child_cpu_s": 0.6162199999999993
+        },
+        {
+          "full_av_decode": false,
+          "rep": 2,
+          "threads": 4,
+          "fused": true,
+          "wall_s": 0.31756905399998914,
+          "child_cpu_s": 0.44710600000000156
+        },
+        {
+          "full_av_decode": false,
+          "rep": 2,
+          "threads": 1,
+          "fused": false,
+          "wall_s": 0.5819828690000008,
+          "child_cpu_s": 0.5884489999999998
+        },
+        {
+          "full_av_decode": false,
+          "rep": 2,
+          "threads": 1,
+          "fused": true,
+          "wall_s": 0.5662668159999953,
+          "child_cpu_s": 0.5946539999999998
+        },
+        {
+          "full_av_decode": false,
+          "rep": 3,
+          "threads": 4,
+          "fused": true,
+          "wall_s": 0.36603209200001174,
+          "child_cpu_s": 0.5367710000000003
+        },
+        {
+          "full_av_decode": false,
+          "rep": 3,
+          "threads": 1,
+          "fused": false,
+          "wall_s": 0.4335482759999536,
+          "child_cpu_s": 0.4560850000000003
+        },
+        {
+          "full_av_decode": false,
+          "rep": 3,
+          "threads": 1,
+          "fused": true,
+          "wall_s": 0.4422556689999624,
+          "child_cpu_s": 0.4670799999999993
+        },
+        {
+          "full_av_decode": false,
+          "rep": 3,
+          "threads": 4,
+          "fused": false,
+          "wall_s": 0.38252427500003705,
+          "child_cpu_s": 0.5107230000000005
+        },
+        {
+          "full_av_decode": true,
+          "rep": 0,
+          "threads": 1,
+          "fused": false,
+          "wall_s": 0.6170426119999775,
+          "child_cpu_s": 0.6938260000000014
+        },
+        {
+          "full_av_decode": true,
+          "rep": 0,
+          "threads": 1,
+          "fused": true,
+          "wall_s": 0.6555429379999964,
+          "child_cpu_s": 0.7569839999999979
+        },
+        {
+          "full_av_decode": true,
+          "rep": 0,
+          "threads": 4,
+          "fused": false,
+          "wall_s": 0.5237165749999804,
+          "child_cpu_s": 0.6908080000000001
+        },
+        {
+          "full_av_decode": true,
+          "rep": 0,
+          "threads": 4,
+          "fused": true,
+          "wall_s": 0.38797042400000237,
+          "child_cpu_s": 0.5779250000000005
+        },
+        {
+          "full_av_decode": true,
+          "rep": 1,
+          "threads": 1,
+          "fused": true,
+          "wall_s": 0.6308620579999911,
+          "child_cpu_s": 0.7497010000000008
+        },
+        {
+          "full_av_decode": true,
+          "rep": 1,
+          "threads": 4,
+          "fused": false,
+          "wall_s": 0.5125837520000118,
+          "child_cpu_s": 0.6951659999999968
+        },
+        {
+          "full_av_decode": true,
+          "rep": 1,
+          "threads": 4,
+          "fused": true,
+          "wall_s": 0.44413529700000254,
+          "child_cpu_s": 0.7363550000000014
+        },
+        {
+          "full_av_decode": true,
+          "rep": 1,
+          "threads": 1,
+          "fused": false,
+          "wall_s": 0.7819813520000025,
+          "child_cpu_s": 0.854791999999998
+        },
+        {
+          "full_av_decode": true,
+          "rep": 2,
+          "threads": 4,
+          "fused": false,
+          "wall_s": 0.47583658199999945,
+          "child_cpu_s": 0.6991029999999991
+        },
+        {
+          "full_av_decode": true,
+          "rep": 2,
+          "threads": 4,
+          "fused": true,
+          "wall_s": 0.332851173999984,
+          "child_cpu_s": 0.5492380000000008
+        },
+        {
+          "full_av_decode": true,
+          "rep": 2,
+          "threads": 1,
+          "fused": false,
+          "wall_s": 0.5467170929999838,
+          "child_cpu_s": 0.6637489999999993
+        },
+        {
+          "full_av_decode": true,
+          "rep": 2,
+          "threads": 1,
+          "fused": true,
+          "wall_s": 0.25265579400002025,
+          "child_cpu_s": 0.35667099999999863
+        },
+        {
+          "full_av_decode": true,
+          "rep": 3,
+          "threads": 4,
+          "fused": true,
+          "wall_s": 0.38664702500000203,
+          "child_cpu_s": 0.6802249999999992
+        },
+        {
+          "full_av_decode": true,
+          "rep": 3,
+          "threads": 1,
+          "fused": false,
+          "wall_s": 0.7142166470000006,
+          "child_cpu_s": 0.7979319999999985
+        },
+        {
+          "full_av_decode": true,
+          "rep": 3,
+          "threads": 1,
+          "fused": true,
+          "wall_s": 0.27847572199999604,
+          "child_cpu_s": 0.4717859999999998
+        },
+        {
+          "full_av_decode": true,
+          "rep": 3,
+          "threads": 4,
+          "fused": false,
+          "wall_s": 0.5923398929999735,
+          "child_cpu_s": 0.7791810000000012
+        }
+      ]
+    },
+    {
+      "name": "noisy",
+      "bytes": 154155160,
+      "sha256": "7fa581206f30e2e9d6de6b1e56d99abed496c6d4988d463686e5968b90ff6946",
+      "frames": 120,
+      "audio_packets": [
+        174,
+        174
+      ],
+      "runs": [
+        {
+          "full_av_decode": false,
+          "rep": 0,
+          "threads": 1,
+          "fused": false,
+          "wall_s": 4.587709371000017,
+          "child_cpu_s": 5.058378999999998
+        },
+        {
+          "full_av_decode": false,
+          "rep": 0,
+          "threads": 1,
+          "fused": true,
+          "wall_s": 4.823135300999979,
+          "child_cpu_s": 5.086230999999994
+        },
+        {
+          "full_av_decode": false,
+          "rep": 0,
+          "threads": 4,
+          "fused": false,
+          "wall_s": 3.376606577000018,
+          "child_cpu_s": 7.32324600000001
+        },
+        {
+          "full_av_decode": false,
+          "rep": 0,
+          "threads": 4,
+          "fused": true,
+          "wall_s": 4.231237946000022,
+          "child_cpu_s": 12.031486999999988
+        },
+        {
+          "full_av_decode": false,
+          "rep": 1,
+          "threads": 1,
+          "fused": true,
+          "wall_s": 8.493964246000019,
+          "child_cpu_s": 8.716143000000011
+        },
+        {
+          "full_av_decode": false,
+          "rep": 1,
+          "threads": 4,
+          "fused": false,
+          "wall_s": 3.988279900000009,
+          "child_cpu_s": 10.101342000000008
+        },
+        {
+          "full_av_decode": false,
+          "rep": 1,
+          "threads": 4,
+          "fused": true,
+          "wall_s": 4.1103872570000135,
+          "child_cpu_s": 10.619019999999983
+        },
+        {
+          "full_av_decode": false,
+          "rep": 1,
+          "threads": 1,
+          "fused": false,
+          "wall_s": 5.020388122999975,
+          "child_cpu_s": 5.205761000000004
+        },
+        {
+          "full_av_decode": false,
+          "rep": 2,
+          "threads": 4,
+          "fused": false,
+          "wall_s": 4.406565188999991,
+          "child_cpu_s": 12.617574000000008
+        },
+        {
+          "full_av_decode": false,
+          "rep": 2,
+          "threads": 4,
+          "fused": true,
+          "wall_s": 4.218522750000034,
+          "child_cpu_s": 12.066135000000004
+        },
+        {
+          "full_av_decode": false,
+          "rep": 2,
+          "threads": 1,
+          "fused": false,
+          "wall_s": 8.161682374000009,
+          "child_cpu_s": 8.660104
+        },
+        {
+          "full_av_decode": false,
+          "rep": 2,
+          "threads": 1,
+          "fused": true,
+          "wall_s": 8.269321500000046,
+          "child_cpu_s": 8.600293999999984
+        },
+        {
+          "full_av_decode": false,
+          "rep": 3,
+          "threads": 4,
+          "fused": true,
+          "wall_s": 3.7627620009999987,
+          "child_cpu_s": 10.298088000000034
+        },
+        {
+          "full_av_decode": false,
+          "rep": 3,
+          "threads": 1,
+          "fused": false,
+          "wall_s": 6.0369934860000285,
+          "child_cpu_s": 6.446407000000006
+        },
+        {
+          "full_av_decode": false,
+          "rep": 3,
+          "threads": 1,
+          "fused": true,
+          "wall_s": 5.230209068000022,
+          "child_cpu_s": 5.6313029999999795
+        },
+        {
+          "full_av_decode": false,
+          "rep": 3,
+          "threads": 4,
+          "fused": false,
+          "wall_s": 3.5131746559999897,
+          "child_cpu_s": 7.583345000000037
+        },
+        {
+          "full_av_decode": true,
+          "rep": 0,
+          "threads": 1,
+          "fused": false,
+          "wall_s": 4.814959468999973,
+          "child_cpu_s": 5.2614699999999885
+        },
+        {
+          "full_av_decode": true,
+          "rep": 0,
+          "threads": 1,
+          "fused": true,
+          "wall_s": 5.626816871999949,
+          "child_cpu_s": 6.1838379999999695
+        },
+        {
+          "full_av_decode": true,
+          "rep": 0,
+          "threads": 4,
+          "fused": false,
+          "wall_s": 5.712347654999974,
+          "child_cpu_s": 10.942698000000021
+        },
+        {
+          "full_av_decode": true,
+          "rep": 0,
+          "threads": 4,
+          "fused": true,
+          "wall_s": 4.853845164000006,
+          "child_cpu_s": 15.197093999999968
+        },
+        {
+          "full_av_decode": true,
+          "rep": 1,
+          "threads": 1,
+          "fused": true,
+          "wall_s": 4.353463135000027,
+          "child_cpu_s": 4.750050999999999
+        },
+        {
+          "full_av_decode": true,
+          "rep": 1,
+          "threads": 4,
+          "fused": false,
+          "wall_s": 4.6821140369999625,
+          "child_cpu_s": 14.024923000000008
+        },
+        {
+          "full_av_decode": true,
+          "rep": 1,
+          "threads": 4,
+          "fused": true,
+          "wall_s": 4.110432505999995,
+          "child_cpu_s": 10.857752000000001
+        },
+        {
+          "full_av_decode": true,
+          "rep": 1,
+          "threads": 1,
+          "fused": false,
+          "wall_s": 7.910824671,
+          "child_cpu_s": 8.161522000000016
+        },
+        {
+          "full_av_decode": true,
+          "rep": 2,
+          "threads": 4,
+          "fused": false,
+          "wall_s": 4.225512121000008,
+          "child_cpu_s": 11.046541000000001
+        },
+        {
+          "full_av_decode": true,
+          "rep": 2,
+          "threads": 4,
+          "fused": true,
+          "wall_s": 3.862947098999996,
+          "child_cpu_s": 8.806252999999977
+        },
+        {
+          "full_av_decode": true,
+          "rep": 2,
+          "threads": 1,
+          "fused": false,
+          "wall_s": 8.871572845000003,
+          "child_cpu_s": 9.219900999999975
+        },
+        {
+          "full_av_decode": true,
+          "rep": 2,
+          "threads": 1,
+          "fused": true,
+          "wall_s": 5.527272573000005,
+          "child_cpu_s": 5.937475999999982
+        },
+        {
+          "full_av_decode": true,
+          "rep": 3,
+          "threads": 4,
+          "fused": true,
+          "wall_s": 4.263627009000004,
+          "child_cpu_s": 11.131172000000028
+        },
+        {
+          "full_av_decode": true,
+          "rep": 3,
+          "threads": 1,
+          "fused": false,
+          "wall_s": 6.0805716469999425,
+          "child_cpu_s": 6.284711999999981
+        },
+        {
+          "full_av_decode": true,
+          "rep": 3,
+          "threads": 1,
+          "fused": true,
+          "wall_s": 4.776973175999956,
+          "child_cpu_s": 5.258064000000054
+        },
+        {
+          "full_av_decode": true,
+          "rep": 3,
+          "threads": 4,
+          "fused": false,
+          "wall_s": 4.458217730000001,
+          "child_cpu_s": 10.968217999999926
+        }
+      ]
+    }
+  ]
+}
