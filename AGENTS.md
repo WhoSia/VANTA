@@ -11,3 +11,10 @@ Read this file and docs/ENGINEERING_STANDARD.md before changing source. Read doc
 - Keep errors visible, progress advisory, terminal results authoritative; no unbounded processes or retained diagnostics. No paths or private video names in performance exports, no automatic transfer.
 - Tests: positive, negative, cancellation/cleanup, boundary and actual caller path as applicable. Record measured data, exact SHA, scope and limitations. Never claim physical GPU or owner UI acceptance from CI.
 - Small coherent commits, WhoSia author/committer, read-only Actions, no bot commits, no forced main updates. Check HEAD before writing. Keep latest verified download distinct from source HEAD.
+
+## Scope and upkeep (owner, 2026-12-25)
+
+- After each commit run `git log -1 --format='%an <%ae> | %cn <%ce>%n%B'` and check identity and trailers. Fetch before pushing, push fast-forward only, and never rewrite history without the owner's approval.
+- `README.md` holds the current state only. Replace the status text instead of stacking dated entries on top; history lives in Git, Drive and Notion.
+- Extend an existing experiment or document before adding one. Actively work at most three lines at once; park one with a one-line reason before opening another.
+- Handing work to another model: in the lab's Notion page, newest at the bottom, write sender, receiver, time, base commit and numbered requests. Re-read the page and fetch before saying what the other side did or did not do.
