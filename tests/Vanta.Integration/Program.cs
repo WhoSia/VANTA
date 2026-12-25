@@ -41,6 +41,22 @@ if (args.Length == 10 && args[0] == "-v" && args[1] == "error" &&
     await Task.Delay(TimeSpan.FromSeconds(30));
     return;
 }
+// Marked fake encoder for the bounded progress-record contract.
+if (args.Length == 2 && args[0] == "--fake-progress")
+{
+    using var stdout = Console.OpenStandardOutput();
+    if (args[1] == "lines")
+        await stdout.WriteAsync(System.Text.Encoding.ASCII.GetBytes("frame=1\nout_time_us=1\n"));
+    else if (args[1] == "overflow")
+    {
+        // More than a pipe buffer so abandoned reading would block the child.
+        await stdout.WriteAsync(System.Text.Encoding.ASCII.GetBytes(
+            new string('x', BoundedLineReader.RecordLimit * 8)));
+        await stdout.FlushAsync();
+        await stdout.WriteAsync(System.Text.Encoding.ASCII.GetBytes("\nout_time_us=1\n"));
+    }
+    return;
+}
 if(args.Length==4&&args[0]=="--public-motion-fixture")
 {
     using var motionTimeout=new CancellationTokenSource(TimeSpan.FromMinutes(24));
@@ -179,6 +195,7 @@ try
     OutputStagingScreen.Run(root);
     await BoundedTextScreen.RunAsync();
     await BoundedTextScreen.CheckLiveProbeAsync(root,ct);
+    await BoundedTextScreen.CheckProgressRecordsAsync(ct);
     var resolved=await Toolchain.DiscoverAsync(ct);
     Check(Path.IsPathFullyQualified(resolved.Ffmpeg)&&Path.IsPathFullyQualified(resolved.Ffprobe)&&resolved.Codecs.Contains("libx264")&&resolved.Codecs.Contains("libx265"),"Toolchain resolution");
     var softwareCheck=await EncoderDiagnostics.CheckAsync(resolved,["libx264","libx265"],ct);

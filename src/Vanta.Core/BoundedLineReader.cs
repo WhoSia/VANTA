@@ -73,4 +73,19 @@ internal sealed class BoundedLineReader
             start = end;
         }
     }
+
+    // Discard buffered and remaining input in fixed memory. Used after an
+    // oversized record so the writing child is not blocked on a full pipe
+    // and can still exit and be joined. A failed reader is not resumed.
+    internal async Task DiscardToEndAsync(CancellationToken ct)
+    {
+        start = end = 0;
+        skipLf = false;
+        while (true)
+        {
+            ct.ThrowIfCancellationRequested();
+            if (await reader.ReadAsync(buffer.AsMemory(), ct) == 0)
+                return;
+        }
+    }
 }

@@ -27,13 +27,26 @@ public static class ProcessRunner
     }
     private static async Task<string> DrainLinesAsync(StreamReader reader,Action<string> onLine)
     {
-        // Drain even when an observer throws, then surface the observer failure.
+        // Bound progress records like verification records. After a failure
+        // keep draining in fixed memory so the child can still exit and be
+        // joined; surface the first failure only after EOF.
+        var bounded=new BoundedLineReader(reader);
         Exception? failure=null;
-        while(await reader.ReadLineAsync() is string line)
+        while(true)
         {
-            if(failure is null){try{onLine(line);}catch(Exception ex){failure=ex;}}
+            string? line;
+            try{line=await bounded.ReadLineAsync(CancellationToken.None);}
+            catch(InvalidDataException ex){failure=ex;break;}
+            if(line is null)break;
+            if(failure is not null)continue;
+            try{onLine(line);}
+            catch(Exception ex){failure=new InvalidOperationException("Progress observer failed",ex);}
         }
-        if(failure is not null)throw new InvalidOperationException("Progress observer failed",failure);
+        if(failure is not null)
+        {
+            await bounded.DiscardToEndAsync(CancellationToken.None);
+            throw failure;
+        }
         return "";
     }
 }

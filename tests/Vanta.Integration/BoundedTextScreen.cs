@@ -71,12 +71,32 @@ internal static class BoundedTextScreen
             Check(rejected, "Oversized record and attempted resume must fail");
         }
         Check(oversized.Peek() != -1, "Oversized line refuses before consuming remainder");
+        await capped.DiscardToEndAsync(default);
+        Check(oversized.Peek() == -1, "Discard consumes the remainder after overflow");
         using var canceled = new CancellationTokenSource();
         canceled.Cancel();
         bool wasCanceled = false;
         try { await actual.ReadLineAsync(canceled.Token); }
         catch (OperationCanceledException) { wasCanceled = true; }
         Check(wasCanceled, "Buffered or EOF read honors cancellation");
+    }
+
+    internal static async Task CheckProgressRecordsAsync(CancellationToken ct)
+    {
+        string fake = Path.Combine(AppContext.BaseDirectory,
+            "Vanta.Integration" + (OperatingSystem.IsWindows() ? ".exe" : ""));
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        timeout.CancelAfter(TimeSpan.FromSeconds(20));
+        var lines = new List<string>();
+        var normal = await ProcessRunner.RunAsync(fake, ["--fake-progress", "lines"], timeout.Token, lines.Add);
+        Check(normal.ExitCode == 0 && normal.Error == "" && lines.SequenceEqual(["frame=1", "out_time_us=1"]),
+            "Bounded progress lines reach the observer");
+        lines.Clear();
+        bool rejected = false;
+        try { await ProcessRunner.RunAsync(fake, ["--fake-progress", "overflow"], timeout.Token, lines.Add); }
+        catch (InvalidDataException ex) when (ex.Message.Contains("line limit")) { rejected = true; }
+        Check(rejected && lines.Count == 0, "Oversized progress record must fail after draining");
+        Console.WriteLine("Bounded progress record, overflow drain and observation stop passed.");
     }
 
     internal static async Task CheckLiveProbeAsync(string root, CancellationToken ct)
