@@ -1,6 +1,6 @@
 # VANTA architecture overview
 
-Status: verified 0.6.0 source 93953c6, Windows CI 51284344673. Streaming record cap candidate b215d21 awaits exact CI (2026-12-23 KST). Selective observation screens passed their prior exact Windows CI, research only. This map is explanatory; AGENTS.md and ENGINEERING_STANDARD.md remain normative.
+Status: verified 0.6.0 source cfe0d3e, Windows CI 51738567542. Bounded verification and progress records verified (b215d21, b0905f2, cfe0d3e). Selective observation screens remain research only; a local 2026-12-25 edge-integrity screen matched five generated outputs and is not Windows or natural-media evidence. This map is explanatory; AGENTS.md and ENGINEERING_STANDARD.md remain normative.
 
 ## What the supplied diagram gets right — and what it obscures
 
@@ -345,10 +345,10 @@ flowchart TD
     P --> L[Encoder source lease and publication gates]
 ```
 
-Indexed intake replaces repeated queue scans with expected O(n + m) membership work for n existing rows and m incoming paths; the underlying media probes and file IO remain. The previous successful path performed a second replan in finally. Exact ff6a322 CI passed, not a measured Windows latency result. Candidate 93953c6 shares source-stamp admission before the editor and replan; it clears stale metadata, manual plan and ready status if missing or changed, and exposes explicit reanalysis. Real-media routed edit regression added; CI pending. The dialog remains a planning aid, not a source lease.
+Indexed intake replaces repeated queue scans with expected O(n + m) membership work for n existing rows and m incoming paths; the underlying media probes and file IO remain. The previous successful path performed a second replan in finally. Exact ff6a322 CI passed, not a measured Windows latency result. 93953c6 shares source-stamp admission before the editor and replan; it clears stale metadata, manual plan and ready status if missing or changed, and exposes explicit reanalysis. Real-media routed edit regression added; exact Windows CI 51284344673 passed. The dialog remains a planning aid, not a source lease.
 
 
-## Bounded machine-record transport (candidate b215d21)
+## Bounded machine-record transport (verified b215d21, b0905f2, cfe0d3e)
 
 ```mermaid
 flowchart TD
@@ -359,6 +359,10 @@ flowchart TD
     D --> V[Other mandatory verification gates]
     V --> P[Encoder publication authority]
     F --> X[Existing process finally: kill and join]
+    E[FFmpeg -progress pipe:1] --> G[BoundedLineReader]
+    G -->|record within 64 Ki characters| H[Existing progress parser]
+    G -->|oversized record or observer failure| I[Discard to end in fixed memory]
+    I --> J[Surface first failure after child exit; no publication]
 ```
 
-This bounds individual records independent of media duration, including lines without a terminator. Existing ordinary per-track, strict output, source snapshot and interleaved probes consume the reader. Overflow is malformed observation, not an interleave-buffer refusal; it cannot select weaker fallback. The cap is in UTF-16 characters, not bytes; real working allocation includes buffer, current record, parser and diagnostics. No change to comparison tolerance, source lease or output publish. The progress observer path is not migrated here; it needs a distinct drain-through-failure contract. Exact Windows CI pending; no measured throughput claim.
+This bounds individual records independent of media duration, including lines without a terminator. Existing ordinary per-track, strict output, source snapshot and interleaved probes consume the reader. Overflow is malformed observation, not an interleave-buffer refusal; it cannot select weaker fallback. The cap is in UTF-16 characters, not bytes; real working allocation includes buffer, current record, parser and diagnostics. No change to comparison tolerance, source lease or output publish. The progress observer path now shares the cap (cfe0d3e): overflow stops observation, the remaining stream is discarded in a fixed 4 Ki-character buffer so a writing child cannot block, and the first failure surfaces after EOF through the existing kill/join cleanup. Observer exceptions keep draining and remain advisory inside Encoder through AdvisoryProgress. Live fake-child tests cover normal bounded lines and an overflow larger than a pipe buffer; unit controls cover discard after overflow. Exact Windows CI 51286387963 (b215d21), 51286969540 (b0905f2) and 51738567542 (cfe0d3e) passed. No measured throughput claim.
