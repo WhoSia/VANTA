@@ -1,0 +1,220 @@
+{
+  "ffmpeg": "ffmpeg version n9.0.2-17-g2a571b6068-20260930 Copyright (c) 2000-2026 the FFmpeg developers",
+  "logical_cpus": 4,
+  "fixtures": [
+    {
+      "name": "bframes",
+      "description": "H.264 High with B-frames (-bf 3), one AAC track, faststart",
+      "bytes": 187364,
+      "sha256": "8382b6c825bd990fc4d8e66bba10b29674dba46a75d7c206c7b04e3f2eafaed5",
+      "reference_counts": {
+        "frames": 90,
+        "audio_packets": [
+          142
+        ],
+        "last_audio_hash": "c323b5aa0ac1d24109a0919861e52bbf898f4a725378c9e554dad14069d1077c"
+      },
+      "exit_code": 0,
+      "compare": {
+        "frames_equal": true,
+        "audio_equal": true,
+        "max_frame_delta_s": 3.33333333379926e-07,
+        "max_audio_pts_delta_s": 3.33333333379926e-07,
+        "hash_mismatches": 0,
+        "reference": [
+          90,
+          [
+            142
+          ]
+        ],
+        "observation": [
+          90,
+          [
+            142
+          ]
+        ]
+      },
+      "checksum_unchanged": true
+    },
+    {
+      "name": "vfr_two_audio",
+      "description": "VFR selected frames, two AAC tracks with a delayed second track",
+      "bytes": 170616,
+      "sha256": "d9d2bd51085729d780b1e0b3c8d698ded11b519dc132e378fb3729bbb231b1af",
+      "reference_counts": {
+        "frames": 72,
+        "audio_packets": [
+          189,
+          182
+        ],
+        "last_audio_hash": "e2be814578d4ec85d8aa5a16ddb4c5524a515f0a0349f08e72d2803653d6835a"
+      },
+      "exit_code": 0,
+      "compare": {
+        "frames_equal": true,
+        "audio_equal": true,
+        "max_frame_delta_s": 3.33333333379926e-07,
+        "max_audio_pts_delta_s": 3.33333333379926e-07,
+        "hash_mismatches": 0,
+        "reference": [
+          72,
+          [
+            189,
+            182
+          ]
+        ],
+        "observation": [
+          72,
+          [
+            189,
+            182
+          ]
+        ]
+      },
+      "checksum_unchanged": true
+    },
+    {
+      "name": "delayed_audio",
+      "description": "Fractional NTSC rate, two AAC tracks at 44.1/48 kHz with delayed start",
+      "bytes": 147068,
+      "sha256": "da3d3e2f0c4c19e9f443bee90d46026a2cb37cce4358d1e24198dd5170dbd692",
+      "reference_counts": {
+        "frames": 72,
+        "audio_packets": [
+          131,
+          126
+        ],
+        "last_audio_hash": "a5eccfe58c3df90a86db8a612562ca61e151984e2d06b233d7fd0a5372070bbc"
+      },
+      "exit_code": 0,
+      "compare": {
+        "frames_equal": true,
+        "audio_equal": true,
+        "max_frame_delta_s": 3.33333333379926e-07,
+        "max_audio_pts_delta_s": 4.988662131166777e-07,
+        "hash_mismatches": 0,
+        "reference": [
+          72,
+          [
+            131,
+            126
+          ]
+        ],
+        "observation": [
+          72,
+          [
+            131,
+            126
+          ]
+        ]
+      },
+      "checksum_unchanged": true
+    },
+    {
+      "name": "negative_audio_pts",
+      "description": "Negative audio packet PTS from output offset and AAC priming",
+      "bytes": 99190,
+      "sha256": "2ddbdae4a438b3c98df7195954da4e8383445a9e71d7662b21e2e3ff271d50f5",
+      "reference_counts": {
+        "frames": 51,
+        "audio_packets": [
+          95
+        ],
+        "last_audio_hash": "44dcde41232492394ec06b4a0998b24bc2f6a7a4c5c60120fd426709c963a60e"
+      },
+      "exit_code": 0,
+      "compare": {
+        "frames_equal": true,
+        "audio_equal": true,
+        "max_frame_delta_s": 3.33333333379926e-07,
+        "max_audio_pts_delta_s": 3.33333333379926e-07,
+        "hash_mismatches": 0,
+        "reference": [
+          51,
+          [
+            95
+          ]
+        ],
+        "observation": [
+          51,
+          [
+            95
+          ]
+        ]
+      },
+      "checksum_unchanged": true
+    },
+    {
+      "name": "trimmed_copy",
+      "description": "Copy-trimmed at 0.5 s: first video PTS 0.500, audio 0.426667",
+      "bytes": 157869,
+      "sha256": "94cabff464cd6f34d471e8ac3f567d27ae2385727e30573eccb25c6c9a5605ed",
+      "reference_counts": {
+        "frames": 75,
+        "audio_packets": [
+          121
+        ],
+        "last_audio_hash": "c323b5aa0ac1d24109a0919861e52bbf898f4a725378c9e554dad14069d1077c"
+      },
+      "exit_code": 0,
+      "compare": {
+        "frames_equal": true,
+        "audio_equal": true,
+        "max_frame_delta_s": 3.33333333379926e-07,
+        "max_audio_pts_delta_s": 3.33333333379926e-07,
+        "hash_mismatches": 0,
+        "reference": [
+          75,
+          [
+            121
+          ]
+        ],
+        "observation": [
+          75,
+          [
+            121
+          ]
+        ]
+      },
+      "checksum_unchanged": true
+    }
+  ],
+  "corruption": [
+    {
+      "name": "truncated_tail_10pct",
+      "bytes": 168628,
+      "reference_error": "command failed (rc=0): [h264 @ 0x559c89444200] Invalid NAL unit size (1879 > 359).\n[h264 @ 0x559c89444200] missing picture in access unit with size 363\n[h264 @ 0x559c89360b00] Invalid NAL unit size (1879 > 359).\n[h264 @ 0x559c89360b00] Error splitting the input into NAL units.\n[mov,mp4,m4a,3gp,3g2,m",
+      "observation_exit_code": 183,
+      "observation_error": "[h264 @ 0x559bb9d54200] Invalid NAL unit size (1879 > 359).\n[h264 @ 0x559bb9d54200] missing picture in access unit with size 363\n[in#0/mov,mp4,m4a,3gp,3g2,mj2 @ 0x559bb9c68d40] corrupt input packet in stream 0\n[in#0/mov,mp4,m4a,3gp,3g2,mj2 @ 0x559bb9c68d40] Task finished with error code: -1094995529"
+    },
+    {
+      "name": "truncated_tail_1pct",
+      "bytes": 185491,
+      "reference_error": "command failed (rc=0): [h264 @ 0x55b526953200] Invalid NAL unit size (907 > 705).\n[h264 @ 0x55b526953200] missing picture in access unit with size 709\n[h264 @ 0x55b52686fb00] Invalid NAL unit size (907 > 705).\n[h264 @ 0x55b52686fb00] Error splitting the input into NAL units.",
+      "observation_exit_code": 183,
+      "observation_error": "[h264 @ 0x55c4d623c200] Invalid NAL unit size (907 > 705).\n[h264 @ 0x55c4d623c200] missing picture in access unit with size 709\n[in#0/mov,mp4,m4a,3gp,3g2,mj2 @ 0x55c4d6150d40] corrupt input packet in stream 0\n[in#0/mov,mp4,m4a,3gp,3g2,mj2 @ 0x55c4d6150d40] Task finished with error code: -1094995529 "
+    },
+    {
+      "name": "truncated_tail_64bytes",
+      "bytes": 187300,
+      "reference_error": null,
+      "observation_exit_code": 183,
+      "observation_error": "[in#0/mov,mp4,m4a,3gp,3g2,mj2 @ 0x558348016d40] corrupt input packet in stream 1\n[in#0/mov,mp4,m4a,3gp,3g2,mj2 @ 0x558348016d40] Task finished with error code: -1094995529 (Invalid data found when processing input)\n[in#0/mov,mp4,m4a,3gp,3g2,mj2 @ 0x558348016d40] Terminating thread with return code -",
+      "reference_counts": {
+        "frames": 90,
+        "audio_packets": [
+          142
+        ],
+        "last_audio_hash": "e5732ea619735f45db21a4c6905babec0fb23d44ef2f6bf92aca577d07b5125c"
+      },
+      "reference_equals_intact_bframes": false
+    },
+    {
+      "name": "flipped_middle_byte",
+      "bytes": 187364,
+      "reference_error": "command failed (rc=0): [h264 @ 0x555d78438b00] top block unavailable for requested intra mode -1\n[h264 @ 0x555d78438b00] error while decoding MB 2 0, bytestream 4860",
+      "observation_exit_code": 183,
+      "observation_error": "[h264 @ 0x562f6775c3c0] top block unavailable for requested intra mode -1\n[h264 @ 0x562f6775c3c0] error while decoding MB 2 0, bytestream 4860\n[vist#0:0/h264 @ 0x562f67757500] [dec:h264 @ 0x562f6776a700] corrupt decoded frame\n[vist#0:0/h264 @ 0x562f67757500] [dec:h264 @ 0x562f6776a700] Error process"
+    }
+  ]
+}
