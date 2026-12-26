@@ -1,0 +1,196 @@
+{
+  "ffmpeg": "ffmpeg version n9.0.2-17-g2a571b6068-20260930 Copyright (c) 2000-2026 the FFmpeg developers",
+  "logical_cpus": 4,
+  "python": "3.12.16",
+  "notes": "Linux single-host generated-fixture screen; mirrors the research-only C# bounded spool candidate. No timing, Windows or production-verifier claim.",
+  "fixture": {
+    "bytes": 2280446,
+    "sha256": "0fef82567f644f64efe3f2fb0b2889fce6f949d4c2f7a65a12d7059634fe0460",
+    "seconds": 20,
+    "description": "synthetic 320x180 30fps H.264 ultrafast + two AAC 96k tracks"
+  },
+  "reference": {
+    "frames": 600,
+    "audio_packets": [
+      939,
+      932
+    ]
+  },
+  "streaming": {
+    "polls": 11,
+    "live_reads": 49,
+    "max_spool_bytes": 210273,
+    "aborted": null,
+    "process_alive_at_abort": false,
+    "exit_code": 0,
+    "frames": 600,
+    "frame_error": null,
+    "records": 1871,
+    "chars_seen": 210273,
+    "max_record_chars_seen": 192,
+    "python_peak_bytes": 402733,
+    "elapsed_ms": 95.9,
+    "cancel_wait_ms": null,
+    "stderr": "",
+    "compare": {
+      "frames_equal": true,
+      "audio_equal": true,
+      "max_frame_delta_s": 3.3333333604446125e-07,
+      "max_audio_pts_delta_s": 3.3333333604446125e-07,
+      "hash_mismatches": 0,
+      "reference": [
+        600,
+        [
+          939,
+          932
+        ]
+      ],
+      "observation": [
+        600,
+        [
+          939,
+          932
+        ]
+      ]
+    },
+    "source_sha_unchanged": true,
+    "all_spool_text_chars": 210273,
+    "bounded_line_buffer_ratio": 0.0009
+  },
+  "spool_text_chars": 210273,
+  "cap_abort": {
+    "polls": 177,
+    "live_reads": 45,
+    "max_spool_bytes": 16208,
+    "aborted": "CHAR_LIMIT",
+    "process_alive_at_abort": true,
+    "exit_code": -9,
+    "frames": 43,
+    "frame_error": null,
+    "records": 137,
+    "chars_seen": 16096,
+    "max_record_chars_seen": 192,
+    "python_peak_bytes": 45571,
+    "elapsed_ms": 900.3,
+    "cancel_wait_ms": 1.4,
+    "stderr": "",
+    "cap_chars": 16000,
+    "source_sha_unchanged": true
+  },
+  "cancellation": {
+    "cancel_after_s": 0.15,
+    "spool_bytes_at_cancel": 8144,
+    "cancel_wait_ms": 3.2,
+    "exit_code": -9,
+    "process_group_alive_after": false,
+    "scratch_leftover_before_cleanup": true,
+    "scratch_removed": true,
+    "source_sha_unchanged": true
+  },
+  "parser_controls": [
+    {
+      "name": "valid_spool",
+      "expected": null,
+      "observed": null,
+      "rejected_as_expected": true
+    },
+    {
+      "name": "wrong_algorithm",
+      "expected": "ALGORITHM",
+      "observed": "ALGORITHM",
+      "rejected_as_expected": true
+    },
+    {
+      "name": "malformed_row",
+      "expected": "ROW",
+      "observed": "ROW",
+      "rejected_as_expected": true
+    },
+    {
+      "name": "oversized_unterminated_record",
+      "expected": "RECORD_LIMIT",
+      "observed": "RECORD_LIMIT",
+      "rejected_as_expected": true
+    },
+    {
+      "name": "unterminated_tail",
+      "expected": "UNTERMINATED",
+      "observed": "UNTERMINATED",
+      "rejected_as_expected": true
+    },
+    {
+      "name": "repeated_header",
+      "expected": "ALGORITHM",
+      "observed": "ALGORITHM",
+      "rejected_as_expected": true
+    },
+    {
+      "name": "char_limit",
+      "expected": "CHAR_LIMIT",
+      "observed": "CHAR_LIMIT",
+      "rejected_as_expected": true
+    },
+    {
+      "name": "record_count_limit",
+      "expected": "RECORD_COUNT_LIMIT",
+      "observed": "RECORD_COUNT_LIMIT",
+      "rejected_as_expected": true
+    },
+    {
+      "name": "record_length_cap",
+      "expected": "RECORD_LIMIT",
+      "observed": "RECORD_LIMIT",
+      "rejected_as_expected": true
+    },
+    {
+      "name": "missing_track",
+      "expected": "INCOMPLETE",
+      "observed": "INCOMPLETE",
+      "rejected_as_expected": true
+    }
+  ],
+  "natural_derivative": {
+    "polls": 21,
+    "live_reads": 21,
+    "max_spool_bytes": 37467,
+    "aborted": null,
+    "process_alive_at_abort": false,
+    "exit_code": 0,
+    "frames": 168,
+    "frame_error": null,
+    "records": 330,
+    "chars_seen": 37467,
+    "max_record_chars_seen": 192,
+    "python_peak_bytes": 69723,
+    "elapsed_ms": 113.6,
+    "cancel_wait_ms": null,
+    "stderr": "",
+    "compare": {
+      "frames_equal": true,
+      "audio_equal": true,
+      "max_frame_delta_s": 3.33333333379926e-07,
+      "max_audio_pts_delta_s": 3.33333333379926e-07,
+      "hash_mismatches": 0,
+      "reference": [
+        168,
+        [
+          330
+        ]
+      ],
+      "observation": [
+        168,
+        [
+          330
+        ]
+      ]
+    },
+    "source_sha_unchanged": true,
+    "fixture_id": "animation-bbb",
+    "provenance": "previously observed public normalized derivative from tests/corpus; not unseen natural footage and not an upstream original",
+    "derivative_sha256": "86b11bcac0962c892af4cdfc4fa21a86b2d2ed9f225e77019125f13f189e9477",
+    "derivative_bytes": 1815773,
+    "output_bytes": 890933,
+    "output_sha256": "8f4fd7dba665df5ea175ad0fe5be41518ce24e5420ee330639dd870eac901592",
+    "output_recipe": "libx264 veryfast 1000k video, AAC copy, faststart; 7 s 1280x720 24fps"
+  }
+}
