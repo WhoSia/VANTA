@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Security.Cryptography;
+using System.Text;
 using Vanta.Core;
 
 // Differential research only. Bounded ProcessRunner capture is intentional:
@@ -125,36 +126,127 @@ internal static class FusedSourceProbeScreen
         try
         {
             string audioPath = Path.Combine(scratch, "audio.framehash");
-            var args = new List<string> { "-v","error","-xerror","-nostdin","-n","-copyts","-i",input,
-                "-map","0:V:0" };
-            if (fullDecode)
-                args.AddRange(["-map","0:a?"]);
-            else
-                args.Add("-an");
-            args.AddRange(["-fps_mode","passthrough",
-                "-stats_enc_pre:v","pipe:1","-stats_enc_pre_fmt:v","{n} {ptsi} {tbi}",
-                "-f","null","-",
-                "-map","0:a","-c:a","copy","-avoid_negative_ts","disabled",
-                "-f","framehash","-hash","sha256",audioPath]);
-            var result = await ProcessRunner.RunAsync(ffmpeg, args, ct);
+            var args = SelectiveArgs(input, audioPath, fullDecode, paced: false);
+            var audio = audioIndices.ToDictionary(index => index, _ => new List<AudioPacketJoin.Packet>());
+            var spool = new FrameHashSpoolReader(audioIndices.Count);
+            InvalidDataException? spoolFailure = null;
+            int spoolReads = 0, liveChunks = 0;
+            using var linked = CancellationTokenSource.CreateLinkedTokenSource(ct);
+
+            bool TryFeed(byte[] buffer, int count)
+            {
+                try
+                {
+                    spool.Feed(Encoding.UTF8.GetString(buffer, 0, count), (track, seconds, hash) =>
+                    {
+                        int stream = audioIndices[track];
+                        audio[stream].Add(new(stream, seconds, hash));
+                    });
+                    return true;
+                }
+                catch (InvalidDataException ex)
+                {
+                    spoolFailure = ex;
+                    return false;
+                }
+            }
+
+            // The spool file is appended while FFmpeg still decodes. Read only
+            // newly available text; a cap overflow fails closed and cancels the
+            // producing process, whose cleanup stays with ProcessRunner.
+            async Task WatchSpoolAsync(Task<ProcessResult> processTask)
+            {
+                byte[] buffer = new byte[8192];
+                FileStream? stream = null;
+                try
+                {
+                    while (true)
+                    {
+                        ct.ThrowIfCancellationRequested();
+                        if (stream is null && File.Exists(audioPath))
+                            stream = new FileStream(audioPath, FileMode.Open, FileAccess.Read,
+                                FileShare.ReadWrite | FileShare.Delete, 4096,
+                                FileOptions.Asynchronous | FileOptions.SequentialScan);
+                        if (stream is not null)
+                        {
+                            while (true)
+                            {
+                                int count = await stream.ReadAsync(buffer, ct);
+                                if (count == 0) break;
+                                spoolReads++;
+                                if (!processTask.IsCompleted) liveChunks++;
+                                if (!TryFeed(buffer, count)) { linked.Cancel(); return; }
+                            }
+                        }
+                        if (processTask.IsCompleted)
+                        {
+                            if (stream is not null)
+                            {
+                                while (true)
+                                {
+                                    int count = await stream.ReadAsync(buffer, ct);
+                                    if (count == 0) break;
+                                    spoolReads++;
+                                    if (!TryFeed(buffer, count)) return;
+                                }
+                            }
+                            try { spool.Finish(); }
+                            catch (InvalidDataException ex) { spoolFailure = ex; }
+                            return;
+                        }
+                        await Task.Delay(10, ct);
+                    }
+                }
+                finally
+                {
+                    if (stream is not null) await stream.DisposeAsync();
+                }
+            }
+
+            ProcessResult result;
+            var processTask = ProcessRunner.RunAsync(ffmpeg, args, linked.Token);
+            var watchTask = WatchSpoolAsync(processTask);
+            try
+            {
+                result = await processTask;
+                await watchTask;
+            }
+            catch (OperationCanceledException) when (spoolFailure is not null)
+            {
+                try { await watchTask; } catch (OperationCanceledException) { }
+                throw spoolFailure!;
+            }
+            catch
+            {
+                try { await watchTask; } catch (OperationCanceledException) { }
+                throw;
+            }
+            if (spoolFailure is not null)
+                throw spoolFailure;
             if (result.ExitCode != 0 || !string.IsNullOrWhiteSpace(result.Error))
                 throw new InvalidDataException("Selective observation failed");
             var frames = new List<double>();
             using (var reader = new StringReader(result.Output))
                 while (reader.ReadLine() is string row)
                     frames.Add(PacketTimeline.ParseStrictFrame(row, frames.Count));
-
-            // This is a small-fixture differential screen, not a general
-            // framehash parser or a bounded streaming production protocol.
-            if (new FileInfo(audioPath).Length > BoundedProcessText.OutputLimit)
-                throw new InvalidDataException("Fixture audio evidence exceeded limit");
-            string text = await File.ReadAllTextAsync(audioPath, ct);
-            var audio = ParseFrameHash(text, audioIndices);
             if (frames.Count == 0)
                 throw new InvalidDataException("No decoded video timestamps");
-            Reject(() => ParseFrameHash(text.Replace("#hash: SHA256", "#hash: MD5"), audioIndices));
-            Reject(() => ParseFrameHash(text + "\n0, 0, 0, 0, 0, invalid", audioIndices));
-            return new(frames.ToArray(), audio);
+
+            // Streaming-reader negatives: wrong algorithm, malformed row,
+            // oversized unterminated record, unterminated tail, repeated header,
+            // total character bound, record-count bound and record-length bound.
+            string text = File.ReadAllText(audioPath);
+            Reject(() => ParseSpool(text.Replace("#hash: SHA256", "#hash: MD5"), audioIndices));
+            Reject(() => ParseSpool(text + "0, 0, 0, 0, 0, invalid\n", audioIndices));
+            Reject(() => ParseSpool(text + new string('x', 5000) + "\n", audioIndices));
+            Reject(() => ParseSpool(text + "x", audioIndices));
+            Reject(() => ParseSpool(text + text, audioIndices));
+            Reject(() => ParseSpool(text, audioIndices, maxChars: text.Length - 1));
+            Reject(() => ParseSpool(text, audioIndices, maxRecords: audio.Values.Sum(x => x.Count) - 1));
+            Reject(() => ParseSpool(text, audioIndices, maxRecordChars: 32));
+            await CheckCanceledSpoolAsync(ffmpeg, input, audioIndices, fullDecode, scratch, ct);
+            Console.WriteLine($"Selective spool stream: records={spool.RecordsSeen} reads={spoolReads} live_chunks={liveChunks} max_record_chars={spool.MaxRecordCharsSeen}");
+            return new(frames.ToArray(), audio.ToDictionary(x => x.Key, x => x.Value.ToArray()));
         }
         finally
         {
@@ -162,57 +254,63 @@ internal static class FusedSourceProbeScreen
         }
     }
 
-    private static Dictionary<int, AudioPacketJoin.Packet[]> ParseFrameHash(string text,
-        IReadOnlyList<int> audioIndices)
+    private static List<string> SelectiveArgs(string input, string audioPath, bool fullDecode, bool paced)
     {
-        var bases = new Dictionary<int, (int Num, int Den)>();
+        var args = new List<string> { "-v", "error", "-xerror", "-nostdin", "-n", "-copyts" };
+        if (paced)
+            args.Add("-re");
+        args.AddRange(["-i", input, "-map", "0:V:0"]);
+        if (fullDecode)
+            args.AddRange(["-map", "0:a?"]);
+        else
+            args.Add("-an");
+        args.AddRange(["-fps_mode", "passthrough",
+            "-stats_enc_pre:v", "pipe:1", "-stats_enc_pre_fmt:v", "{n} {ptsi} {tbi}",
+            "-f", "null", "-",
+            "-map", "0:a", "-c:a", "copy", "-avoid_negative_ts", "disabled",
+            "-flush_packets", "1",
+            "-f", "framehash", "-hash", "sha256", audioPath]);
+        return args;
+    }
+
+    private static async Task CheckCanceledSpoolAsync(string ffmpeg, string input,
+        IReadOnlyList<int> audioIndices, bool fullDecode, string scratch, CancellationToken ct)
+    {
+        ct.ThrowIfCancellationRequested();
+        string cancelDir = Path.Combine(scratch, "cancel-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(cancelDir);
+        string audioPath = Path.Combine(cancelDir, "audio.framehash");
+        var args = SelectiveArgs(input, audioPath, fullDecode, paced: true);
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        timeout.CancelAfter(TimeSpan.FromMilliseconds(200));
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        bool canceled = false;
+        try { await ProcessRunner.RunAsync(ffmpeg, args, timeout.Token); }
+        catch (OperationCanceledException) { canceled = true; }
+        watch.Stop();
+        long spoolBytes = File.Exists(audioPath) ? new FileInfo(audioPath).Length : 0;
+        Directory.Delete(cancelDir, recursive: true);
+        if (!canceled)
+            throw new InvalidDataException("Paced selective observation was not canceled");
+        if (Directory.Exists(cancelDir) || File.Exists(audioPath))
+            throw new InvalidDataException("Cancellation left spool scratch");
+        Console.WriteLine($"Selective spool cancellation cleanup: cancel_wait_ms={watch.ElapsedMilliseconds} spool_bytes_at_cancel={spoolBytes} scratch_removed=true");
+    }
+
+    private static Dictionary<int, AudioPacketJoin.Packet[]> ParseSpool(string text,
+        IReadOnlyList<int> audioIndices,
+        int maxRecordChars = FrameHashSpoolReader.DefaultMaxRecordChars,
+        long maxChars = FrameHashSpoolReader.DefaultMaxChars,
+        int maxRecords = FrameHashSpoolReader.DefaultMaxRecords)
+    {
+        var reader = new FrameHashSpoolReader(audioIndices.Count, maxRecordChars, maxChars, maxRecords);
         var audio = audioIndices.ToDictionary(index => index, _ => new List<AudioPacketJoin.Packet>());
-        bool sha = false;
-        using var reader = new StringReader(text);
-        while (reader.ReadLine() is string row)
+        reader.Feed(text, (track, seconds, hash) =>
         {
-            if (string.IsNullOrWhiteSpace(row))
-                continue;
-            if (row.StartsWith("#hash:", StringComparison.Ordinal))
-            {
-                if (sha || row != "#hash: SHA256")
-                    throw new InvalidDataException("Unexpected framehash algorithm");
-                sha = true;
-            }
-            else if (row.StartsWith("#tb ", StringComparison.Ordinal))
-            {
-                string[] pair = row[4..].Split(':');
-                string[] ratio = pair.Length == 2 ? pair[1].Trim().Split('/') : [];
-                if (ratio.Length != 2 ||
-                    !int.TryParse(pair[0], NumberStyles.None, CultureInfo.InvariantCulture, out int track) ||
-                    track < 0 || track >= audioIndices.Count ||
-                    !int.TryParse(ratio[0], NumberStyles.None, CultureInfo.InvariantCulture, out int num) || num <= 0 ||
-                    !int.TryParse(ratio[1], NumberStyles.None, CultureInfo.InvariantCulture, out int den) || den <= 0 ||
-                    !bases.TryAdd(track, (num, den)))
-                    throw new InvalidDataException("Invalid or repeated audio time base");
-            }
-            else if (!row.StartsWith('#'))
-            {
-                // framehash can append side-data hashes. Only the packet
-                // payload field corresponds to the existing packet oracle.
-                string[] fields = row.Split(',').Select(x => x.Trim()).ToArray();
-                if (!sha || fields.Length < 6 ||
-                    !int.TryParse(fields[0], NumberStyles.None, CultureInfo.InvariantCulture, out int track) ||
-                    !bases.TryGetValue(track, out var tb) ||
-                    !long.TryParse(fields[2], NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out long pts) ||
-                    pts is long.MinValue or long.MaxValue ||
-                    !long.TryParse(fields[4], NumberStyles.None, CultureInfo.InvariantCulture, out long size) || size <= 0 ||
-                    fields[5].Length != 64 || !fields[5].All(Uri.IsHexDigit))
-                    throw new InvalidDataException("Invalid audio framehash row");
-                double time = pts * (double)tb.Num / tb.Den;
-                if (!double.IsFinite(time))
-                    throw new InvalidDataException("Invalid audio framehash timestamp");
-                int stream = audioIndices[track];
-                audio[stream].Add(new(stream, time, "SHA256:" + fields[5].ToUpperInvariant()));
-            }
-        }
-        if (!sha || bases.Count != audioIndices.Count || audio.Values.Any(x => x.Count == 0))
-            throw new InvalidDataException("Incomplete audio framehash");
+            int stream = audioIndices[track];
+            audio[stream].Add(new(stream, seconds, hash));
+        });
+        reader.Finish();
         return audio.ToDictionary(x => x.Key, x => x.Value.ToArray());
     }
 
