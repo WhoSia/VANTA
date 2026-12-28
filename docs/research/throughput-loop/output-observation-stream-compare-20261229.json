@@ -1,0 +1,334 @@
+{
+  "ffmpeg": "ffmpeg version n9.0.2-17-g2a571b6068-20260930 Copyright (c) 2000-2026 the FFmpeg developers",
+  "ffprobe": "ffprobe version n9.0.2-17-g2a571b6068-20260930 Copyright (c) 2007-2026 the FFmpeg developers",
+  "logical_cpus": 4,
+  "python": "3.12.16",
+  "tolerance_s": 5.1e-07,
+  "max_pending_per_track": 4,
+  "max_pending_total": 8,
+  "notes": "Linux single-host generated-fixture screen of a bounded streaming two-stream comparison. No timing, Windows, natural-media or production-verifier claim.",
+  "synthetic": {
+    "fixtures": {
+      "short": {
+        "seconds": 20,
+        "bytes": 2280446,
+        "sha256": "0fef82567f644f64efe3f2fb0b2889fce6f949d4c2f7a65a12d7059634fe0460"
+      },
+      "long": {
+        "seconds": 80,
+        "bytes": 9069925,
+        "sha256": "7c0010caa388cf0efee5a8342be50de0d7c1398b28dd7f4236e198facb9c25d6"
+      },
+      "description": "synthetic 320x180 30fps H.264 ultrafast + two AAC 96k tracks (second delayed 0.15 s)"
+    },
+    "short": {
+      "error": null,
+      "frames": 600,
+      "output_records": 1871,
+      "reference_records": 1871,
+      "reference_skipped": 0,
+      "reference_max_line": 337,
+      "spool_chars": 210273,
+      "spool_max_record_chars": 192,
+      "polls": 10,
+      "live_reads": 26,
+      "max_spool_bytes": 210273,
+      "python_peak_bytes": 76825,
+      "elapsed_ms": 129.8,
+      "source_sha_unchanged": true,
+      "corrupted_reference_records": 0,
+      "matched": 1871,
+      "matched_by_track": [
+        939,
+        932
+      ],
+      "max_delta_s": 3.3333333604446125e-07,
+      "hash_mismatches": 0,
+      "max_pending_track": 4,
+      "max_pending_total": 8,
+      "oracle": {
+        "equal": true,
+        "counts": [
+          939,
+          932
+        ],
+        "reference_counts": [
+          939,
+          932
+        ],
+        "max_delta_s": 3.3333333604446125e-07,
+        "hash_mismatches": 0
+      },
+      "agrees_with_oracle": true
+    },
+    "long": {
+      "error": null,
+      "frames": 2400,
+      "output_records": 7495,
+      "reference_records": 7495,
+      "reference_skipped": 0,
+      "reference_max_line": 337,
+      "spool_chars": 840080,
+      "spool_max_record_chars": 192,
+      "polls": 8,
+      "live_reads": 105,
+      "max_spool_bytes": 840080,
+      "python_peak_bytes": 76022,
+      "elapsed_ms": 434.9,
+      "source_sha_unchanged": true,
+      "corrupted_reference_records": 0,
+      "matched": 7495,
+      "matched_by_track": [
+        3751,
+        3744
+      ],
+      "max_delta_s": 3.333333467026023e-07,
+      "hash_mismatches": 0,
+      "max_pending_track": 4,
+      "max_pending_total": 8,
+      "oracle": {
+        "equal": true,
+        "counts": [
+          3751,
+          3744
+        ],
+        "reference_counts": [
+          3751,
+          3744
+        ],
+        "max_delta_s": 3.333333467026023e-07,
+        "hash_mismatches": 0
+      },
+      "agrees_with_oracle": true
+    },
+    "live_hash_mismatch": {
+      "error": "MISMATCH: track=1 reason=hash",
+      "frames": 180,
+      "output_records": 42,
+      "reference_records": 41,
+      "reference_skipped": 0,
+      "reference_max_line": 337,
+      "spool_chars": 63329,
+      "spool_max_record_chars": 192,
+      "polls": 7,
+      "live_reads": 3,
+      "max_spool_bytes": 10496,
+      "python_peak_bytes": 71594,
+      "elapsed_ms": 32.5,
+      "source_sha_unchanged": true,
+      "corrupted_reference_records": 1
+    }
+  },
+  "controls": [
+    {
+      "name": "valid_equal",
+      "expected": null,
+      "observed": null,
+      "control_passed": true
+    },
+    {
+      "name": "first_hash_flipped",
+      "expected": "MISMATCH",
+      "observed": "MISMATCH",
+      "control_passed": true
+    },
+    {
+      "name": "middle_hash_flipped",
+      "expected": "MISMATCH",
+      "observed": "MISMATCH",
+      "control_passed": true
+    },
+    {
+      "name": "last_hash_flipped",
+      "expected": "MISMATCH",
+      "observed": "MISMATCH",
+      "control_passed": true
+    },
+    {
+      "name": "tolerance_0_4us_accepted",
+      "expected": null,
+      "observed": null,
+      "control_passed": true
+    },
+    {
+      "name": "tolerance_0_6us_rejected",
+      "expected": "MISMATCH",
+      "observed": "MISMATCH",
+      "control_passed": true
+    },
+    {
+      "name": "dropped_middle_reference_record",
+      "expected": "MISMATCH",
+      "observed": "MISMATCH",
+      "control_passed": true
+    },
+    {
+      "name": "dropped_last_reference_record",
+      "expected": "COUNT_MISMATCH",
+      "observed": "COUNT_MISMATCH",
+      "control_passed": true
+    },
+    {
+      "name": "extra_output_record",
+      "expected": "COUNT_MISMATCH",
+      "observed": "COUNT_MISMATCH",
+      "control_passed": true
+    },
+    {
+      "name": "reordered_records",
+      "expected": "MISMATCH",
+      "observed": "MISMATCH",
+      "control_passed": true
+    },
+    {
+      "name": "out_of_range_track",
+      "expected": "TRACK_RANGE",
+      "observed": "TRACK_RANGE",
+      "control_passed": true
+    },
+    {
+      "name": "empty_track_at_finish",
+      "expected": "EMPTY_TRACK",
+      "observed": "EMPTY_TRACK",
+      "control_passed": true
+    },
+    {
+      "name": "window_overflow_wait_timeout",
+      "expected": "WINDOW_TIMEOUT",
+      "observed": "WINDOW_TIMEOUT",
+      "control_passed": true
+    },
+    {
+      "name": "spool_valid",
+      "expected": null,
+      "observed": null,
+      "control_passed": true
+    },
+    {
+      "name": "spool_wrong_algorithm",
+      "expected": "ALGORITHM",
+      "observed": "ALGORITHM",
+      "control_passed": true
+    },
+    {
+      "name": "spool_unterminated",
+      "expected": "UNTERMINATED",
+      "observed": "UNTERMINATED",
+      "control_passed": true
+    },
+    {
+      "name": "spool_record_limit",
+      "expected": "RECORD_LIMIT",
+      "observed": "RECORD_LIMIT",
+      "control_passed": true
+    },
+    {
+      "name": "spool_char_limit",
+      "expected": "CHAR_LIMIT",
+      "observed": "CHAR_LIMIT",
+      "control_passed": true
+    },
+    {
+      "name": "spool_missing_track",
+      "expected": "INCOMPLETE",
+      "observed": "INCOMPLETE",
+      "control_passed": true
+    },
+    {
+      "name": "reference_valid",
+      "expected": null,
+      "observed": null,
+      "control_passed": true
+    },
+    {
+      "name": "reference_side_data_ignored",
+      "expected": null,
+      "observed": null,
+      "control_passed": true
+    },
+    {
+      "name": "reference_bad_row",
+      "expected": "REF_ROW",
+      "observed": "REF_ROW",
+      "control_passed": true
+    },
+    {
+      "name": "reference_bad_hash",
+      "expected": "REF_HASH",
+      "observed": "REF_HASH",
+      "control_passed": true
+    },
+    {
+      "name": "reference_unknown_track",
+      "expected": "REF_TRACK",
+      "observed": "REF_TRACK",
+      "control_passed": true
+    },
+    {
+      "name": "reference_record_limit",
+      "expected": "REF_RECORD_LIMIT",
+      "observed": "REF_RECORD_LIMIT",
+      "control_passed": true
+    },
+    {
+      "name": "reference_missing_track",
+      "expected": "REF_INCOMPLETE",
+      "observed": "REF_INCOMPLETE",
+      "control_passed": true
+    }
+  ],
+  "natural_derivative": {
+    "error": null,
+    "frames": 168,
+    "output_records": 330,
+    "reference_records": 330,
+    "reference_skipped": 0,
+    "reference_max_line": 337,
+    "spool_chars": 37467,
+    "spool_max_record_chars": 192,
+    "polls": 39,
+    "live_reads": 43,
+    "max_spool_bytes": 37467,
+    "python_peak_bytes": 71658,
+    "elapsed_ms": 106.1,
+    "source_sha_unchanged": true,
+    "corrupted_reference_records": 0,
+    "matched": 330,
+    "matched_by_track": [
+      330
+    ],
+    "max_delta_s": 3.33333333379926e-07,
+    "hash_mismatches": 0,
+    "max_pending_track": 4,
+    "max_pending_total": 4,
+    "oracle": {
+      "equal": true,
+      "counts": [
+        330
+      ],
+      "reference_counts": [
+        330
+      ],
+      "max_delta_s": 3.33333333379926e-07,
+      "hash_mismatches": 0
+    },
+    "agrees_with_oracle": true,
+    "fixture_id": "animation-bbb",
+    "provenance": "public normalized derivative from tests/corpus; not unseen natural footage and not an upstream original",
+    "derivative_sha256": "86b11bcac0962c892af4cdfc4fa21a86b2d2ed9f225e77019125f13f189e9477",
+    "derivative_bytes": 1815773,
+    "output_bytes": 890933,
+    "output_sha256": "8f4fd7dba665df5ea175ad0fe5be41518ce24e5420ee330639dd870eac901592",
+    "output_recipe": "libx264 veryfast 1000k video, AAC copy, faststart"
+  },
+  "criteria": {
+    "P1_verdict_and_counts_match_oracle": true,
+    "P2_bounded_state_and_memory": true,
+    "P3_controls_all_expected": true,
+    "P4_integrity_and_clean_exit": true,
+    "record_count_ratio": 4.006,
+    "peak_short_bytes": 76825,
+    "peak_long_bytes": 76022,
+    "all_passed": true
+  }
+}
