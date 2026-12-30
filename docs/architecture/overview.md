@@ -240,7 +240,7 @@ These scores rank the next experiments, not completed quality claims. Source ins
 | Principle | Current evidence | Remaining gap / next change |
 |---|---|---|
 | SRP | SourceInspector, Encoder, OutputVerifier, OutputStaging and row projection have distinct responsibilities | BatchWindow still owns queue planning, route choice, orchestration and aggregate rendering; extract planning before introducing a controller |
-| OCP | Typed execution variants and IEncodeExecution allow specific strategy substitutions | BatchEncoder still translates many flags; consider a small validated batch execution request without changing defaults |
+| OCP | Typed execution variants and IEncodeExecution allow specific strategy substitutions; BatchEncoder translates the legacy flags once into one validated BatchExecutionRequest before admission (no default change, deterministic control screen) | A production batch-options request from the UI still passes the existing typed entry points; no queue ordering or default change |
 | LSP | Continuous and segmented strategies share the staging contract | Require the same integrity and cancellation gates; not a proof of substitutability for every media input |
 | ISP | Narrow IEncodeExecution and existing IProgress contracts | Avoid adding interfaces to value objects or pure policies just for SOLID appearance |
 | DIP | Core does not reference WPF; row receives Core event values | WPF still calls concrete coordinator methods; extract an application use case only once a second genuine caller/test seam requires it |
