@@ -188,6 +188,7 @@ try
     ContinuousCommandScreen.Run();
     ExecutionRequestScreen.Run();
     BatchRunUpdateScreen.Run();
+    BatchExecutionRequestScreen.Run();
     TwoStageOrderCertificateScreen.Run();
     SampleWindowSelectionScreen.Run();
     SampleLaunchGroupingScreen.Run();
