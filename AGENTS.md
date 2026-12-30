@@ -23,3 +23,6 @@ Read this file and docs/ENGINEERING_STANDARD.md before changing source. Read doc
 - Pin at start (immutable across compactions): write 3–5 lines once — `GOAL` (exact user outcome), `KEEP/BAN` (hard constraints & exact IDs/terms), `VERIFY` (done criteria) — never paraphrase from summary memory; re-read the pinned block after any compaction/long gap.
 - Log short, pointer-first: ≤1 line per step (`fact + ID/path/commit/hash + delta`); no prose recaps, pasted outputs, or stacked history (details live in Git/Drive/receipt).
 - Read lean, preserve essence: load JSON/TOC/targeted diffs before full files; never trim hard constraints, exact numbers, or user prohibitions to save tokens.
+
+## Cross-agent harness pointer
+- Shared workflow rules live in `WhoSia/dispatch-hub` (`AGENTS.md`, `rules/HARNESS_INDEX.json`; agent-agnostic harness pack, `pickle_only: false`, reference `dispatch-hub@84d60f3`). Read only the rule slice the task needs. They do not override this repository's contract: the exact source revision, tests and docs here stay authoritative for VANTA.
