@@ -235,5 +235,53 @@ Check(quickRates.Count>0&&quickRates.Distinct().Count()==quickRates.Count&&quick
 var more=QuickSettings.MoreCompression(plans[0],source)!;
 Check(more.VideoBitsPerSecond<plans[0].VideoBitsPerSecond&&more.Height==plans[0].Height&&more.Codec==plans[0].Codec&&more.EstimateBytes(source)<plans[0].EstimateBytes(source),"More compression reduces video budget only");
 Check(QuickSettings.MoreCompression(plans[0] with {VideoBitsPerSecond=64001},source)!.VideoBitsPerSecond==64000&&QuickSettings.MoreCompression(plans[0] with {VideoBitsPerSecond=64000},source) is null,"More compression stops at bitrate floor");
+bool boundaryRejected=false;
+foreach(var invalidSource in new[]{source with{Bytes=0},source with{Width=1919},source with{Height=0},source with{AudioTracks=1,AudioBitsPerSecond=0},source with{AudioTracks=0,AudioBitsPerSecond=128000},source with{VideoDurationSeconds=0},source with{VideoStreamRate=-1}})
+{
+    boundaryRejected=false;try{PlanRules.ValidateSource(invalidSource);}catch(ArgumentException){boundaryRejected=true;}
+    Check(boundaryRejected,"Invalid source metadata rejected at the boundary");
+}
+boundaryRejected=false;try{PlanRules.TargetRate(source,double.NaN);}catch(ArgumentException){boundaryRejected=true;}
+Check(boundaryRejected,"Nonfinite target rejected");
+boundaryRejected=false;try{Planner.Propose(source,["libx264"]," ");}catch(ArgumentException){boundaryRejected=true;}
+Check(boundaryRejected,"Blank recommendation codec rejected");
+boundaryRejected=false;try{Decisions.Dominates([.8],[.7,.9]);}catch(ArgumentException){boundaryRejected=true;}
+Check(boundaryRejected,"Dominance requires equal dimensions");
+foreach(var invalidWeights in new[]{new[]{.5,.6},new[]{-.5,1.5},new[]{double.NaN,.5}})
+{
+    boundaryRejected=false;try{Decisions.GeometricUtility([.5,.5],invalidWeights);}catch(ArgumentException){boundaryRejected=true;}
+    Check(boundaryRejected,"Invalid utility weights rejected");
+}
+boundaryRejected=false;try{Decisions.GeometricUtility([1.2,.5],[.5,.5]);}catch(ArgumentException){boundaryRejected=true;}
+Check(boundaryRejected,"Out-of-range utility score rejected");
+boundaryRejected=false;try{ThreadBudget.PerJob(65,1);}catch(ArgumentException){boundaryRejected=true;}
+Check(boundaryRejected,"Thread budget above 64 rejected");
+boundaryRejected=false;try{ThreadBudget.ValidateEncoder(0,false);}catch(ArgumentException){boundaryRejected=true;}
+Check(boundaryRejected,"Zero encoder thread request rejected");
+Check(ThreadBudget.Choices(0).SequenceEqual(new[]{1})&&ThreadBudget.Choices(-5).SequenceEqual(new[]{1}),"Nonpositive processor count clamps to one thread choice");
+foreach(double invalidDuration in new[]{0d,-1d,double.NaN,double.PositiveInfinity})
+{
+    boundaryRejected=false;try{_=new EncodingEta(invalidDuration);}catch(ArgumentException){boundaryRejected=true;}
+    Check(boundaryRejected,"Invalid ETA media duration rejected");
+}
+var boundedEta=new EncodingEta(60);
+boundedEta.Observe(new("Encoding",.1),Sec(5));boundedEta.Observe(new("Encoding",.2),Sec(-1));boundedEta.Observe(new("Encoding",.2),Sec(4));
+Check(boundedEta.Remaining(Sec(4)) is null,"Negative or backward elapsed time cannot advance ETA history");
+var prefsRoot=Path.Combine(Path.GetTempPath(),"VANTA-prefs-"+Guid.NewGuid().ToString("N"));Directory.CreateDirectory(prefsRoot);
+try
+{
+    var prefsPath=Path.Combine(prefsRoot,"prefs.json");
+    File.WriteAllText(prefsPath,"{}");
+    Check(BatchPreferences.Load(prefsPath)==new BatchPreferences(),"Empty JSON object keeps saved defaults");
+    File.WriteAllText(prefsPath,"null");
+    boundaryRejected=false;try{BatchPreferences.Load(prefsPath);}catch(InvalidDataException){boundaryRejected=true;}
+    Check(boundaryRejected,"Null saved settings rejected");
+    File.WriteAllText(prefsPath,new string(' ',16385));
+    boundaryRejected=false;try{BatchPreferences.Load(prefsPath);}catch(InvalidDataException){boundaryRejected=true;}
+    Check(boundaryRejected,"Oversized saved settings rejected before parsing");
+    boundaryRejected=false;try{BatchPreferences.Load(prefsPath+".missing");}catch(Exception){boundaryRejected=true;}
+    Check(!boundaryRejected&&BatchPreferences.Load(prefsPath+".missing")==new BatchPreferences(),"Missing saved settings use defaults");
+}
+finally{Directory.Delete(prefsRoot,true);}
 Console.WriteLine("Smoke checks passed");
 sealed class ImmediateProgress(Action<EncodeProgress> report):IProgress<EncodeProgress>{public void Report(EncodeProgress value)=>report(value);}
