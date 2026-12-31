@@ -11,6 +11,12 @@ $legacy = Join-Path ([IO.Path]::GetFullPath($PackageDirectory)) "VANTA-$Version-
 $root = Join-Path ([IO.Path]::GetTempPath()) ('VANTA-portable-test-' + [Guid]::NewGuid().ToString('N'))
 [IO.Directory]::CreateDirectory($root) | Out-Null
 try {
+    # The downloaded folder describes itself. The package builder never writes into
+    # the published directory, so the artifact boundary owns its manifest.
+    $manifest = [ordered]@{ version=$Version; rid='win-x64'; commit=$Commit; deployment='framework-dependent'; externalDependencies=@('.NET 10 Desktop Runtime','FFmpeg and FFprobe') }
+    $manifest | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $source 'package.json') -Encoding UTF8
+    # Package-build guards run against the very directory this artifact comes from.
+    & (Join-Path $PSScriptRoot 'Build-VANTA.Tests.ps1') -PublishedDirectory $source -Version $Version
     # Reproduce the artifact's single ZIP boundary without modifying the tested app.
     $archive = Join-Path $root 'download.zip'
     $dest = Join-Path $root 'extracted'
