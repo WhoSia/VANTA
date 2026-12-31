@@ -14,6 +14,7 @@ public partial class MainWindow : Window
     private Plan? activePlan;
     private string? appliedTarget;
     private bool applying,encoding;
+    private bool closeAfterCleanup;
     private string? completedOutput;
     private readonly System.Diagnostics.Stopwatch jobClock=new();
     private readonly System.Windows.Threading.DispatcherTimer etaTimer=new(){Interval=TimeSpan.FromSeconds(1)};
@@ -213,11 +214,29 @@ public partial class MainWindow : Window
     }
     private void OnClosing(object? sender,CancelEventArgs e)
     {
-        if(current is not null||AutoGpuPending){e.Cancel=true;current?.Cancel();autoGpuCancellation?.Cancel();SetStatus("Canceling. Close after cleanup completes.","취소 중입니다. 정리가 끝난 후 닫아 주세요.");}
+        if(current is not null||AutoGpuPending)
+        {
+            e.Cancel=true;closeAfterCleanup=true;current?.Cancel();autoGpuCancellation?.Cancel();
+            SetStatus("Canceling. The window closes after cleanup completes.","취소 중입니다. 정리가 끝나면 창이 자동으로 닫힙니다.");
+        }
+    }
+    // A close request during a job cancels it and closes once cleanup has finished.
+    private bool CloseAfterCleanup()
+    {
+        if(!closeAfterCleanup||current is not null||AutoGpuPending)return false;
+        closeAfterCleanup=false;
+        Close();
+        return true;
+    }
+    internal static string SuggestedOutputFileName(string input)
+    {
+        try{return System.IO.Path.GetFileName(OutputNames.Suggest(input));}
+        catch(Exception ex) when(ex is System.IO.IOException or ArgumentException or UnauthorizedAccessException or NotSupportedException)
+        {return System.IO.Path.GetFileName(input);}
     }
     private async void OnOpen(object sender,RoutedEventArgs e)
     {
-        if(encoding)return;
+        if(encoding){SetStatus("Finish or cancel the current task before opening another file.","현재 작업이 끝나거나 취소된 후에 다른 파일을 여세요.");return;}
         var dlg=new OpenFileDialog{Multiselect=true,Filter="Video files|*.mp4;*.mkv;*.mov;*.webm;*.avi|All files|*.*"};
         if(dlg.ShowDialog()!=true)return;
         if(dlg.FileNames.Length==1)await LoadAsync(dlg.FileName);
@@ -226,9 +245,11 @@ public partial class MainWindow : Window
     }
     private async void OnDrop(object sender,DragEventArgs e)
     {
-        if(encoding||e.Data.GetData(DataFormats.FileDrop) is not string[] paths)return;
+        if(e.Data.GetData(DataFormats.FileDrop) is not string[] paths)return;
+        if(encoding){SetStatus("Finish or cancel the current task before opening another file.","현재 작업이 끝나거나 취소된 후에 다른 파일을 여세요.");return;}
         if(paths.Length==1)await LoadAsync(paths[0]);
         else if(paths.Length>1&&current is null)await ShowBatchAsync(paths);
+        else if(paths.Length>1)SetStatus("Finish or cancel analysis before opening a batch.","일괄 압축을 열기 전에 분석을 완료하거나 취소해 주세요.");
     }
     private async void OnBatch(object sender,RoutedEventArgs e)
     {
@@ -274,6 +295,7 @@ public partial class MainWindow : Window
         finally
         {
             if(ReferenceEquals(autoGpuCancellation,cts)){autoGpuCancellation=null;cts.Dispose();RefreshHardwareButton();}
+            CloseAfterCleanup();
         }
     }
     internal async Task StopAutoGpuAsync()
@@ -322,6 +344,7 @@ public partial class MainWindow : Window
         {
             current=null;encoding=false;OpenButton.IsEnabled=BatchButton.IsEnabled=DiagnosticsButton.IsEnabled=Plans.IsEnabled=true;
             Editor.IsEnabled=RecommendationBox.IsEnabled=media is not null;CancelButton.IsEnabled=false;StopJobProgress();RefreshEstimate();
+            CloseAfterCleanup();
         }
     }
     internal async Task LoadAsync(string path)
@@ -358,6 +381,7 @@ public partial class MainWindow : Window
         {
             BeginAutoGpuCheck(discovered);
         }
+        CloseAfterCleanup();
     }
     private void OnRecommendation(object sender,System.Windows.Controls.SelectionChangedEventArgs e)
     {
@@ -494,6 +518,7 @@ public partial class MainWindow : Window
         StartJobProgress(true,"Diagnostics");
         SetStatus("Synthetic device benchmark; no user media is read.","합성 영상 장치 비교 중 · 사용자 영상은 읽지 않습니다.");
         DeviceBenchmarkResult? result=null;
+        bool closed=false;
         try
         {
             await StopAutoGpuAsync();cts.Token.ThrowIfCancellationRequested();
@@ -510,8 +535,9 @@ public partial class MainWindow : Window
         {
             current=null;encoding=false;OpenButton.IsEnabled=BatchButton.IsEnabled=DiagnosticsButton.IsEnabled=Plans.IsEnabled=HardwareBox.IsEnabled=true;
             Editor.IsEnabled=RecommendationBox.IsEnabled=media is not null;CancelButton.IsEnabled=false;StopJobProgress();RefreshEstimate();
+            closed=CloseAfterCleanup();
         }
-        if(result is not null)ShowDeviceReport(result);
+        if(result is not null&&!closed)ShowDeviceReport(result);
     }
     private void ShowDeviceReport(DeviceBenchmarkResult result)
     {
@@ -650,7 +676,7 @@ public partial class MainWindow : Window
         SaveFileDialog dlg;
         try
         {
-            dlg=new SaveFileDialog{Filter="MP4 video|*.mp4",DefaultExt=".mp4",FileName=System.IO.Path.GetFileName(OutputNames.Suggest(input)),InitialDirectory=System.IO.Path.GetDirectoryName(input),OverwritePrompt=false};
+            dlg=new SaveFileDialog{Filter="MP4 video|*.mp4",DefaultExt=".mp4",FileName=SuggestedOutputFileName(input),InitialDirectory=System.IO.Path.GetDirectoryName(input),OverwritePrompt=false};
             if(dlg.ShowDialog()!=true)return;
             if(System.IO.File.Exists(dlg.FileName)||System.IO.Directory.Exists(dlg.FileName))
             {SetStatus("Choose a new filename; VANTA does not overwrite existing files.","새 파일 이름을 선택해 주세요. 기존 파일은 덮어쓰지 않습니다.");return;}
@@ -709,6 +735,6 @@ public partial class MainWindow : Window
         }
         catch(OperationCanceledException){SetStatus("Canceled; no new output published.","취소되었습니다. 새 출력 파일은 저장되지 않았습니다.");}
         catch(Exception ex){SetStatus(ex.Message);}
-        finally{StopJobProgress();current=null;encoding=false;OpenButton.IsEnabled=true;Editor.IsEnabled=true;Plans.IsEnabled=true;RecommendationBox.IsEnabled=true;HardwareBox.IsEnabled=true;CancelButton.IsEnabled=false;RefreshEstimate();}
+        finally{StopJobProgress();current=null;encoding=false;OpenButton.IsEnabled=true;Editor.IsEnabled=true;Plans.IsEnabled=true;RecommendationBox.IsEnabled=true;HardwareBox.IsEnabled=true;CancelButton.IsEnabled=false;RefreshEstimate();CloseAfterCleanup();}
     }
 }

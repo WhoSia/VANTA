@@ -238,6 +238,17 @@ internal static class DesktopSmoke
         var optionOnly=Vanta.App.App.CreateWorkspace(["--unknown","--help"],false,persistLanguage:false);
         var optionPaths=typeof(BatchWindow).GetField("initial",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic)!.GetValue(optionOnly) as string[];
         Check(optionOnly is BatchWindow&&optionPaths is {Length:0},"Unknown options are not queued as paths");
+        var suggestionRoot = Path.Combine(Path.GetTempPath(), "vanta-suggest-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(suggestionRoot);
+        try
+        {
+            var suggestionInput = Path.Combine(suggestionRoot, "clip.mp4");
+            Check(MainWindow.SuggestedOutputFileName(suggestionInput) == "clip_vanta.mp4",
+                "Normal save suggestion keeps the collision-safe output name");
+            Check(MainWindow.SuggestedOutputFileName(Path.Combine(suggestionRoot, "missing", "clip.mp4")) == "clip.mp4",
+                "A failed suggestion still opens the save dialog with the source name");
+        }
+        finally { Directory.Delete(suggestionRoot, true); }
         workspace.Close();legacy.Close();optionOnly!.Close();
         var main=new MainWindow(false);
         Check(!Get<Button>(main,"EncodeButton").IsEnabled,"No encode before source");
