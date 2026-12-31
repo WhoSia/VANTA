@@ -43,7 +43,18 @@ internal static class BatchWorkspacePlanning
                 {
                     // Resolve both before applying either. A naming failure must
                     // not leave a partially prepared plan on a failed row.
-                    string output = names.Suggest(row.Input);
+                    string output;
+                    try { output = names.Suggest(row.Input); }
+                    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                    {
+                        // A destination folder that is removed, renamed or briefly
+                        // unreachable is recoverable: park the row so the next
+                        // planning pass retries it once the folder is back.
+                        row.State = "Skipped";
+                        row.Detail = ex.Message;
+                        row.Refresh();
+                        continue;
+                    }
                     row.Plan = plan;
                     row.Output = output;
                     row.State = "Ready";

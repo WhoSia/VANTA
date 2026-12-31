@@ -57,12 +57,13 @@ internal static class DesktopSmoke
                 row.Output == Path.Combine(root, "clip_vanta_2.mp4"),
                 "Planning preserves explicit settings and occupied names");
             Replan(Path.Combine(root, "missing"));
-            Check(row.Phase == JobPhase.Failed && row.Plan is null && row.Output == "" &&
+            Check(row.Phase == JobPhase.Skipped && row.Plan is null && row.Output == "" &&
                 row.Media == media && row.ManualPlan == plan && row.Stamp is not null,
-                "Naming failure cannot retain a partial plan and remains retryable");
-            row.State = "Analyzing";
+                "An unavailable destination parks the row instead of failing it");
+            // Restoring the folder returns the row to Ready without a reanalysis.
             Replan();
-            Check(row.CanBeginRun, "Naming failure can recover with unchanged source");
+            Check(row.CanBeginRun && row.Output == Path.Combine(root, "clip_vanta_2.mp4"),
+                "Restored destination returns the same row to ready");
             File.AppendAllText(input, "changed");
             Replan();
             Check(row.Phase == JobPhase.Failed && row.Media is null && row.Stamp is null &&
@@ -585,6 +586,14 @@ internal static class DesktopSmoke
                 gpuBox.SelectedIndex=-1;Check(!gpuStart.IsEnabled&&!gpuCombined.IsEnabled,"Device deselection disables GPU trials");
                 // Restore the initial shared codec to keep the prior timing-context scenario comparable.
                 Get<ComboBox>(batch,"RecommendationBox").SelectedIndex=0;
+                // A destination that disappears after planning is refused before admission.
+                var destinationField=typeof(BatchWindow).GetField("destinationDirectory",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic)!;
+                destinationField.SetValue(batch,Path.Combine(root,"vanished output"));
+                await batch.StartAsync();
+                Check(!File.Exists(Path.Combine(root,"source clip_vanta.mp4"))&&
+                    Get<TextBlock>(batch,"Summary").Text.Contains("저장 폴더를 사용할 수 없습니다"),
+                    "A vanished output folder is refused before any job is admitted");
+                destinationField.SetValue(batch,null);
                 var start=Get<Button>(batch,"StartButton");
                 Check(start.IsEnabled&&(string)start.Content=="CPU로 영상 2개 압축 시작","Batch action counts ready files");
                 Check(Get<TextBlock>(batch,"BatchPreflightText").Text.Contains("0/2"),"First batch preflight does not invent time");

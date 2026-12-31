@@ -733,6 +733,13 @@ public partial class BatchWindow:Window
     {
         if(acceleratedVerification&&backend is null&&(resident||fast||overlap||autoResident))throw new ArgumentException("CPU verification preview cannot use device options.");
         if(current is not null||tools is null)return;
+        // A destination that vanished after planning is refused here, before any
+        // job is admitted, instead of failing every row at publication time.
+        if(destinationDirectory is string destination&&!System.IO.Directory.Exists(destination))
+        {
+            Summary.Text=T("The chosen output folder is unavailable. Restore it or choose another folder.","선택한 저장 폴더를 사용할 수 없습니다. 폴더를 복구하거나 다시 선택하세요.");
+            return;
+        }
         var ready=rows.Where(r=>r.State=="Ready"&&r.Plan is not null).ToArray();
         if(ready.Length==0)return;
         if(ready.Any(r=>!r.CanBeginRun))
