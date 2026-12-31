@@ -21,7 +21,7 @@ public static class Encoder
         HardwareEncoderPolicy.ValidateFast(backend,fastHardware);
         HardwareEncoderPolicy.ValidateAsyncDepth(backend,gpuResident,qsvAsyncDepth);
         input=Path.GetFullPath(input);output=Path.GetFullPath(output);
-        if(string.Equals(input,output,StringComparison.OrdinalIgnoreCase)||File.Exists(output)||Directory.Exists(output))
+        if(string.Equals(input,output,StringComparison.OrdinalIgnoreCase)||OutputStaging.Occupied(output))
             throw new IOException("Output must be a new file");
         if(!string.Equals(Path.GetExtension(output),".mp4",StringComparison.OrdinalIgnoreCase)||!Directory.Exists(Path.GetDirectoryName(output)))
             throw new IOException("Choose a new MP4 in an existing folder.");
@@ -84,7 +84,9 @@ public static class Encoder
         bool experimentalSplit = request is EncodeExecutionRequest.SegmentedCpu;
         bool gpuResident = hardware?.InputPath == HardwareInputPath.RequiredResident;
         input=Path.GetFullPath(input); output=Path.GetFullPath(output);
-        if(string.Equals(input,output,StringComparison.OrdinalIgnoreCase)||File.Exists(output)) throw new IOException("Output must be a new file");
+        // Reject every occupied destination before probing or encoding: an existing
+        // folder or a dangling link would otherwise surface only at publication.
+        if(string.Equals(input,output,StringComparison.OrdinalIgnoreCase)||OutputStaging.Occupied(output)) throw new IOException("Output must be a new file");
         if(!string.Equals(Path.GetExtension(output),".mp4",StringComparison.OrdinalIgnoreCase)) throw new ArgumentException("Only MP4 is supported in this prototype");
         // Hold a read-only handle across probing, encoding and validation.
         // FileShare.Read denies ordinary write/delete opens on Windows.

@@ -58,6 +58,23 @@ internal static class OutputStagingScreen
         }
         finally{success.Dispose();}
         Check(File.ReadAllText(source)=="original","Original preserved");
+        // An unusable destination is refused before an encode starts, not at publication.
+        Reject<ArgumentException>(()=>new OutputStaging(Path.GetPathRoot(dir)!));
+        string occupiedFolder=Path.Combine(dir,"occupied.folder");Directory.CreateDirectory(occupiedFolder);
+        Reject<IOException>(()=>new OutputStaging(occupiedFolder));
+        string occupiedFile=Path.Combine(dir,"occupied.mp4");File.WriteAllText(occupiedFile,"keep");
+        Reject<IOException>(()=>new OutputStaging(occupiedFile));
+        Check(File.ReadAllText(occupiedFile)=="keep"&&Directory.Exists(occupiedFolder),"Occupied destinations untouched");
+        string dangling=Path.Combine(dir,"dangling.mp4");
+        try
+        {
+            File.CreateSymbolicLink(dangling,Path.Combine(dir,"absent-target.mp4"));
+            Reject<IOException>(()=>new OutputStaging(dangling));
+            Check(new FileInfo(dangling).LinkTarget is not null,"Dangling destination link retained");
+            File.Delete(dangling);
+        }
+        catch(UnauthorizedAccessException){}
+        catch(IOException){}
         Directory.Delete(dir,true);
         Console.WriteLine("Output staging: abandon, cancellation, late collision, stale source, commit, repeat/disposed guards and ownership passed.");
     }
