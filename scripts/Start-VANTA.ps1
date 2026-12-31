@@ -37,7 +37,14 @@ function Test-Tools {
     $p = Start-Process -FilePath $exe -ArgumentList '--check-dependencies' -WorkingDirectory $PSScriptRoot -PassThru
     try {
         if (-not $p.WaitForExit(45000)) {
-            if (-not $p.HasExited) { $p.Kill() }
+            if (-not $p.HasExited) {
+                try { $p.Kill($true) }
+                catch {
+                    # Windows PowerShell 5.1 has no Kill(bool): end the whole tree explicitly.
+                    & taskkill.exe /PID $p.Id /T /F 2>$null | Out-Null
+                    try { if (-not $p.HasExited) { $p.Kill() } } catch {}
+                }
+            }
             throw 'Dependency check did not exit within 45 seconds. Check the runtime installation.'
         }
         return ($p.ExitCode -eq 0)
