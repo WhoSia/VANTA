@@ -99,6 +99,25 @@ internal static class BoundedTextScreen
         Console.WriteLine("Bounded progress record, overflow drain and observation stop passed.");
     }
 
+    internal static async Task CheckProcessCancellationAsync(CancellationToken ct)
+    {
+        string fake = Path.Combine(AppContext.BaseDirectory,
+            "Vanta.Integration" + (OperatingSystem.IsWindows() ? ".exe" : ""));
+        using var cancel = new CancellationTokenSource(TimeSpan.FromMilliseconds(500));
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        bool canceled = false;
+        try { await ProcessRunner.RunAsync(fake, ["--fake-cancel-tree"], cancel.Token); }
+        catch (OperationCanceledException) { canceled = true; }
+        Check(canceled && clock.Elapsed < TimeSpan.FromSeconds(10),
+            "Canceled process tree settles within the bounded join");
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        timeout.CancelAfter(TimeSpan.FromSeconds(20));
+        var echo = await ProcessRunner.RunAsync(fake, ["--fake-stdin"], timeout.Token);
+        Check(echo.ExitCode == 0 && echo.Output == "EOF" && echo.Error == "",
+            "Redirected stdin is closed so child readers see EOF");
+        Console.WriteLine("Process cancellation join bound and closed child stdin passed.");
+    }
+
     internal static async Task CheckLiveProbeAsync(string root, CancellationToken ct)
     {
         string dir = Path.Combine(root, "long-line");

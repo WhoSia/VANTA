@@ -42,6 +42,30 @@ if (args.Length == 10 && args[0] == "-v" && args[1] == "error" &&
     return;
 }
 // Marked fake encoder for the bounded progress-record contract.
+// Marked fake process tree for the bounded cancellation join.
+if (args.Length == 1 && args[0] == "--fake-cancel-tree")
+{
+    string self = Path.Combine(AppContext.BaseDirectory, "Vanta.Integration" + (OperatingSystem.IsWindows() ? ".exe" : ""));
+    var psi = new System.Diagnostics.ProcessStartInfo(self) { UseShellExecute = false };
+    psi.ArgumentList.Add("--fake-cancel-tree-child");
+    using var child = System.Diagnostics.Process.Start(psi)!;
+    await Task.Delay(TimeSpan.FromSeconds(30));
+    return;
+}
+if (args.Length == 1 && args[0] == "--fake-cancel-tree-child")
+{
+    await Task.Delay(TimeSpan.FromSeconds(30));
+    return;
+}
+// Marked fake stdin reader: reports whether redirected input reaches EOF.
+if (args.Length == 1 && args[0] == "--fake-stdin")
+{
+    using var stdout = Console.OpenStandardOutput();
+    var text = await Console.In.ReadToEndAsync();
+    await stdout.WriteAsync(System.Text.Encoding.ASCII.GetBytes(text.Length == 0 ? "EOF" : "DATA"));
+    return;
+}
+// Marked fake encoder for the bounded progress-record contract.
 if (args.Length == 2 && args[0] == "--fake-progress")
 {
     using var stdout = Console.OpenStandardOutput();
@@ -197,6 +221,7 @@ try
     await BoundedTextScreen.RunAsync();
     await BoundedTextScreen.CheckLiveProbeAsync(root,ct);
     await BoundedTextScreen.CheckProgressRecordsAsync(ct);
+    await BoundedTextScreen.CheckProcessCancellationAsync(ct);
     var resolved=await Toolchain.DiscoverAsync(ct);
     Check(Path.IsPathFullyQualified(resolved.Ffmpeg)&&Path.IsPathFullyQualified(resolved.Ffprobe)&&resolved.Codecs.Contains("libx264")&&resolved.Codecs.Contains("libx265"),"Toolchain resolution");
     var softwareCheck=await EncoderDiagnostics.CheckAsync(resolved,["libx264","libx265"],ct);
