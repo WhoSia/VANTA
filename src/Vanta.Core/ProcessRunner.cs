@@ -1,25 +1,31 @@
+using System.ComponentModel;
 using System.Diagnostics;
 namespace Vanta.Core;
 public sealed record ProcessResult(int ExitCode,string Output,string Error);
 public static class ProcessRunner
 {
+    // Bounded join after cancellation: a descendant that outlives the tree kill
+    // must not hold a canceled caller open on an inherited pipe.
+    internal static readonly TimeSpan CancelJoinTimeout=TimeSpan.FromSeconds(2);
     public static async Task<ProcessResult> RunAsync(string executable, IEnumerable<string> args, CancellationToken ct=default, Action<string>? onOutputLine=null)
     {
         ct.ThrowIfCancellationRequested();
-        var psi=new ProcessStartInfo(executable) { UseShellExecute=false, RedirectStandardOutput=true, RedirectStandardError=true, CreateNoWindow=true };
+        var psi=new ProcessStartInfo(executable) { UseShellExecute=false, RedirectStandardOutput=true, RedirectStandardError=true, RedirectStandardInput=true, CreateNoWindow=true };
         foreach(var arg in args) psi.ArgumentList.Add(arg);
         using var p=Process.Start(psi) ?? throw new InvalidOperationException("Could not start process");
+        // Children never inherit the caller's console input; readers see an immediate EOF.
+        p.StandardInput.Close();
         await using var resource=ProcessResourceTrace.Track(p,Path.GetFileName(executable));
         var output=onOutputLine is null?BoundedProcessText.ReadOutputAsync(p.StandardOutput):DrainLinesAsync(p.StandardOutput,onOutputLine);
         var error=BoundedProcessText.ReadDiagnosticAsync(p.StandardError);
         try { await p.WaitForExitAsync(ct); }
         catch(OperationCanceledException)
         {
-            try { if(!p.HasExited) p.Kill(entireProcessTree:true); } catch(InvalidOperationException) {}
-            await p.WaitForExitAsync();
-            // Join both drains; a capture failure must not turn a canceled job
-            // into an unrelated output overflow or observer failure.
-            try{await Task.WhenAll(output,error);}catch(Exception) when(ct.IsCancellationRequested){}
+            try { if(!p.HasExited) p.Kill(entireProcessTree:true); } catch(Exception ex) when(ex is InvalidOperationException or NotSupportedException or Win32Exception) {}
+            try { await p.WaitForExitAsync().WaitAsync(CancelJoinTimeout); } catch(TimeoutException) {}
+            // Join both drains with a bound; a capture failure must not turn a
+            // canceled job into an unrelated output overflow or observer failure.
+            try{await Task.WhenAll(output,error).WaitAsync(CancelJoinTimeout);}catch(Exception) when(ct.IsCancellationRequested){}
             throw;
         }
         await Task.WhenAll(output,error);

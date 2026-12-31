@@ -255,7 +255,9 @@ public static class PacketTimeline
     }
     private static async Task StopAsync(Process p,Task<string> err)
     {
-        try{if(!p.HasExited)p.Kill(entireProcessTree:true);}catch(InvalidOperationException){}
-        await p.WaitForExitAsync(); await err;
+        try{if(!p.HasExited)p.Kill(entireProcessTree:true);}catch(Exception ex) when(ex is InvalidOperationException or System.ComponentModel.Win32Exception){}
+        // Bound the join like ProcessRunner so an inherited pipe cannot hang cleanup.
+        try{await p.WaitForExitAsync().WaitAsync(ProcessRunner.CancelJoinTimeout);}catch(TimeoutException){}
+        try{await err.WaitAsync(ProcessRunner.CancelJoinTimeout);}catch(TimeoutException){}
     }
 }
