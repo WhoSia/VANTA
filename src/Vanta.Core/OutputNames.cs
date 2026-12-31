@@ -14,7 +14,13 @@ public static class OutputNames
     public static string Suggest(string input, ISet<string>? reserved = null, string? destinationDirectory = null)
     {
         var (source, stem) = Resolve(input, destinationDirectory);
-        return Find(source, stem, reserved, 1, out _);
+        // Caller reservations arrive in whatever spelling they were recorded in
+        // (case, '.' segments); normalize them before comparing candidate paths.
+        var known = reserved is null ? null
+            : new HashSet<string>(reserved.Select(Path.GetFullPath), StringComparer.OrdinalIgnoreCase);
+        string output = Find(source, stem, known, 1, out _);
+        reserved?.Add(output);
+        return output;
     }
 
     // A single, synchronous planning pass owns its reservations and cursors.

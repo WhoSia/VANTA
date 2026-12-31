@@ -66,6 +66,19 @@ internal static class OutputNameAllocatorScreen
             Check(!HasLoneSurrogate(surrogateName) && surrogateName.Length <= 255,
                 "Shortening never splits a surrogate pair");
 
+            // Reservations written with '.' segments or different case still occupy the name.
+            string plainDir = Path.Combine(root, "name plain");
+            Directory.CreateDirectory(plainDir);
+            try
+            {
+                var unnormalized = new HashSet<string>(StringComparer.Ordinal)
+                    { Path.Combine(plainDir, ".", "CLIP_VANTA.MP4") };
+                string normalized = OutputNames.Suggest(Path.Combine(root, "clip.mp4"), unnormalized, plainDir);
+                Check(normalized == Path.Combine(plainDir, "clip_vanta_2.mp4"),
+                    "Reserved paths are normalized before comparison");
+            }
+            finally { Directory.Delete(plainDir, recursive: true); }
+
             // A dangling link occupies the name even though it is not a file or directory.
             string linkSource = Path.Combine(root, "linked.mp4");
             string linkTarget = Path.Combine(root, "link-vanta-link.mp4");
