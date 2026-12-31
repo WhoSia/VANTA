@@ -9,6 +9,7 @@ public partial class BatchWindow:Window
     private readonly ObservableCollection<BatchWorkspaceRow> rows=new();
     private readonly string[] initial;
     private CancellationTokenSource? current;
+    private bool closeAfterCleanup;
     private Toolchain? tools;
     private bool initialized;
     private sealed record RunSummary(
@@ -115,23 +116,32 @@ public partial class BatchWindow:Window
     }
     private async void OnAdd(object sender,RoutedEventArgs e)
     {
-        if(current is not null)return;
+        if(current is not null){Summary.Text=T("Finish or cancel the current task before adding videos.","현재 작업이 끝나거나 취소된 후에 영상을 추가하세요.");return;}
         var d=new OpenFileDialog{Multiselect=true,Filter="Video files|*.mp4;*.mkv;*.mov;*.webm;*.avi|All files|*.*"};
         if(d.ShowDialog()==true)await AddAsync(d.FileNames);
     }
     private async void OnDrop(object sender,DragEventArgs e)
     {
-        if(current is null&&e.Data.GetData(DataFormats.FileDrop) is string[] paths)await AddAsync(paths);
+        if(e.Data.GetData(DataFormats.FileDrop) is not string[] paths)return;
+        if(current is not null){Summary.Text=T("Finish or cancel the current task before adding videos.","현재 작업이 끝나거나 취소된 후에 영상을 추가하세요.");return;}
+        await AddAsync(paths);
     }
     private void OnClosing(object? sender,CancelEventArgs e)
     {
         if(current is not null||AutoGpuPending)
         {
-            e.Cancel=true;
+            e.Cancel=true;closeAfterCleanup=true;
             RequestCancellation();
             gpuCancellation?.Cancel();
-            Summary.Text=T("Canceling. Close after cleanup completes.","취소 중입니다. 정리가 끝난 후 닫아 주세요.");
+            Summary.Text=T("Canceling. The window closes after cleanup completes.","취소 중입니다. 정리가 끝나면 창이 자동으로 닫힙니다.");
         }
+    }
+    // A close request during a job cancels it and closes once cleanup has finished.
+    private void CloseAfterCleanup()
+    {
+        if(!closeAfterCleanup||current is not null||AutoGpuPending)return;
+        closeAfterCleanup=false;
+        Close();
     }
     private void OnClear(object sender,RoutedEventArgs e){if(current is null){rows.Clear();UpdateSummary();}}
     private void OnClearCompleted(object sender, RoutedEventArgs e)
@@ -361,6 +371,7 @@ public partial class BatchWindow:Window
         finally
         {
             if(ReferenceEquals(gpuCancellation,cts)){gpuCancellation=null;cts.Dispose();UpdateSelection();}
+            CloseAfterCleanup();
         }
     }
     internal async Task StopAutoGpuAsync()
@@ -643,6 +654,7 @@ public partial class BatchWindow:Window
             if(Queue.SelectedItem is null)
                 Queue.SelectedItem=rows.FirstOrDefault(r=>r.State=="Ready")??rows.FirstOrDefault();
             SetBusy(false);
+            CloseAfterCleanup();
         }
         if(rejected>0)Summary.Text=T($"{rejected} path(s) could not be read and were skipped. | ",$"{rejected}개 항목은 경로를 읽을 수 없어 제외했습니다. | ")+Summary.Text;
         if(!cts.IsCancellationRequested&&tools is Toolchain resolved&&rows.Any(r=>r.State=="Ready"))BeginAutoGpu(resolved);
@@ -839,6 +851,7 @@ public partial class BatchWindow:Window
             activeAcceleratedVerification = false;
             BatchProgressCard.Visibility=Visibility.Collapsed;BatchProgressText.Text=BatchElapsedText.Text=BatchEtaText.Text="";
             current=null;SetBusy(false);
+            CloseAfterCleanup();
         }
     }
     private sealed class UiProgress(Action<BatchUpdate> report):IProgress<BatchUpdate>{public void Report(BatchUpdate value)=>report(value);}
