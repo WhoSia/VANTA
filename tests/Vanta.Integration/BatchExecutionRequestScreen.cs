@@ -67,6 +67,10 @@ internal static class BatchExecutionRequestScreen
             "Adaptive allocation requires CPU encoding");
         Reject<ArgumentException>(() => BatchExecutionRequest.Create(2, 1), "Thread budget below worker count");
         Reject<ArgumentException>(() => BatchExecutionRequest.Create(2, 1, adaptive: true), "Adaptive budget below worker count");
+        Reject<ArgumentException>(() => BatchExecutionRequest.Create(2, 4, adaptive: true, stagePipeline: true),
+            "Adaptive allocation cannot share the pipeline's full per-encoder budget");
+        Reject<ArgumentException>(() => BatchExecutionRequest.Create(2, 2, adaptive: true, stagePipeline: true, serializeValidation: true),
+            "Adaptive allocation with serialized validation and pipeline is refused at creation");
         Reject<ArgumentException>(() => BatchExecutionRequest.Create(1, 65), "Thread budget above the maximum");
         Reject<ArgumentException>(() => BatchExecutionRequest.Create(1, 0), "Zero thread budget");
         Console.WriteLine($"Batch execution request: typed projections and {rejected} rejection controls passed.");

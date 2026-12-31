@@ -62,6 +62,10 @@ internal sealed class BatchExecutionRequest
             throw new ArgumentException("Device options require an explicit backend.");
         if (adaptive && (totalEncoderThreads is null || backend is not null))
             throw new ArgumentException("Adaptive thread allocation requires CPU encoding with an explicit total encoder thread budget.");
+        // The pipeline keeps one full per-encoder budget, while adaptive admission
+        // splits that budget across workers; together they admit nothing.
+        if (adaptive && stagePipeline)
+            throw new ArgumentException("Adaptive thread allocation and the encoder pipeline are mutually exclusive.");
         _ = ThreadBudget.PerJob(totalEncoderThreads, stagePipeline ? 1 : parallelism);
         return new(parallelism, totalEncoderThreads, adaptive, serializeValidation, stagePipeline,
             backend, resident, fast, autoResident, combinedValidation, hardwareCombinedVerification);
