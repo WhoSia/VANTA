@@ -554,6 +554,9 @@ internal static class DesktopSmoke
                     Get<Button>(batch, "RemoveButton").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                 }
                 Check(intakeQueue.Items.Count == claimed, "Intake probe rows removed before the run checks");
+                intakeQueue.SelectedIndex = 0;
+                Check(ReferenceEquals(intakeQueue.SelectedItem, intakeQueue.Items[0]),
+                    "Removing the intake probe rows restores the first ready selection");
                 Check(Get<TextBlock>(batch,"SelectedSizeText").Text.Contains("원본") &&
                     Get<TextBlock>(batch,"SelectedSizeText").Text.Contains("용량 예산") &&
                     !Get<TextBlock>(batch,"SelectedSizeText").Text.Contains("실제"),
