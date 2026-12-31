@@ -14,6 +14,8 @@ internal sealed class BoundedLineReader
     private int end;
     private bool skipLf;
     private bool failed;
+    // Retained across calls so a canceled refill can resume the same record.
+    private StringBuilder? partial;
 
     internal BoundedLineReader(TextReader reader, int limit = RecordLimit)
     {
@@ -29,16 +31,21 @@ internal sealed class BoundedLineReader
         ct.ThrowIfCancellationRequested();
         if (failed)
             throw new InvalidDataException("Cannot resume oversized machine record");
-        StringBuilder? partial = null;
         while (true)
         {
             ct.ThrowIfCancellationRequested();
             if (start == end)
             {
                 start = 0;
+                // A canceled refill must not leave the previous length behind.
+                end = 0;
                 end = await reader.ReadAsync(buffer.AsMemory(), ct);
                 if (end == 0)
-                    return partial?.ToString();
+                {
+                    string? remainder = partial?.ToString();
+                    partial = null;
+                    return remainder;
+                }
             }
 
             if (skipLf)
@@ -63,6 +70,7 @@ internal sealed class BoundedLineReader
                 string line = partial is null
                     ? new string(buffer, start, length)
                     : partial.Append(buffer, start, length).ToString();
+                partial = null;
                 start += length;
                 skipLf = buffer[start++] == '\r';
                 return line;
@@ -81,6 +89,7 @@ internal sealed class BoundedLineReader
     {
         start = end = 0;
         skipLf = false;
+        partial = null;
         while (true)
         {
             ct.ThrowIfCancellationRequested();

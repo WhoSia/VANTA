@@ -79,6 +79,45 @@ internal static class BoundedTextScreen
         try { await actual.ReadLineAsync(canceled.Token); }
         catch (OperationCanceledException) { wasCanceled = true; }
         Check(wasCanceled, "Buffered or EOF read honors cancellation");
+        await CheckResumeAfterCancellationAsync();
+    }
+
+    private static async Task CheckResumeAfterCancellationAsync()
+    {
+        // A refill canceled mid-record must resume once, without replaying or
+        // dropping the characters already buffered for that record.
+        using var cancel = new CancellationTokenSource();
+        using var source = new ChunkedCancelReader("abcdef\nghi", cancel);
+        var reader = new BoundedLineReader(source, 4096);
+        bool canceled = false;
+        try { await reader.ReadLineAsync(cancel.Token); }
+        catch (OperationCanceledException) { canceled = true; }
+        Check(canceled, "Canceled refill surfaces to the caller");
+        Check(await reader.ReadLineAsync(default) == "abcdef",
+            "A canceled refill resumes without replaying buffered text");
+        Check(await reader.ReadLineAsync(default) == "ghi", "Remaining records follow after a canceled refill");
+        Check(await reader.ReadLineAsync(default) is null, "EOF after a resumed record");
+    }
+
+    private sealed class ChunkedCancelReader(string text, CancellationTokenSource cancel) : TextReader
+    {
+        private int offset;
+        private int reads;
+        public override int Peek() => offset < text.Length ? text[offset] : -1;
+        public override int Read() => offset < text.Length ? text[offset++] : -1;
+        public override ValueTask<int> ReadAsync(Memory<char> buffer, CancellationToken cancellationToken = default)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (++reads == 2)
+            {
+                cancel.Cancel();
+                cancellationToken.ThrowIfCancellationRequested();
+            }
+            int count = Math.Min(Math.Min(3, buffer.Length), text.Length - offset);
+            text.AsMemory(offset, count).CopyTo(buffer);
+            offset += count;
+            return ValueTask.FromResult(count);
+        }
     }
 
     internal static async Task CheckProgressRecordsAsync(CancellationToken ct)
