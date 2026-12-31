@@ -622,7 +622,7 @@ public partial class BatchWindow:Window
                 string path;
                 // One unusable entry must not discard the rest of the intake.
                 try{path=System.IO.Path.GetFullPath(raw);}
-                catch(Exception ex) when(ex is ArgumentException or NotSupportedException or PathTooLongException or System.Security.SecurityException){rejected++;continue;}
+                catch(Exception ex) when(ex is ArgumentException or NotSupportedException or System.IO.PathTooLongException or System.Security.SecurityException){rejected++;continue;}
                 if (!knownPaths.Add(path)) continue;
                 var row=new BatchWorkspaceRow(path,korean);rows.Add(row);
                 try
