@@ -46,25 +46,23 @@ internal static class ExperimentalSplit
                 if(await ReadGridAsync(ffprobe,part,m.Fps,token)!=count)
                     throw new InvalidDataException("Segment frame count changed.");
             }
-            using var linked=CancellationTokenSource.CreateLinkedTokenSource(ct);
             int next=-1;
-            async Task Worker()
+            async Task Worker(CancellationToken token)
             {
-                try
+                while(true)
                 {
-                    while(true)
-                    {
-                        linked.Token.ThrowIfCancellationRequested();
-                        int position=Interlocked.Increment(ref next);
-                        if(position>=segmentCount)return;
-                        int index=order[position];
-                        long first=Boundary(index);
-                        await Part(index,first,Boundary(index+1)-first,linked.Token);
-                    }
+                    token.ThrowIfCancellationRequested();
+                    int position=Interlocked.Increment(ref next);
+                    if(position>=segmentCount)return;
+                    int index=order[position];
+                    long first=Boundary(index);
+                    await Part(index,first,Boundary(index+1)-first,token);
                 }
-                catch{linked.Cancel();throw;}
             }
-            await Task.WhenAll(Enumerable.Range(0,maxWorkers).Select(_=>Worker()));
+            // Worker failure cancels its siblings; the real segment error must be
+            // the exception the batch reports, not a bare cancellation.
+            await OutputVerifier.JoinAllAsync(
+                Enumerable.Range(0,maxWorkers).Select(_=>(Func<CancellationToken,Task>)(token=>Worker(token))).ToArray(),ct);
             ct.ThrowIfCancellationRequested();
             // Only generated relative filenames are used; concat safe mode stays on.
             var manifest=Path.Combine(work,"parts.txt");
