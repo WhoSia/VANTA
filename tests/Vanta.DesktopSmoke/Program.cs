@@ -233,7 +233,11 @@ internal static class DesktopSmoke
         Check(!Get<Button>(workspace,"CancelSelectedButton").IsEnabled,"No per-job cancel before a run");
         var legacy=Vanta.App.App.CreateWorkspace(["--single"],false,persistLanguage:false);
         Check(legacy is MainWindow,"Explicit legacy single compatibility path");
-        workspace.Close();legacy.Close();
+        // An unknown option is never handed to intake as a file path.
+        var optionOnly=Vanta.App.App.CreateWorkspace(["--unknown","--help"],false,persistLanguage:false);
+        var optionPaths=typeof(BatchWindow).GetField("initial",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic)!.GetValue(optionOnly) as string[];
+        Check(optionOnly is BatchWindow&&optionPaths is {Length:0},"Unknown options are not queued as paths");
+        workspace.Close();legacy.Close();optionOnly!.Close();
         var main=new MainWindow(false);
         Check(!Get<Button>(main,"EncodeButton").IsEnabled,"No encode before source");
         Check(Get<Button>(main,"GuidedGpuButton").Visibility==Visibility.Collapsed&&main.GuidedBackend() is null,"No untested shortcut");
@@ -525,6 +529,25 @@ internal static class DesktopSmoke
                     "Duplicate-only intake revalidates existing rows in one planning pass");
                 Check(ReferenceEquals(Get<DataGrid>(batch,"Queue").SelectedItem,Get<DataGrid>(batch,"Queue").Items[0])
                     &&Get<Button>(batch,"EditPlanButton").IsEnabled,"First intake selects a ready row for immediate editing");
+                // An illegible entry and an unknown option must not discard the
+                // rest of the intake or enter the queue as a path.
+                var intakeValidOne = Path.Combine(root, "intake valid one.mp4");
+                var intakeValidTwo = Path.Combine(root, "intake valid two.mp4");
+                File.Copy(source, intakeValidOne);
+                File.Copy(source, intakeValidTwo);
+                int claimed = intakeQueue.Items.Count;
+                await batch.AddAsync(["--help", "bad\0one.mp4", "bad\0two.mp4", intakeValidOne, intakeValidTwo]);
+                Check(intakeQueue.Items.Count == claimed + 2 &&
+                    ((BatchWorkspaceRow)intakeQueue.Items[claimed]).State == "Ready" &&
+                    ((BatchWorkspaceRow)intakeQueue.Items[claimed + 1]).State == "Ready" &&
+                    Get<TextBlock>(batch, "Summary").Text.Contains("2개 항목은 경로를 읽을 수 없어 제외"),
+                    "Unusable paths and options leave the rest of the intake ready");
+                foreach (var probe in new[] { intakeQueue.Items[claimed + 1], intakeQueue.Items[claimed] })
+                {
+                    intakeQueue.SelectedItem = probe;
+                    Get<Button>(batch, "RemoveButton").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                }
+                Check(intakeQueue.Items.Count == claimed, "Intake probe rows removed before the run checks");
                 Check(Get<TextBlock>(batch,"SelectedSizeText").Text.Contains("원본") &&
                     Get<TextBlock>(batch,"SelectedSizeText").Text.Contains("용량 예산") &&
                     !Get<TextBlock>(batch,"SelectedSizeText").Text.Contains("실제"),

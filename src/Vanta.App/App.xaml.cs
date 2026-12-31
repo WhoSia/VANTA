@@ -19,6 +19,13 @@ public partial class App:Application
         MainWindow=CreateWorkspace(e.Args,UiLanguage.Load());MainWindow.Show();
     }
     // Normal startup owns exactly one workspace; the old window is an explicit compatibility option.
+    // Only real files become queue candidates: an option the app does not know is
+    // never opened as a path.
     internal static Window CreateWorkspace(string[] args,bool korean,bool persistLanguage=true)
-        =>args.Length==1&&args[0]=="--single"?new MainWindow(korean,persistLanguage,true):new BatchWindow(args.Length==0?null:args,korean,automaticGpuCheck:true,primaryWorkspace:true,persistLanguage:persistLanguage);
+    {
+        var paths=args.Where(arg=>!arg.StartsWith("--",StringComparison.Ordinal)).ToArray();
+        return args.Length==1&&args[0]=="--single"
+            ?new MainWindow(korean,persistLanguage,true)
+            :new BatchWindow(paths.Length==0?null:paths,korean,automaticGpuCheck:true,primaryWorkspace:true,persistLanguage:persistLanguage);
+    }
 }

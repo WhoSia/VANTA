@@ -605,6 +605,7 @@ public partial class BatchWindow:Window
     internal async Task AddAsync(string[] paths)
     {
         if(current is not null)return;
+        int rejected=0;
         using var cts=new CancellationTokenSource();current=cts;SetBusy(true);
         try
         {
@@ -616,7 +617,12 @@ public partial class BatchWindow:Window
             foreach(var raw in paths)
             {
                 cts.Token.ThrowIfCancellationRequested();
-                var path=System.IO.Path.GetFullPath(raw);
+                // An option is not a file; only an unknown one reaches here.
+                if(raw.StartsWith("--",StringComparison.Ordinal))continue;
+                string path;
+                // One unusable entry must not discard the rest of the intake.
+                try{path=System.IO.Path.GetFullPath(raw);}
+                catch(Exception ex) when(ex is ArgumentException or NotSupportedException or PathTooLongException or System.Security.SecurityException){rejected++;continue;}
                 if (!knownPaths.Add(path)) continue;
                 var row=new BatchWorkspaceRow(path,korean);rows.Add(row);
                 try
@@ -638,6 +644,7 @@ public partial class BatchWindow:Window
                 Queue.SelectedItem=rows.FirstOrDefault(r=>r.State=="Ready")??rows.FirstOrDefault();
             SetBusy(false);
         }
+        if(rejected>0)Summary.Text=T($"{rejected} path(s) could not be read and were skipped. | ",$"{rejected}개 항목은 경로를 읽을 수 없어 제외했습니다. | ")+Summary.Text;
         if(!cts.IsCancellationRequested&&tools is Toolchain resolved&&rows.Any(r=>r.State=="Ready"))BeginAutoGpu(resolved);
     }
     private void RefreshCancelAction()
