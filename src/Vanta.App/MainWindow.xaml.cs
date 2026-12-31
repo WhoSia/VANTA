@@ -666,6 +666,10 @@ public partial class MainWindow : Window
         var threads=(ThreadsBox.SelectedItem as ThreadChoice)?.Count;
         if(System.IO.File.Exists(output)||System.IO.Directory.Exists(output))
         {SetStatus("Choose a new filename; VANTA does not overwrite existing files.","새 파일 이름을 선택해 주세요. 기존 파일은 덮어쓰지 않습니다.");return;}
+        // The save dialog filters MP4, but a typed name can carry another type.
+        // Refuse it here rather than after a full encode.
+        if(!string.Equals(System.IO.Path.GetExtension(output),".mp4",StringComparison.OrdinalIgnoreCase))
+        {SetStatus("Save as a new .mp4 file; VANTA writes no other file type.","새 .mp4 파일로 저장해 주세요. VANTA는 다른 파일 형식을 만들지 않습니다.");return;}
         ClearResult();
         bool fastHardware=hardware is not null&&(hardware.EndsWith("_nvenc",StringComparison.Ordinal)||hardware.EndsWith("_qsv",StringComparison.Ordinal))&&(fastOverride??(HardwareFastBox.IsChecked==true));
         var timingKey=hardware is null&&!acceleratedVerification?CurrentTimingKey(p):null;

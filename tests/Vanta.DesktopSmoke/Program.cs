@@ -479,6 +479,11 @@ internal static class DesktopSmoke
             language.SelectedIndex=0;
             split.IsChecked=false;
             Check(Get<TextBlock>(main,"ActivePlanSummary").Visibility==Visibility.Visible&&Get<TextBlock>(main,"ActivePlanSummary").Text.Contains("H.264")&&Get<TextBlock>(main,"ActivePlanSummary").Text.Contains("kbps"),"Applied plan visible near save command");
+            // A typed non-MP4 save name is refused before any encode work.
+            var nonMp4=Path.Combine(root,"not a video.bat");
+            await main.EncodeToAsync(nonMp4);
+            Check(!File.Exists(nonMp4)&&Get<TextBlock>(main,"Status").Text.Contains(".mp4"),
+                "A non-MP4 output name is refused before encoding");
             var before=await File.ReadAllBytesAsync(source);
             var encodingTask=main.EncodeToAsync(output);
             Check(language.IsEnabled&&!encode.IsEnabled,"Language available during single encode");
