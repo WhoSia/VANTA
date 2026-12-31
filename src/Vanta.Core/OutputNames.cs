@@ -5,6 +5,11 @@ namespace Vanta.Core;
 public static class OutputNames
 {
     private const int MaxSuffix = 10000;
+    // One NTFS name holds 255 characters. Reserve the extension and the longest
+    // collision suffix so a long source stem still has a legal output name.
+    private const int MaxFileNameLength = 255;
+    private const int ExtensionLength = 4;
+    private const int LongestSuffixLength = 6;
 
     public static string Suggest(string input, ISet<string>? reserved = null, string? destinationDirectory = null)
     {
@@ -43,8 +48,28 @@ public static class OutputNames
             ? Path.GetDirectoryName(source)! : Path.GetFullPath(destinationDirectory);
         if (!Directory.Exists(directory))
             throw new DirectoryNotFoundException(directory);
-        return (source, Path.Combine(directory, Path.GetFileNameWithoutExtension(source) + "_vanta"));
+        return (source, Path.Combine(directory, Fit(Path.GetFileNameWithoutExtension(source) + "_vanta")));
     }
+
+    // A long source name is shortened before the first filesystem call, so an
+    // oversized component fails at planning instead of after a full encode.
+    private static string Fit(string stem)
+    {
+        int limit = MaxFileNameLength - ExtensionLength - LongestSuffixLength;
+        if (stem.Length <= limit)
+            return stem;
+        int length = limit;
+        // Never cut a surrogate pair in half; an unpaired surrogate is not a
+        // legal Windows file name.
+        if (char.IsHighSurrogate(stem[length - 1]))
+            length--;
+        return stem[..length];
+    }
+
+    // A dangling link is neither a file nor a directory, yet publishing onto it
+    // would replace it. Its presence means the name is taken.
+    private static bool Occupied(string path) =>
+        File.Exists(path) || Directory.Exists(path) || new FileInfo(path).LinkTarget is not null;
 
     private static string Find(string source, string stem, ISet<string>? reserved, int start, out int after)
     {
@@ -53,7 +78,7 @@ public static class OutputNames
             string path = stem + (i == 1 ? "" : $"_{i}") + ".mp4";
             // In-memory rejection before the filesystem calls.
             if (string.Equals(path, source, StringComparison.OrdinalIgnoreCase) ||
-                reserved?.Contains(path) == true || File.Exists(path) || Directory.Exists(path))
+                reserved?.Contains(path) == true || Occupied(path))
                 continue;
             reserved?.Add(path);
             after = i + 1;

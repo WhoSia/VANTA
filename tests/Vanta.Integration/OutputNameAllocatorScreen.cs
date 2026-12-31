@@ -48,8 +48,52 @@ internal static class OutputNameAllocatorScreen
             catch (IOException) { refused = true; }
             Check(refused, "Name limit fails closed");
             Check(File.ReadAllText(fourth) == "late collision", "Late collision preserved");
+
+            // A long source stem must still fit one legal Windows file name.
+            string longStem = new string('L', 250);
+            string longInput = Path.Combine(root, longStem + ".mp4");
+            string longSuggestion = OutputNames.Suggest(longInput, null, dir);
+            Check(Path.GetFileName(longSuggestion).Length <= 255 &&
+                longSuggestion.EndsWith(".mp4", StringComparison.Ordinal) &&
+                Path.GetDirectoryName(longSuggestion) == dir,
+                "Long source stem is shortened to a legal component");
+            var taken = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { longSuggestion };
+            string longSecond = OutputNames.Suggest(longInput, taken, dir);
+            Check(longSecond != longSuggestion && Path.GetFileName(longSecond).Length <= 255,
+                "Shortened names remain distinct under collision");
+            string surrogateStem = new string('L', 244) + "\uD83D\uDE00" + "tail";
+            string surrogateName = Path.GetFileName(OutputNames.Suggest(Path.Combine(root, surrogateStem + ".mp4"), null, dir));
+            Check(!HasLoneSurrogate(surrogateName) && surrogateName.Length <= 255,
+                "Shortening never splits a surrogate pair");
+
+            // A dangling link occupies the name even though it is not a file or directory.
+            string linkSource = Path.Combine(root, "linked.mp4");
+            string linkTarget = Path.Combine(root, "link-vanta-link.mp4");
+            try
+            {
+                File.CreateSymbolicLink(linkTarget, Path.Combine(dir, "absent.mp4"));
+                Check(OutputNames.Suggest(linkSource, null, dir) != linkTarget,
+                    "Dangling link is rejected before publication");
+                File.Delete(linkTarget);
+            }
+            catch (UnauthorizedAccessException) { }
+            catch (IOException) { }
         }
         finally { Directory.Delete(dir, recursive: true); }
         Console.WriteLine("Output name allocator: 128 baseline matches, collisions, fresh pass and exhaustion passed.");
+    }
+
+    private static bool HasLoneSurrogate(string text)
+    {
+        for (int i = 0; i < text.Length; i++)
+        {
+            if (char.IsHighSurrogate(text[i]))
+            {
+                if (i + 1 >= text.Length || !char.IsLowSurrogate(text[i + 1])) return true;
+                i++;
+            }
+            else if (char.IsLowSurrogate(text[i])) return true;
+        }
+        return false;
     }
 }
