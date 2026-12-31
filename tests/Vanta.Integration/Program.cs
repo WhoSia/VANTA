@@ -213,6 +213,7 @@ try
     ExecutionRequestScreen.Run();
     BatchRunUpdateScreen.Run();
     BatchExecutionRequestScreen.Run();
+    await ParallelJoinScreen.RunAsync();
     TwoStageOrderCertificateScreen.Run();
     SampleWindowSelectionScreen.Run();
     SampleLaunchGroupingScreen.Run();

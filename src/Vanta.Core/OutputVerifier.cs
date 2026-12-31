@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Runtime.ExceptionServices;
 namespace Vanta.Core;
 
 // Verify a staged output without publishing it. The caller owns the source
@@ -54,17 +55,9 @@ internal static class OutputVerifier
         else if(policy.ParallelDecode)
         {
             VerifyPhase(VerificationPhase.Combined);
-            using var linked=CancellationTokenSource.CreateLinkedTokenSource(ct);
-            async Task<TimeSpan> Timed(Func<CancellationToken,Task> work)
-            {
-                var timer=Stopwatch.StartNew();
-                try{await work(linked.Token);return timer.Elapsed;}
-                catch{linked.Cancel();throw;}
-            }
-            var t=Timed(CheckTimeline);
-            var d=Timed(CheckDecode);
-            // Join both before leaving this scope, even when either fails.
-            var durations=await Task.WhenAll(t,d);
+            // Join both before leaving this scope, even when either fails, and keep
+            // the real cause instead of its sibling's downstream cancellation.
+            var durations=await JoinTimedAsync(CheckTimeline,CheckDecode,ct);
             timeline=durations[0];decode=durations[1];overlap=Lap();
             if(source.AudioTracks>0){VerifyPhase(VerificationPhase.AudioIdentity);await ValidateAudioAsync(ffmpeg,input,temp,ct);audioHash=Lap();}
         }
@@ -90,6 +83,58 @@ internal static class OutputVerifier
             audioHash+=Lap();
         }
         return new(outputProbe,timeline,audioHash,decode,overlap,audioPending);
+    }
+    // Runs two dependent checks under one linked token and returns their
+    // durations. When one fails the sibling only sees cancellation, so the first
+    // non-cancellation failure is rethrown as the root cause: a decode error must
+    // not be reported as a bare cancel.
+    internal static async Task<TimeSpan[]> JoinTimedAsync(Func<CancellationToken,Task> first,Func<CancellationToken,Task> second,CancellationToken ct)
+    {
+        using var linked=CancellationTokenSource.CreateLinkedTokenSource(ct);
+        Exception? root=null;
+        async Task<TimeSpan> Timed(Func<CancellationToken,Task> work)
+        {
+            var timer=Stopwatch.StartNew();
+            try{await work(linked.Token);return timer.Elapsed;}
+            catch(Exception ex)
+            {
+                if(ex is not OperationCanceledException)root??=ex;
+                linked.Cancel();
+                throw;
+            }
+        }
+        var a=Timed(first);
+        var b=Timed(second);
+        try{return await Task.WhenAll(a,b);}
+        catch(Exception)
+        {
+            // A user cancellation keeps its own cancellation contract.
+            if(!ct.IsCancellationRequested&&root is Exception cause)ExceptionDispatchInfo.Capture(cause).Throw();
+            throw;
+        }
+    }
+
+    // Same contract for a bounded worker fan-out.
+    internal static async Task JoinAllAsync(IReadOnlyCollection<Func<CancellationToken,Task>> work,CancellationToken ct)
+    {
+        using var linked=CancellationTokenSource.CreateLinkedTokenSource(ct);
+        Exception? root=null;
+        async Task Run(Func<CancellationToken,Task> item)
+        {
+            try{await item(linked.Token);}
+            catch(Exception ex)
+            {
+                if(ex is not OperationCanceledException)root??=ex;
+                linked.Cancel();
+                throw;
+            }
+        }
+        try{await Task.WhenAll(work.Select(Run));}
+        catch(Exception)
+        {
+            if(!ct.IsCancellationRequested&&root is Exception cause)ExceptionDispatchInfo.Capture(cause).Throw();
+            throw;
+        }
     }
     internal static async Task ValidateAudioAsync(string exe,string source,string output,CancellationToken ct,bool parallel=false)
     {
