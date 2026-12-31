@@ -42,7 +42,7 @@ public static class ProcessRunner
         {
             string? line;
             try{line=await bounded.ReadLineAsync(CancellationToken.None);}
-            catch(InvalidDataException ex){failure=ex;break;}
+            catch(InvalidDataException ex){failure??=ex;break;}
             if(line is null)break;
             if(failure is not null)continue;
             try{onLine(line);}

@@ -135,6 +135,15 @@ internal static class BoundedTextScreen
         try { await ProcessRunner.RunAsync(fake, ["--fake-progress", "overflow"], timeout.Token, lines.Add); }
         catch (InvalidDataException ex) when (ex.Message.Contains("line limit")) { rejected = true; }
         Check(rejected && lines.Count == 0, "Oversized progress record must fail after draining");
+        bool observerFailureKept = false;
+        try
+        {
+            await ProcessRunner.RunAsync(fake, ["--fake-progress", "observer-overflow"], timeout.Token,
+                _ => throw new InvalidOperationException("observer stop"));
+        }
+        catch (InvalidOperationException ex) when (ex.Message == "Progress observer failed") { observerFailureKept = true; }
+        catch (InvalidDataException) { }
+        Check(observerFailureKept, "The first observer failure is not masked by a later oversized record");
         Console.WriteLine("Bounded progress record, overflow drain and observation stop passed.");
     }
 

@@ -79,6 +79,16 @@ if (args.Length == 2 && args[0] == "--fake-progress")
         await stdout.FlushAsync();
         await stdout.WriteAsync(System.Text.Encoding.ASCII.GetBytes("\nout_time_us=1\n"));
     }
+    else if (args[1] == "observer-overflow")
+    {
+        // A valid first line, then an oversized record: the first observer
+        // failure must stay the reported cause instead of the later overflow.
+        await stdout.WriteAsync(System.Text.Encoding.ASCII.GetBytes("frame=1\n"));
+        await stdout.FlushAsync();
+        await stdout.WriteAsync(System.Text.Encoding.ASCII.GetBytes(
+            new string('x', BoundedLineReader.RecordLimit + 1) + "\nout_time_us=1\n"));
+        await stdout.FlushAsync();
+    }
     return;
 }
 if(args.Length==4&&args[0]=="--public-motion-fixture")
