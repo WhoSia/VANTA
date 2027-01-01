@@ -427,5 +427,39 @@ var hardwareBatch=SmartAutoOrchestrator.PlanBatch(new(hevcContext,[hostJob],new 
 Check(hardwareBatch.TotalEncoderThreads is null&&hardwareBatch.Jobs[0].EncoderThreads is null&&hardwareBatch.Parallelism==1,"Hardware batch leaves encoder threads automatic");
 Check(Rejects(()=>SmartAutoOrchestrator.PlanBatch(new(hostContext,Array.Empty<SmartAutoJobInput>()))),"Empty Smart Auto batch rejected");
 Console.WriteLine("Smart Auto orchestrator checks passed.");
+// Settings compatibility: older five-field JSON keeps today's defaults.
+{
+    string legacy=Path.Combine(Path.GetTempPath(),"vanta-legacy-prefs-"+Guid.NewGuid().ToString("N")+".json");
+    File.WriteAllText(legacy,"{\"Tier\":\"Compact\",\"Codec\":\"libx264\",\"ParallelJobs\":1,\"EncoderThreads\":2,\"Preset\":\"veryfast\"}");
+    var old=BatchPreferences.Load(legacy);
+    Check(old.OutputFolderPolicy=="SameAsSource"&&old.FixedOutputFolder is null&&!old.HardwareAcceleration&&!old.FastVerification&&!old.SmartResources,"Legacy settings keep defaults");
+    Check(old.VerificationTierFor()==VerificationTier.Full,"Legacy settings keep Full verification");
+    File.Delete(legacy);
+    string fixedPath=Path.Combine(Path.GetTempPath(),"vanta-out");
+    var fixedPrefs=new BatchPreferences(OutputFolderPolicy:"FixedFolder",FixedOutputFolder:fixedPath,FastVerification:true,HardwareAcceleration:true,SmartResources:true);
+    string saved=Path.Combine(Path.GetTempPath(),"vanta-prefs-"+Guid.NewGuid().ToString("N")+".json");
+    fixedPrefs.Save(saved);
+    var loaded=BatchPreferences.Load(saved);
+    Check(loaded==fixedPrefs&&loaded.VerificationTierFor()==VerificationTier.Fast,"New settings round-trip");
+    File.Delete(saved);
+    bool refused=false;try{new BatchPreferences(OutputFolderPolicy:"FixedFolder").Validate();}catch(ArgumentException){refused=true;}
+    Check(refused,"Fixed folder without a path is refused");
+    refused=false;try{new BatchPreferences(OutputFolderPolicy:"FixedFolder",FixedOutputFolder:"relative\\dir").Validate();}catch(ArgumentException){refused=true;}
+    Check(refused,"Relative fixed folder is refused");
+    refused=false;try{new BatchPreferences(OutputFolderPolicy:"SameAsSource",FixedOutputFolder:fixedPath).Validate();}catch(ArgumentException){refused=true;}
+    Check(refused,"Same-folder output refuses a folder");
+    refused=false;try{new BatchPreferences(OutputFolderPolicy:"Elsewhere").Validate();}catch(ArgumentException){refused=true;}
+    Check(refused,"Unknown output policy is refused");
+}
+// Beginner quick start: maps to planner candidates, never to ad hoc settings.
+{
+    var clip=new MediaInfo(2400000000,1800,1920,1080,59.94,"h264",1,128000);
+    var balanced=QuickStart.Resolve(clip,"Balanced",["libx264"]);
+    Check(balanced is not null&&balanced.Plan.Name=="Balanced"&&balanced.Plan.Codec=="libx264"&&balanced.Summary.Contains("libx264"),"Quick start maps to planner candidate");
+    Check(balanced!.EstimatedBytes>0&&balanced.Plan.Savings(clip)>0,"Quick start estimate is positive");
+    bool unknownTier=false;try{QuickStart.Resolve(clip,"Turbo");}catch(ArgumentException){unknownTier=true;}
+    Check(unknownTier,"Unknown quick tier is refused");
+    Check(QuickStart.Resolve(clip,"Balanced",[])is null,"No codec means no quick plan");
+}
 Console.WriteLine("Smoke checks passed");
 sealed class ImmediateProgress(Action<EncodeProgress> report):IProgress<EncodeProgress>{public void Report(EncodeProgress value)=>report(value);}
