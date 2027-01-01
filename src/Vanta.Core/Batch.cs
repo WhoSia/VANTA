@@ -23,6 +23,11 @@ public static class BatchEncoder
         =>RunCoreAsync(tools,jobs,BatchExecutionRequest.Create(parallelism,totalEncoderThreads,adaptive:true),progress,ct);
     internal static Task<IReadOnlyList<BatchUpdate>> RunGatedResearchAsync(Toolchain tools,IReadOnlyList<BatchJob> jobs,IProgress<BatchUpdate> progress,int totalEncoderThreads,CancellationToken ct)
         =>RunCoreAsync(tools,jobs,BatchExecutionRequest.Create(2,totalEncoderThreads,serializeValidation:true),progress,ct);
+    // Opt-in CPU overlap: one encode at a time, and the previous output's validation
+    // runs in one bounded slot while the next encode starts. Same publication,
+    // source and cancellation guards as RunAsync; only scheduling differs.
+    public static Task<IReadOnlyList<BatchUpdate>> RunOverlappedAsync(Toolchain tools,IReadOnlyList<BatchJob> jobs,IProgress<BatchUpdate> progress,CancellationToken ct=default,int? totalEncoderThreads=null,VerificationTier verificationTier=VerificationTier.Full)
+        =>RunCoreAsync(tools,jobs,BatchExecutionRequest.Create(2,totalEncoderThreads,serializeValidation:true,stagePipeline:true),progress,ct,verificationTier);
     // Explicit device trial only: preserve each job's codec family, height and rate.
     // Reject mixed families up front, rather than partially publishing a mismatched queue.
     public static Task<IReadOnlyList<BatchUpdate>> RunHardwareTrialAsync(Toolchain tools,IReadOnlyList<BatchJob> jobs,string backend,IProgress<BatchUpdate> progress,CancellationToken ct=default,bool overlap=false,bool resident=false,bool fast=false,bool autoResident=false)
