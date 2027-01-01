@@ -1,0 +1,18 @@
+{
+  "schema": "harness.pointer/v1",
+  "lab": "VANTA",
+  "ssot_repo": "WhoSia/dispatch-hub",
+  "ssot_pin_sha": "41414a5ab8c87d97cf040bdbf126f54c98ce9c99",
+  "verify_cmd": [
+    "dotnet build src/Vanta.App/Vanta.App.csproj -c Release",
+    "dotnet run --project tests/Vanta.Smoke/Vanta.Smoke.csproj -c Release",
+    "dotnet run --project tests/Vanta.Integration/Vanta.Integration.csproj -c Release"
+  ],
+  "lang_policy": "C#/.NET desktop app and tests (src/, tests/) with FFmpeg/ffprobe on PATH; Python 3 research screens under docs/research/",
+  "forbidden": [
+    "force-push",
+    "AI trailers (Co-Authored-By)",
+    "bot commits or forced main updates",
+    "calling a download verified without a read-only CI run"
+  ]
+}
