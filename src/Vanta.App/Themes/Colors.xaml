@@ -1,0 +1,24 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- Brand palette keeps the original identity; semantic names are what controls use. -->
+  <SolidColorBrush x:Key="Surface" Color="#F4F6F9"/>
+  <SolidColorBrush x:Key="SurfaceElevated" Color="#FFFFFF"/>
+  <SolidColorBrush x:Key="SurfaceMuted" Color="#F0F4F8"/>
+  <SolidColorBrush x:Key="TintSoft" Color="#F0F5FC"/>
+  <SolidColorBrush x:Key="Tint" Color="#EDF4FB"/>
+  <SolidColorBrush x:Key="ProgressTrack" Color="#DFE6EF"/>
+  <SolidColorBrush x:Key="BorderSubtle" Color="#D8DFE7"/>
+  <SolidColorBrush x:Key="BorderStrong" Color="#CBD5E1"/>
+  <SolidColorBrush x:Key="TextPrimary" Color="#15263C"/>
+  <SolidColorBrush x:Key="TextMuted" Color="#526071"/>
+  <SolidColorBrush x:Key="TextInfo" Color="#344D69"/>
+  <SolidColorBrush x:Key="TextEmphasis" Color="#173B65"/>
+  <SolidColorBrush x:Key="TextOnDark" Color="#BECBDD"/>
+  <SolidColorBrush x:Key="BrandNavy" Color="#14243B"/>
+  <SolidColorBrush x:Key="AccentAmber" Color="#E4AC56"/>
+  <SolidColorBrush x:Key="AccentAmberLight" Color="#F4C578"/>
+  <SolidColorBrush x:Key="ActionTeal" Color="#167C77"/>
+  <SolidColorBrush x:Key="ActionMint" Color="#70DED0"/>
+  <SolidColorBrush x:Key="DangerRed" Color="#B3261E"/>
+  <SolidColorBrush x:Key="Focus" Color="#2563A6"/>
+  <SolidColorBrush x:Key="InfoBlue" Color="#236B9B"/>
+</ResourceDictionary>
