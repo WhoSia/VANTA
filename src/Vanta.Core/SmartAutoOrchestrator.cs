@@ -45,7 +45,12 @@ public static class SmartAutoOrchestrator
         if(cache is not null&&!fromCache)cache.Put(path,job.Stamp,windows,probeVersion:context.ProbeVersion);
         var outcome=fromCache?SmartAutoProbeOutcome.Cached:SmartAutoProbeOutcome.Measured;
         if(!estimate.Reliable)
-            return new(key,basePlan,resources,outcome,estimate,starts,SmartAutoRateBasis.PlannerPlan,fromCache,false,encoderThreads,$"Probe spread {estimate.SpreadRatio:0.00} exceeds {ThreePointProbe.MaxReliableSpread:0.0}; planner plan kept.");
+        {
+            string why=estimate.MedianBitsPerSecond<ThreePointProbe.MinReliableBitsPerSecond
+                ?$"Probe median {estimate.MedianBitsPerSecond/1000:0} kbit/s is below the {ThreePointProbe.MinReliableBitsPerSecond/1000:0} kbit/s reliability floor"
+                :$"Probe spread {estimate.SpreadRatio:0.00} exceeds {ThreePointProbe.MaxReliableSpread:0.0}";
+            return new(key,basePlan,resources,outcome,estimate,starts,SmartAutoRateBasis.PlannerPlan,fromCache,false,encoderThreads,$"{why}; planner plan kept.");
+        }
         long rate=Math.Clamp((long)Math.Round(estimate.MedianBitsPerSecond,MidpointRounding.AwayFromZero),PlanRules.MinimumVideoRate,PlanRules.MaximumVideoRate);
         var probed=basePlan with{VideoBitsPerSecond=rate};
         PlanRules.Validate(probed,media);
