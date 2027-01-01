@@ -116,7 +116,7 @@ public partial class MainWindow : Window
     private Task? autoGpuTask;
     private readonly Func<Toolchain,IReadOnlyCollection<string>,CancellationToken,Task<IReadOnlyList<EncoderDiagnostic>>> gpuCheck;
     internal bool AutoGpuPending=>autoGpuCancellation is not null;
-    private sealed record PlanRow(Plan Plan,string Name,string Size,string Settings,string Savings,string Timing,string Purpose);
+    private sealed record PlanRow(Plan Plan,string Name,string Size,string Settings,string Savings,string Timing,string Purpose,string BadgeText="",Visibility BadgeVisibility=Visibility.Collapsed);
     private bool korean,languageReady;
     private readonly bool persistLanguage;
     private string statusEn="Open or drop a video to get started.",statusKo="영상 파일을 열거나 이 창에 끌어 놓으세요.";
@@ -126,7 +126,7 @@ public partial class MainWindow : Window
     {
         this.korean=korean;this.persistLanguage=persistLanguage;this.automaticGpuCheck=automaticGpuCheck;
         gpuCheck=diagnostic??((t,c,ct)=>EncoderDiagnostics.CheckAsync(t,c,ct,quick:true));
-        InitializeComponent();UiLanguage.Apply(this,korean);
+        InitializeComponent();UiLanguage.Apply(this,korean);ApplyQuickTierLabels(korean);
         etaTimer.Tick+=(_,_)=>RefreshJobProgress();
         CodecBox.ItemsSource=PlanRules.Codecs;
         UiLanguage.SetPresets(PresetBox,korean);
@@ -141,7 +141,7 @@ public partial class MainWindow : Window
     private void OnLanguage(object sender,System.Windows.Controls.SelectionChangedEventArgs e)
     {
         if(!languageReady)return;
-        korean=LanguageBox.SelectedIndex==1;UiLanguage.Apply(this,korean);
+        korean=LanguageBox.SelectedIndex==1;UiLanguage.Apply(this,korean);ApplyQuickTierLabels(korean);
         var selected=Plans.SelectedIndex;
         var previousPlans=Plans.ItemsSource is IEnumerable<PlanRow> rows?rows.Select(r=>r.Plan).ToArray():[];
         var previousCodec=(RecommendationBox.SelectedItem as RecommendationChoice)?.Codec;
@@ -163,7 +163,7 @@ public partial class MainWindow : Window
         RefreshEstimate();RefreshResult();RefreshJobProgress();Status.Text=T(statusEn,statusKo);
         if(persistLanguage){try{UiLanguage.Save(korean);}catch(Exception ex){SetStatus("Could not save language: "+ex.Message,"언어 설정을 저장하지 못했습니다: "+ex.Message);}}
     }
-    private PlanRow MakeRow(Plan p,MediaInfo m)=>new(p,UiLanguage.Tier(korean,p.Name),$"{p.EstimateBytes(m)/1e6:F1} MB",$"{p.Height}p · {(p.Codec=="libx265"?"HEVC":"H.264")} · {UiLanguage.Preset(korean,p.Preset)} · {p.VideoBitsPerSecond/1000d:F0} kbps",T($"{p.Savings(m):P1} budget savings",$"예산 절감률 {p.Savings(m):P1}"),TimingText(p,true),UiLanguage.PlanPurpose(korean,p.Name,p.Height<m.Height));
+    private PlanRow MakeRow(Plan p,MediaInfo m)=>new(p,UiLanguage.Tier(korean,p.Name),$"{p.EstimateBytes(m)/1e6:F1} MB",$"{p.Height}p · {(p.Codec=="libx265"?"HEVC":"H.264")} · {UiLanguage.Preset(korean,p.Preset)} · {p.VideoBitsPerSecond/1000d:F0} kbps",T($"{p.Savings(m):P1} budget savings",$"예산 절감률 {p.Savings(m):P1}"),TimingText(p,true),UiLanguage.PlanPurpose(korean,p.Name,p.Height<m.Height),p.Name=="Balanced"?(korean?"추천":"Recommended"):"",p.Name=="Balanced"?Visibility.Visible:Visibility.Collapsed);
     private void ClearResult()
     {
         completedOutput=null;completedReport=null;CompletedPerformanceEvidence=null;RefreshResult();
@@ -412,6 +412,20 @@ public partial class MainWindow : Window
         applying=true;
         try{RecommendationBox.SelectedIndex=0;}finally{applying=false;}
         RebuildPlans();
+    }
+    // Three quick choices select the planner's Quality, Balanced and Compact rows;
+    // the existing plan selection applies them, and the start button runs as before.
+    private void ApplyQuickTierLabels(bool korean)
+    {
+        QuickQualityButton.Content=korean?"덜 압축 · 화질 우선":"Less compression · Quality first";
+        QuickBalancedButton.Content=korean?"균형 · 추천":"Balanced · Recommended";
+        QuickCompactButton.Content=korean?"더 압축 · 용량 최소":"More compression · Smallest file";
+    }
+    private void OnQuickTier(object sender,RoutedEventArgs e)
+    {
+        if(sender is not System.Windows.Controls.Button{Tag:string tier}||Plans.ItemsSource is not IEnumerable<PlanRow> rows)return;
+        var match=rows.FirstOrDefault(r=>r.Plan.Name==tier);
+        if(match is not null)Plans.SelectedItem=match;
     }
     private void OnPlan(object sender,System.Windows.Controls.SelectionChangedEventArgs e)
     {
