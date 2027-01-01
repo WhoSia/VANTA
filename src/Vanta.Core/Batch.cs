@@ -9,8 +9,8 @@ public sealed record BatchUpdate(int Index,string Stage,double? Fraction,string?
 }
 public static class BatchEncoder
 {
-    public static Task<IReadOnlyList<BatchUpdate>> RunAsync(Toolchain tools,IReadOnlyList<BatchJob> jobs,int parallelism,IProgress<BatchUpdate> progress,CancellationToken ct=default,int? totalEncoderThreads=null)
-        =>RunCoreAsync(tools,jobs,BatchExecutionRequest.Create(parallelism,totalEncoderThreads),progress,ct);
+    public static Task<IReadOnlyList<BatchUpdate>> RunAsync(Toolchain tools,IReadOnlyList<BatchJob> jobs,int parallelism,IProgress<BatchUpdate> progress,CancellationToken ct=default,int? totalEncoderThreads=null,VerificationTier verificationTier=VerificationTier.Full)
+        =>RunCoreAsync(tools,jobs,BatchExecutionRequest.Create(parallelism,totalEncoderThreads),progress,ct,verificationTier);
     // Explicit opt-in preview, never selected by ordinary RunAsync. Keeps all
     // publication/source guards and strict full decoded timestamp checks.
     public static Task<IReadOnlyList<BatchUpdate>> RunAcceleratedVerificationPreviewAsync(Toolchain tools,IReadOnlyList<BatchJob> jobs,int parallelism,IProgress<BatchUpdate> progress,CancellationToken ct=default,int? totalEncoderThreads=null)
@@ -47,7 +47,7 @@ public static class BatchEncoder
     // device qualification) and one verifier. No automatic backend fallback.
     internal static Task<IReadOnlyList<BatchUpdate>> RunPipelineResearchAsync(Toolchain tools,IReadOnlyList<BatchJob> jobs,IProgress<BatchUpdate> progress,CancellationToken ct,bool overlap,int? threads=null,string? backend=null,bool resident=false,bool fast=false,bool autoResident=false,bool combinedValidation=false,bool hardwareCombinedVerification=false)
         =>RunCoreAsync(tools,jobs,BatchExecutionRequest.Create(overlap?2:1,threads,serializeValidation:overlap,stagePipeline:overlap,backend:backend,resident:resident,fast:fast,autoResident:autoResident,combinedValidation:combinedValidation,hardwareCombinedVerification:hardwareCombinedVerification),progress,ct);
-    private static async Task<IReadOnlyList<BatchUpdate>> RunCoreAsync(Toolchain tools,IReadOnlyList<BatchJob> jobs,BatchExecutionRequest request,IProgress<BatchUpdate> progress,CancellationToken ct)
+    private static async Task<IReadOnlyList<BatchUpdate>> RunCoreAsync(Toolchain tools,IReadOnlyList<BatchJob> jobs,BatchExecutionRequest request,IProgress<BatchUpdate> progress,CancellationToken ct,VerificationTier verificationTier=VerificationTier.Full)
     {
         // IReadOnlyList does not guarantee that its backing collection is immutable.
         // Freeze the queue before admission, collision checks, or any callback.
@@ -94,7 +94,7 @@ public static class BatchEncoder
                     {
                         if(encoderGate is not null)Notify(new(i,"Waiting for encoder",null));
                         using var encodeLease=await ValidationLease.EnterAsync(encoderGate,jobToken);
-                        report=await Encoder.EncodeResearchAsync(tools.Ffmpeg,tools.Ffprobe,j.Input,j.Output,j.Plan,jobToken,forwarded,encoderThreads:lease?.Count??jobThreads,expectedSource:j.ExpectedSource,validationGate:validationGate,encodeLease:encodeLease,autoCombinedValidation:request.CombinedValidation);
+                        report=await Encoder.EncodeResearchAsync(tools.Ffmpeg,tools.Ffprobe,j.Input,j.Output,j.Plan,jobToken,forwarded,encoderThreads:lease?.Count??jobThreads,expectedSource:j.ExpectedSource,validationGate:validationGate,encodeLease:encodeLease,autoCombinedValidation:request.CombinedValidation,verificationTier:verificationTier);
                     }
                 }
                 catch(OperationCanceledException) when(jobToken.IsCancellationRequested){Finish(new(i,"Canceled",null));return;}
