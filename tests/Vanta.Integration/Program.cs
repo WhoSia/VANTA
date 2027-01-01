@@ -134,6 +134,14 @@ if(args.Length==3&&args[0]=="--preset-frontier")
     await PresetFrontierScreen.RunAsync(args[1],args[2],frontierTimeout.Token);
     return;
 }
+if(args.Length==2&&args[0]=="--overlap-screen")
+{
+    using var overlapTimeout=new CancellationTokenSource(TimeSpan.FromMinutes(20));
+    string overlapRoot=Path.GetFullPath(args[1]);
+    Directory.CreateDirectory(overlapRoot);
+    await OverlapScreen.RunAsync(overlapRoot,overlapTimeout.Token);
+    return;
+}
 if(args.Length==3&&args[0]=="--fast-verify-screen")
 {
     using var fastTimeout=new CancellationTokenSource(TimeSpan.FromMinutes(20));
