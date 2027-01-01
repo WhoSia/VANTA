@@ -308,5 +308,63 @@ var mixed=ThreePointProbe.Estimate(new[]{6.0e6,5.8e6,11.9e6});
 Check(!mixed.Reliable&&mixed.SpreadRatio>ThreePointProbe.MaxReliableSpread,"Mixed-detail windows are flagged unreliable, not silently averaged");
 Check(ThreePointProbe.Estimate(new[]{2.0e6,3.0e6,2.0e6}) is {Reliable:true,SpreadRatio:1.5},"Spread exactly at the limit is reliable");
 Check(Rejects(()=>ThreePointProbe.Estimate(new[]{1.0,2.0}))&&Rejects(()=>ThreePointProbe.Estimate(new[]{1.0,0.0,2.0}))&&Rejects(()=>ThreePointProbe.Estimate(new[]{1.0,double.NaN,2.0})),"Three-point estimate rejects malformed windows");
+
+// Smart Auto: GOP keyframe scanner
+string GopJson(params double[] seconds)=>$"{{\"frames\":[{string.Join(",",seconds.Select(t=>$"{{\"best_effort_timestamp_time\":\"{t.ToString("0.000000",System.Globalization.CultureInfo.InvariantCulture)}\",\"pict_type\":\"I\"}}"))}]}}";
+var frameGop=GopKeyframeScanner.Parse("""{"frames":[{"best_effort_timestamp_time":"0.000000","pict_type":"I"},{"best_effort_timestamp_time":"0.500000","pict_type":"P"},{"best_effort_timestamp_time":"1.000000","pict_type":"I"}]}""",30);
+Check(frameGop.Ok&&frameGop.Frames.SequenceEqual(new long[]{0,30}),"GOP scanner reads pict_type I frames");
+Check(GopKeyframeScanner.Parse("""{"packets":[{"pts_time":"0.000000","flags":"K_"},{"pts_time":"0.500000","flags":"__"},{"pts_time":"1.000000","flags":"K_"}]}""",30).Frames.SequenceEqual(new long[]{0,30}),"GOP scanner reads packet flags K");
+Check(GopKeyframeScanner.Parse("""{"frames":[{"best_effort_timestamp_time":"0.000000","key_frame":1},{"best_effort_timestamp_time":"1.000000","key_frame":1}]}""",30).Frames.SequenceEqual(new long[]{0,30}),"GOP scanner reads key_frame flags");
+Check(GopKeyframeScanner.Parse(GopJson(0.51,1.0),30).Status==GopScanStatus.UnalignedTimestamp,"GOP scanner rejects off-grid timestamps");
+Check(GopKeyframeScanner.Parse(GopJson(1.0),30).Status==GopScanStatus.MissingLeadingKeyframe,"GOP scanner rejects a missing leading keyframe");
+Check(GopKeyframeScanner.Parse("""{"frames":[{"best_effort_timestamp_time":"0.000000","pict_type":"P"}]}""",30).Status==GopScanStatus.MissingKeyframes,"GOP scanner rejects absent keyframes");
+Check(GopKeyframeScanner.Parse("{broken",30).Status==GopScanStatus.MalformedJson&&GopKeyframeScanner.Parse("""{"frames":{}}""",30).Status==GopScanStatus.MalformedJson,"GOP scanner rejects malformed JSON");
+Check(GopKeyframeScanner.Parse("""{"frames":[{"best_effort_timestamp_time":"N/A","pict_type":"I"}]}""",30).Status==GopScanStatus.InvalidTimestamp,"GOP scanner rejects missing keyframe timestamps");
+Check(GopKeyframeScanner.Parse(GopJson(0),0).Status==GopScanStatus.InvalidFps&&GopKeyframeScanner.Parse(GopJson(0),double.NaN).Status==GopScanStatus.InvalidFps&&GopKeyframeScanner.Parse(GopJson(0),121).Status==GopScanStatus.InvalidFps,"GOP scanner rejects invalid frame rates");
+var tooManyGop=GopKeyframeScanner.Parse("{\"frames\":["+string.Join(",",Enumerable.Range(0,513).Select(i=>$"{{\"best_effort_timestamp_time\":\"{(i/30.0).ToString("0.000000",System.Globalization.CultureInfo.InvariantCulture)}\",\"pict_type\":\"I\"}}"))+"]}",30);
+Check(tooManyGop.Status==GopScanStatus.TooManyKeyframes,"GOP scanner enforces the keyframe bound");
+var gopKeys=GopKeyframeScanner.Parse(GopJson(0,2,4,6,8),30);
+Check(GopKeyframeScanner.Intervals(gopKeys).SequenceEqual(new long[]{60,60,60,60})&&GopKeyframeScanner.Intervals(tooManyGop).Count==0,"GOP intervals report keyframe spacing only for a valid scan");
+var gopSplit=GopKeyframeScanner.Split(300,gopKeys,4,30);
+Check(gopSplit.Ok&&gopSplit.Boundaries.Count==5&&gopSplit.Boundaries[0]==0&&gopSplit.Boundaries[^1]==300&&gopSplit.Boundaries.Zip(gopSplit.Boundaries.Skip(1),(a,b)=>b-a).Max()==120,"GOP split uses keyframe boundaries with minimax lengths");
+Check(gopSplit.Boundaries.Skip(1).SkipLast(1).All(f=>gopKeys.Frames.Contains(f)),"GOP split interior cuts are checked keyframes");
+Check(GopKeyframeScanner.Split(60,gopKeys,4,30).Status==GopSplitStatus.TooShort,"GOP split rejects a short clip");
+Check(GopKeyframeScanner.Split(300,GopKeyframeScanner.Parse(GopJson(0),30),2,30).Status==GopSplitStatus.NotEnoughKeyframes,"GOP split rejects a single-GOP clip");
+Check(GopKeyframeScanner.Split(300,gopKeys,4,75).Status==GopSplitStatus.InfeasibleMinimum,"GOP split rejects an infeasible minimum");
+Check(GopKeyframeScanner.Split(100,gopKeys,2,30).Status==GopSplitStatus.BoundaryOutsideClip,"GOP split rejects keyframes beyond the clip");
+Check(GopKeyframeScanner.Split(300,GopKeyframeScanner.Parse(GopJson(1,2,4),30),2,30).Status==GopSplitStatus.ScanRejected,"GOP split refuses a rejected scan");
+Check(Rejects(()=>GopKeyframeScanner.Split(300,gopKeys,1,30))&&Rejects(()=>GopKeyframeScanner.Split(0,gopKeys,2,30))&&Rejects(()=>GopKeyframeScanner.Split(300,gopKeys,17,30))&&Rejects(()=>GopKeyframeScanner.Split(300,gopKeys,2,0)),"GOP split rejects invalid request parameters");
+Console.WriteLine("GOP keyframe scanner checks passed.");
+
+// Smart Auto: probe cache
+var probeRoot=Path.Combine(Path.GetTempPath(),"VANTA-probecache-"+Guid.NewGuid().ToString("N"));Directory.CreateDirectory(probeRoot);
+try
+{
+    var privateClip=Path.Combine(probeRoot,"private-name.mp4");File.WriteAllBytes(privateClip,new byte[64]);
+    var clipStamp=SourceStamp.Capture(privateClip);
+    var probeCache=new ProbeCache();
+    Check(!probeCache.TryGet(privateClip,clipStamp,out _)&&probeCache.Count==0,"Probe cache misses before any measurement");
+    probeCache.Put(privateClip,clipStamp,new[]{3.0e6,3.1e6,3.05e6});
+    Check(probeCache.TryGet(privateClip,clipStamp,out var probeHit)&&probeHit.Reliable&&probeHit.MedianBitsPerSecond==3.05e6&&probeHit.WindowBitsPerSecond.Length==3,"Probe cache stores the three window rates");
+    Check(!probeCache.TryGet(privateClip,clipStamp with{LastWriteUtc=clipStamp.LastWriteUtc.AddSeconds(1)},out _),"Probe cache invalidated by source timestamp");
+    Check(!probeCache.TryGet(privateClip,clipStamp with{Bytes=clipStamp.Bytes+1},out _),"Probe cache invalidated by source size");
+    Check(!probeCache.TryGet(privateClip,clipStamp,out _,ProbeCache.CurrentProbeVersion+1),"Probe cache isolates the probe version");
+    var probeFile=Path.Combine(probeRoot,"cache","probes.json");probeCache.Save(probeFile);
+    var savedProbeText=File.ReadAllText(probeFile);
+    Check(!savedProbeText.Contains("private-name")&&!savedProbeText.Contains(probeRoot),"Persisted probe cache omits paths and video names");
+    var reloadedCache=ProbeCache.Load(probeFile);
+    Check(reloadedCache.Count==1&&reloadedCache.TryGet(privateClip,clipStamp,out var reloadedHit)&&reloadedHit.MedianBitsPerSecond==3.05e6,"Probe cache roundtrip after reload");
+    Check(!Directory.EnumerateFiles(Path.GetDirectoryName(probeFile)!,"*.tmp").Any(),"Probe cache atomic save cleanup");
+    File.WriteAllText(probeFile,"{broken");Check(ProbeCache.Load(probeFile).Count==0,"Corrupt probe cache loads empty");
+    File.WriteAllText(probeFile,new string(' ',int.Parse((ProbeCache.MaxFileBytes+1).ToString())));Check(ProbeCache.Load(probeFile).Count==0,"Oversized probe cache loads empty");
+    File.WriteAllText(probeFile,"{\"Schema\":1,\"Entries\":[{\"Key\":\"bad\"},{}]}");Check(ProbeCache.Load(probeFile).Count==0,"Corrupt probe cache entries are skipped");
+    Check(Rejects(()=>probeCache.Put(privateClip,clipStamp,new[]{1.0,2.0}))&&Rejects(()=>probeCache.Put(privateClip,clipStamp,new[]{1.0,0.0,2.0})),"Probe cache rejects malformed windows");
+    probeCache.Remove(privateClip,clipStamp);Check(probeCache.Count==0,"Probe cache explicit invalidation");
+    var boundedCache=new ProbeCache();
+    for(int i=0;i<ProbeCache.MaxEntries+5;i++)boundedCache.Put(privateClip,clipStamp with{LastWriteUtc=clipStamp.LastWriteUtc.AddSeconds(i)},new[]{1e6+i,1e6+i+1,1e6+i+2},new DateTime(2027,1,1,0,0,0,DateTimeKind.Utc).AddSeconds(i));
+    Check(boundedCache.Count==ProbeCache.MaxEntries&&!boundedCache.TryGet(privateClip,clipStamp,out _)&&boundedCache.TryGet(privateClip,clipStamp with{LastWriteUtc=clipStamp.LastWriteUtc.AddSeconds(ProbeCache.MaxEntries+4)},out _),"Probe cache evicts oldest entries beyond the bound");
+}
+finally{Directory.Delete(probeRoot,true);}
+Console.WriteLine("Probe cache checks passed.");
 Console.WriteLine("Smoke checks passed");
 sealed class ImmediateProgress(Action<EncodeProgress> report):IProgress<EncodeProgress>{public void Report(EncodeProgress value)=>report(value);}
