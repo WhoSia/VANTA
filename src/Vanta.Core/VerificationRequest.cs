@@ -10,9 +10,19 @@ internal sealed class VerificationRequest
     internal RequestedVerification Route {get;}
     internal SerialAudioHash AudioHash {get;}
     internal bool AllowInterleavedFallback {get;}
+    internal VerificationTier Tier {get;}
 
-    private VerificationRequest(RequestedVerification route,SerialAudioHash audioHash,bool allowInterleavedFallback)
-    {Route=route;AudioHash=audioHash;AllowInterleavedFallback=allowInterleavedFallback;}
+    private VerificationRequest(RequestedVerification route,SerialAudioHash audioHash,bool allowInterleavedFallback,VerificationTier tier)
+    {Route=route;AudioHash=audioHash;AllowInterleavedFallback=allowInterleavedFallback;Tier=tier;}
+
+    // Fast is an ordinary-CPU tier only: research routes keep the Full contract.
+    internal VerificationRequest WithTier(VerificationTier tier)
+    {
+        if(!Enum.IsDefined(tier))throw new ArgumentOutOfRangeException(nameof(tier));
+        if(tier==VerificationTier.Fast&&(Route!=RequestedVerification.Serial||AudioHash!=SerialAudioHash.Independent||AllowInterleavedFallback))
+            throw new ArgumentException("Fast verification excludes research validation routes; use Full.");
+        return new(Route,AudioHash,AllowInterleavedFallback,tier);
+    }
 
     internal static VerificationRequest Create(RequestedVerification route,SerialAudioHash audioHash=SerialAudioHash.Independent,bool allowInterleavedFallback=false)
     {
@@ -20,7 +30,7 @@ internal sealed class VerificationRequest
         if(!Enum.IsDefined(audioHash))throw new ArgumentOutOfRangeException(nameof(audioHash));
         if(route!=RequestedVerification.Serial&&audioHash!=SerialAudioHash.Independent)throw new ArgumentException("Serial audio policy requires serial verification.");
         if(allowInterleavedFallback&&route!=RequestedVerification.Interleaved)throw new ArgumentException("Explicit fallback requires interleaved verification.");
-        return new(route,audioHash,allowInterleavedFallback);
+        return new(route,audioHash,allowInterleavedFallback,VerificationTier.Full);
     }
 
     // Keep legacy research call sites compatible. All contradictory verification
