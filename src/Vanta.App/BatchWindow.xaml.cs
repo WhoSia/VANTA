@@ -844,7 +844,7 @@ public partial class BatchWindow:Window
             var terminal=acceleratedVerification
                 ?backend is null?await BatchEncoder.RunAcceleratedVerificationPreviewAsync(tools,jobs,parallel,progress,cts.Token,totalThreads)
                 :await BatchEncoder.RunHardwareVerificationPreviewAsync(tools,jobs,backend,progress,cts.Token,overlap,resident,fast,autoResident)
-                :backend is null?await BatchEncoder.RunAsync(tools,jobs,parallel,progress,cts.Token,totalEncoderThreads:totalThreads)
+                :backend is null?await BatchEncoder.RunAsync(tools,jobs,parallel,progress,cts.Token,totalEncoderThreads:totalThreads,verificationTier:VerificationTierOptIn.Tier)
                 :await BatchEncoder.RunHardwareTrialAsync(tools,jobs,backend,progress,cts.Token,overlap,resident,fast,autoResident);
             foreach(var result in terminal)ApplyUpdate(result, authoritativeTerminal: true);
         }

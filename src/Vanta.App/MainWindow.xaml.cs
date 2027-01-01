@@ -720,7 +720,7 @@ public partial class MainWindow : Window
                     ?await VerificationPreview.EncodeAsync(resolved,input,output,p,cts.Token,progress,threads,stamp)
                     :await VerificationPreview.EncodeHardwareAsync(resolved,input,output,p,hardware,cts.Token,progress,stamp,resident,fastHardware,autoResident)
                 :hardware is null
-                ?await Encoder.EncodeAsync(resolved.Ffmpeg,resolved.Ffprobe,input,output,p,cts.Token,progress,experimentalSplit:split,encoderThreads:threads,expectedSource:stamp)
+                ?await Encoder.EncodeAsync(resolved.Ffmpeg,resolved.Ffprobe,input,output,p,cts.Token,progress,experimentalSplit:split,encoderThreads:threads,expectedSource:stamp,verificationTier:VerificationTierOptIn.Tier)
                 :await Encoder.EncodeHardwareTrialAsync(resolved,input,output,p,hardware,cts.Token,progress,stamp,resident,fastHardware,autoResident:autoResident);
             completedOutput=System.IO.Path.GetFullPath(output);completedReport=report;
             // Optional reporting must never turn a published output into a failed job.
