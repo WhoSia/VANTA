@@ -763,6 +763,21 @@ public partial class BatchWindow:Window
         if(backend is not null&&HardwareProblem(backend,resident,fast,ready) is string problem){BatchHardwareStatus.Text=problem;return;}
         int parallel=backend is null?(int)ParallelBox.SelectedItem:overlap?2:1;
         var totalThreads=(ThreadsBox.SelectedItem as ThreadChoice)?.Count;
+        if(SmartAutoOptIn.Enabled&&backend is null&&!acceleratedVerification)
+        {
+            try
+            {
+                var advice=SmartAutoOptIn.Advise(tools,ready);
+                parallel=advice.Parallelism;totalThreads=advice.TotalEncoderThreads;
+                Summary.Text=T($"Smart Auto resources (advisory): {parallel} parallel, {totalThreads} encoder threads.",
+                    $"Smart Auto 자원 권고: 동시 {parallel}개, 인코더 스레드 {totalThreads}개.");
+            }
+            catch(Exception ex) when(ex is ArgumentException or InvalidOperationException)
+            {
+                Summary.Text=ex.Message;
+                return;
+            }
+        }
         int? effectiveThreads;
         try{effectiveThreads=ThreadBudget.PerJob(totalThreads,parallel);}catch(ArgumentException ex){Summary.Text=ex.Message;return;}
         using var cts=new CancellationTokenSource();current=cts;
