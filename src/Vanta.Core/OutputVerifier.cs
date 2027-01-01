@@ -23,6 +23,12 @@ internal static class OutputVerifier
         Timeline.Validate(details.Timing,actualDetails.Timing,source.Fps);
         if(actual.AudioTracks!=source.AudioTracks || Math.Abs(actual.Seconds-source.Seconds)>0.25) throw new InvalidDataException("Output stream count or duration mismatch");
         var outputProbe=Lap();
+        if(policy.Tier==VerificationTier.Fast)
+        {
+            VerifyPhase(VerificationPhase.Timeline);
+            var fast=await FastVerification.VerifyAsync(ffmpeg,ffprobe,input,temp,source.AudioTracks,policy.ExtendedAudio,actual.Seconds,ct);
+            return new(outputProbe,fast.Timeline,fast.AudioHash,fast.Decode,null,null);
+        }
         TimeSpan timeline,decode,audioHash=TimeSpan.Zero;
         TimeSpan? overlap=null;
         int? audioPending=null;
