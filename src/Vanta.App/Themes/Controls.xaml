@@ -2,7 +2,7 @@
   <!-- One template for every button variant. State is shown by opacity and a keyboard focus ring. -->
   <ControlTemplate x:Key="VantaButtonTemplate" TargetType="Button">
     <Grid>
-      <Border x:Name="Focus" Visibility="Collapsed" CornerRadius="10" BorderBrush="{StaticResource Focus}" BorderThickness="2" Margin="-3"/>
+      <Border x:Name="Focus" Visibility="Collapsed" CornerRadius="10" BorderBrush="{DynamicResource Focus}" BorderThickness="2" Margin="-3"/>
       <Border x:Name="Bd" CornerRadius="8" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
               BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}" SnapsToDevicePixels="True">
         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True"/>
@@ -17,37 +17,37 @@
   </ControlTemplate>
   <!-- Implicit default is the Secondary variant: white surface with a strong border. -->
   <Style TargetType="Button">
-    <Setter Property="Template" Value="{StaticResource VantaButtonTemplate}"/>
-    <Setter Property="Background" Value="{StaticResource SurfaceElevated}"/>
-    <Setter Property="BorderBrush" Value="{StaticResource BorderStrong}"/>
+    <Setter Property="Template" Value="{DynamicResource VantaButtonTemplate}"/>
+    <Setter Property="Background" Value="{DynamicResource SurfaceElevated}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource BorderStrong}"/>
     <Setter Property="BorderThickness" Value="1"/>
-    <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
+    <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
     <Setter Property="Padding" Value="14,8"/>
     <Setter Property="MinHeight" Value="36"/>
     <Setter Property="Margin" Value="0,0,8,0"/>
     <Setter Property="Cursor" Value="Hand"/>
     <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
   </Style>
-  <Style x:Key="PrimaryButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-    <Setter Property="Background" Value="{StaticResource ActionTeal}"/>
-    <Setter Property="BorderBrush" Value="{StaticResource ActionTeal}"/>
-    <Setter Property="Foreground" Value="{StaticResource SurfaceElevated}"/>
+  <Style x:Key="PrimaryButton" TargetType="Button" BasedOn="{DynamicResource {x:Type Button}}">
+    <Setter Property="Background" Value="{DynamicResource ActionTeal}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource ActionTeal}"/>
+    <Setter Property="Foreground" Value="{DynamicResource SurfaceElevated}"/>
     <Setter Property="FontWeight" Value="SemiBold"/>
   </Style>
-  <Style x:Key="GhostButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+  <Style x:Key="GhostButton" TargetType="Button" BasedOn="{DynamicResource {x:Type Button}}">
     <Setter Property="Background" Value="Transparent"/>
     <Setter Property="BorderBrush" Value="Transparent"/>
-    <Setter Property="Foreground" Value="{StaticResource ActionTeal}"/>
+    <Setter Property="Foreground" Value="{DynamicResource ActionTeal}"/>
   </Style>
-  <Style x:Key="DangerButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-    <Setter Property="Background" Value="{StaticResource DangerRed}"/>
-    <Setter Property="BorderBrush" Value="{StaticResource DangerRed}"/>
-    <Setter Property="Foreground" Value="{StaticResource SurfaceElevated}"/>
+  <Style x:Key="DangerButton" TargetType="Button" BasedOn="{DynamicResource {x:Type Button}}">
+    <Setter Property="Background" Value="{DynamicResource DangerRed}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource DangerRed}"/>
+    <Setter Property="Foreground" Value="{DynamicResource SurfaceElevated}"/>
   </Style>
   <Style TargetType="ProgressBar">
     <Setter Property="Height" Value="8"/>
-    <Setter Property="Background" Value="{StaticResource ProgressTrack}"/>
+    <Setter Property="Background" Value="{DynamicResource ProgressTrack}"/>
     <Setter Property="BorderThickness" Value="0"/>
-    <Setter Property="Foreground" Value="{StaticResource Focus}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Focus}"/>
   </Style>
 </ResourceDictionary>
