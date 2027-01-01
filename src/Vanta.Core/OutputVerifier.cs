@@ -74,7 +74,8 @@ internal static class OutputVerifier
             if(source.AudioTracks>0&&!policy.FusedAudio)
             {
                 VerifyPhase(VerificationPhase.AudioIdentity);
-                await ValidateAudioAsync(ffmpeg,input,temp,ct,policy.ParallelAudioHash);
+                // Same result as serial hashing; the two copy-hash reads are independent.
+                await ValidateAudioAsync(ffmpeg,input,temp,ct,parallel:true);
                 audioHash=Lap();
             }
             VerifyPhase(VerificationPhase.FullDecode);
