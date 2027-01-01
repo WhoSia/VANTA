@@ -134,6 +134,27 @@ if(args.Length==3&&args[0]=="--preset-frontier")
     await PresetFrontierScreen.RunAsync(args[1],args[2],frontierTimeout.Token);
     return;
 }
+if(args.Length==3&&args[0]=="--fast-verify-screen")
+{
+    using var fastTimeout=new CancellationTokenSource(TimeSpan.FromMinutes(20));
+    string fastRoot=Path.GetFullPath("fast-verify-"+Guid.NewGuid().ToString("N"));
+    Directory.CreateDirectory(fastRoot);
+    await FastVerificationScreen.RunAsync(args[1],args[2],fastRoot,fastTimeout.Token);
+    return;
+}
+if(args.Length==7&&args[0]=="--verify-bench")
+{
+    using var benchTimeout=new CancellationTokenSource(TimeSpan.FromMinutes(60));
+    await FastVerificationBench.TimeAsync(args[1],args[2],args[3],args[4],Enum.Parse<VerificationTier>(args[5],true),int.Parse(args[6]),benchTimeout.Token);
+    return;
+}
+if(args.Length==8&&args[0]=="--verify-inject")
+{
+    using var injectTimeout=new CancellationTokenSource(TimeSpan.FromMinutes(60));
+    Directory.CreateDirectory(args[7]);
+    await FastVerificationBench.InjectAsync(args[1],args[2],args[3],args[4],int.Parse(args[5]),int.Parse(args[6]),args[7],injectTimeout.Token);
+    return;
+}
 if(args.Length==2&&args[0]=="--acceleration-cohort")
 {
     using var cohortTimeout=new CancellationTokenSource(TimeSpan.FromMinutes(24));
