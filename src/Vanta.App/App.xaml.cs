@@ -7,6 +7,7 @@ public partial class App:Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        SmartAutoOptIn.Enabled=e.Args.Contains(SmartAutoOptIn.Flag);
         if(e.Args.Length==1&&e.Args[0]=="--check-dependencies")
         {
             // No window, no preferences, no installation or network activity.
