@@ -1,0 +1,53 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- One template for every button variant. State is shown by opacity and a keyboard focus ring. -->
+  <ControlTemplate x:Key="VantaButtonTemplate" TargetType="Button">
+    <Grid>
+      <Border x:Name="Focus" Visibility="Collapsed" CornerRadius="10" BorderBrush="{StaticResource Focus}" BorderThickness="2" Margin="-3"/>
+      <Border x:Name="Bd" CornerRadius="8" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+              BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}" SnapsToDevicePixels="True">
+        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True"/>
+      </Border>
+    </Grid>
+    <ControlTemplate.Triggers>
+      <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Opacity" Value="0.9"/></Trigger>
+      <Trigger Property="IsPressed" Value="True"><Setter TargetName="Bd" Property="Opacity" Value="0.78"/></Trigger>
+      <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Focus" Property="Visibility" Value="Visible"/></Trigger>
+      <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Bd" Property="Opacity" Value="0.42"/></Trigger>
+    </ControlTemplate.Triggers>
+  </ControlTemplate>
+  <!-- Implicit default is the Secondary variant: white surface with a strong border. -->
+  <Style TargetType="Button">
+    <Setter Property="Template" Value="{StaticResource VantaButtonTemplate}"/>
+    <Setter Property="Background" Value="{StaticResource SurfaceElevated}"/>
+    <Setter Property="BorderBrush" Value="{StaticResource BorderStrong}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
+    <Setter Property="Padding" Value="14,8"/>
+    <Setter Property="MinHeight" Value="36"/>
+    <Setter Property="Margin" Value="0,0,8,0"/>
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+  </Style>
+  <Style x:Key="PrimaryButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+    <Setter Property="Background" Value="{StaticResource ActionTeal}"/>
+    <Setter Property="BorderBrush" Value="{StaticResource ActionTeal}"/>
+    <Setter Property="Foreground" Value="{StaticResource SurfaceElevated}"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+  </Style>
+  <Style x:Key="GhostButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="BorderBrush" Value="Transparent"/>
+    <Setter Property="Foreground" Value="{StaticResource ActionTeal}"/>
+  </Style>
+  <Style x:Key="DangerButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+    <Setter Property="Background" Value="{StaticResource DangerRed}"/>
+    <Setter Property="BorderBrush" Value="{StaticResource DangerRed}"/>
+    <Setter Property="Foreground" Value="{StaticResource SurfaceElevated}"/>
+  </Style>
+  <Style TargetType="ProgressBar">
+    <Setter Property="Height" Value="8"/>
+    <Setter Property="Background" Value="{StaticResource ProgressTrack}"/>
+    <Setter Property="BorderThickness" Value="0"/>
+    <Setter Property="Foreground" Value="{StaticResource Focus}"/>
+  </Style>
+</ResourceDictionary>
