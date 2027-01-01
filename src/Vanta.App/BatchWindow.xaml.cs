@@ -23,6 +23,15 @@ public partial class BatchWindow:Window
     private int activeParallel;
     private bool activeHardware;
     private bool activeAcceleratedVerification;
+    // Intake may append beside an active run. It owns only this flag and its own token,
+    // so cancel, close and run state keep their meaning.
+    private bool intakeActive;
+    private CancellationTokenSource? intakeCts;
+    private bool RunActive => activeRun is not null;
+    private bool ExclusiveBusy => intakeActive || (current is not null && activeRun is null);
+    private bool InActiveRun(BatchWorkspaceRow row) => activeRun?.Contains(row) == true;
+    private bool RowFree(BatchWorkspaceRow row) =>
+        BatchQueueRules.CanMutateRow(row.State, InActiveRun(row), ExclusiveBusy);
     private int? activeThreads;
     private string activeToolKey="";
     private string? destinationDirectory;
@@ -116,22 +125,23 @@ public partial class BatchWindow:Window
     }
     private async void OnAdd(object sender,RoutedEventArgs e)
     {
-        if(current is not null){Summary.Text=T("Finish or cancel the current task before adding videos.","현재 작업이 끝나거나 취소된 후에 영상을 추가하세요.");return;}
+        if(!BatchQueueRules.CanAddWhileRunning(intakeActive,ExclusiveBusy)){Summary.Text=T("Wait for the current analysis or intake to finish before adding videos.","현재 분석 또는 추가 작업이 끝난 후에 영상을 추가하세요.");return;}
         var d=new OpenFileDialog{Multiselect=true,Filter="Video files|*.mp4;*.mkv;*.mov;*.webm;*.avi|All files|*.*"};
         if(d.ShowDialog()==true)await AddAsync(d.FileNames);
     }
     private async void OnDrop(object sender,DragEventArgs e)
     {
         if(e.Data.GetData(DataFormats.FileDrop) is not string[] paths)return;
-        if(current is not null){Summary.Text=T("Finish or cancel the current task before adding videos.","현재 작업이 끝나거나 취소된 후에 영상을 추가하세요.");return;}
+        if(!BatchQueueRules.CanAddWhileRunning(intakeActive,ExclusiveBusy)){Summary.Text=T("Wait for the current analysis or intake to finish before adding videos.","현재 분석 또는 추가 작업이 끝난 후에 영상을 추가하세요.");return;}
         await AddAsync(paths);
     }
     private void OnClosing(object? sender,CancelEventArgs e)
     {
-        if(current is not null||AutoGpuPending)
+        if(current is not null||intakeActive||AutoGpuPending)
         {
             e.Cancel=true;closeAfterCleanup=true;
             RequestCancellation();
+            intakeCts?.Cancel();
             gpuCancellation?.Cancel();
             Summary.Text=T("Canceling. The window closes after cleanup completes.","취소 중입니다. 정리가 끝나면 창이 자동으로 닫힙니다.");
         }
@@ -139,7 +149,7 @@ public partial class BatchWindow:Window
     // A close request during a job cancels it and closes once cleanup has finished.
     private void CloseAfterCleanup()
     {
-        if(!closeAfterCleanup||current is not null||AutoGpuPending)return;
+        if(!closeAfterCleanup||current is not null||intakeActive||AutoGpuPending)return;
         closeAfterCleanup=false;
         Close();
     }
@@ -615,13 +625,17 @@ public partial class BatchWindow:Window
 
     internal async Task AddAsync(string[] paths)
     {
-        if(current is not null)return;
+        if(!BatchQueueRules.CanAddWhileRunning(intakeActive,ExclusiveBusy))return;
         int rejected=0;
-        using var cts=new CancellationTokenSource();current=cts;SetBusy(true);
+        using var cts=new CancellationTokenSource();intakeCts=cts;intakeActive=true;SetBusy(true);
         try
         {
-            await StopAutoGpuAsync();cts.Token.ThrowIfCancellationRequested();
-            tools=await Toolchain.DiscoverAsync(cts.Token);
+            // A run already owns the toolchain; rediscover only when the queue is idle.
+            if(!RunActive)
+            {
+                await StopAutoGpuAsync();cts.Token.ThrowIfCancellationRequested();
+                tools=await Toolchain.DiscoverAsync(cts.Token);
+            }
             // Intake owns the queue until finally releases current; all other
             // mutations are disabled. Reuse one membership index for this pass.
             var knownPaths = rows.Select(row => row.Input).ToHashSet(StringComparer.OrdinalIgnoreCase);
@@ -649,7 +663,7 @@ public partial class BatchWindow:Window
         catch(Exception ex){MessageBox.Show(this,ex.Message,"VANTA");}
         finally
         {
-            current=null;
+            intakeActive=false;intakeCts=null;
             Replan();
             if(Queue.SelectedItem is null)
                 Queue.SelectedItem=rows.FirstOrDefault(r=>r.State=="Ready")??rows.FirstOrDefault();
@@ -657,7 +671,7 @@ public partial class BatchWindow:Window
             CloseAfterCleanup();
         }
         if(rejected>0)Summary.Text=T($"{rejected} path(s) could not be read and were skipped. | ",$"{rejected}개 항목은 경로를 읽을 수 없어 제외했습니다. | ")+Summary.Text;
-        if(!cts.IsCancellationRequested&&tools is Toolchain resolved&&rows.Any(r=>r.State=="Ready"))BeginAutoGpu(resolved);
+        if(!cts.IsCancellationRequested&&tools is Toolchain resolved&&!RunActive&&rows.Any(r=>r.State=="Ready"))BeginAutoGpu(resolved);
     }
     private void RefreshCancelAction()
     {
