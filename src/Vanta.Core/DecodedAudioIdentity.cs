@@ -18,7 +18,9 @@ internal static class DecodedAudioIdentity
         for(int i=0;i<tracks;i++)
         {
             ct.ThrowIfCancellationRequested();
-            string a=await Read(source,i),b=await Read(output,i);
+            // Source and output decodes are independent; run both, then compare.
+            var pair=await Task.WhenAll(Read(source,i),Read(output,i));
+            string a=pair[0],b=pair[1];
             if(a!=b)throw new InvalidDataException($"Decoded audio samples changed: track {i+1}");
         }
     }
