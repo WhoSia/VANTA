@@ -25,4 +25,4 @@ Read this file and docs/ENGINEERING_STANDARD.md before changing source. Read doc
 - Read lean, preserve essence: load JSON/TOC/targeted diffs before full files; never trim hard constraints, exact numbers, or user prohibitions to save tokens.
 
 ## Cross-agent harness pointer
-- Shared workflow rules live in `WhoSia/dispatch-hub` (`AGENTS.md`, `rules/HARNESS_INDEX.json`; agent-agnostic harness pack, `pickle_only: false`, reference `dispatch-hub@84d60f3`). Read only the rule slice the task needs. They do not override this repository's contract: the exact source revision, tests and docs here stay authoritative for VANTA.
+- Shared workflow rules live in `WhoSia/dispatch-hub` (`AGENTS.md`, `rules/HARNESS_INDEX.json`; agent-agnostic harness pack, `pickle_only: false`, reference `dispatch-hub@41414a5`). Read only the rule slice the task needs. They do not override this repository's contract: the exact source revision, tests and docs here stay authoritative for VANTA.
