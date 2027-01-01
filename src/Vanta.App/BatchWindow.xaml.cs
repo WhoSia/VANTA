@@ -153,12 +153,12 @@ public partial class BatchWindow:Window
         closeAfterCleanup=false;
         Close();
     }
-    private void OnClear(object sender,RoutedEventArgs e){if(current is null){rows.Clear();UpdateSummary();}}
+    private void OnClear(object sender,RoutedEventArgs e){if(!ExclusiveBusy&&!RunActive){rows.Clear();UpdateSummary();}}
     private void OnClearCompleted(object sender, RoutedEventArgs e)
     {
-        if (current is not null)
+        if (ExclusiveBusy)
             return;
-        var completed = rows.Where(row => row.State == "Complete").ToArray();
+        var completed = rows.Where(row => BatchQueueRules.CanClearCompleted(row.State, InActiveRun(row), ExclusiveBusy)).ToArray();
         foreach (var row in completed)
             rows.Remove(row);
         if (Queue.SelectedItem is null)
@@ -166,7 +166,7 @@ public partial class BatchWindow:Window
         UpdateSummary();
     }
 
-    private void OnRemove(object sender,RoutedEventArgs e){if(current is null&&Queue.SelectedItem is BatchWorkspaceRow r){rows.Remove(r);UpdateSummary();}}
+    private void OnRemove(object sender,RoutedEventArgs e){if(Queue.SelectedItem is BatchWorkspaceRow r&&RowFree(r)){rows.Remove(r);UpdateSummary();}}
     private void OnFolder(object sender,RoutedEventArgs e)
     {
         if(current is not null)return;
@@ -181,7 +181,7 @@ public partial class BatchWindow:Window
     }
     private void OnEditPlan(object sender,RoutedEventArgs e)
     {
-        if(current is not null||tools is null||Queue.SelectedItem is not BatchWorkspaceRow r||r.Media is null||!BatchRecovery.CanEdit(r.State,true))
+        if(tools is null||Queue.SelectedItem is not BatchWorkspaceRow r||!RowFree(r)||r.Media is null||!BatchRecovery.CanEdit(r.State,true))
         {Summary.Text=T("Select an analyzed, unfinished video. Editing prepares it for the next run.","분석이 끝난 미완료 영상을 선택하세요. 수정한 설정은 다음 작업에 적용됩니다.");return;}
         try
         {
@@ -198,7 +198,7 @@ public partial class BatchWindow:Window
     }
     private void OnResetPlan(object sender,RoutedEventArgs e)
     {
-        if(current is not null||Queue.SelectedItem is not BatchWorkspaceRow r||!BatchRecovery.CanEdit(r.State,r.Media is not null))
+        if(Queue.SelectedItem is not BatchWorkspaceRow r||!RowFree(r)||!BatchRecovery.CanEdit(r.State,r.Media is not null))
         {Summary.Text=T("Select an analyzed, unfinished video. Reset prepares it for the next run.","분석이 끝난 미완료 영상을 선택하세요. 초기화한 설정은 다음 작업에 적용됩니다.");return;}
         r.ManualPlan=null;r.State="Analyzing";Replan();
     }
@@ -428,8 +428,12 @@ public partial class BatchWindow:Window
     }
     private void SetBusy(bool busy)
     {
-        AddButton.IsEnabled=ClearButton.IsEnabled=RemoveButton.IsEnabled=ProfileBox.IsEnabled=SharedPresetBox.IsEnabled=ParallelBox.IsEnabled=ThreadsBox.IsEnabled=RecommendationBox.IsEnabled=!busy;
-        FolderButton.IsEnabled=SourceFolderButton.IsEnabled=RetryButton.IsEnabled=EditPlanButton.IsEnabled=ResetPlanButton.IsEnabled=SaveDefaultsButton.IsEnabled=ResetDefaultsButton.IsEnabled=!busy;
+        // Run and intake state decide the locks. Waiting rows keep their own controls
+        // (see UpdateSelection); global settings stay locked for the whole run.
+        bool settingsLocked=!BatchQueueRules.CanEditGlobalSettings(RunActive,ExclusiveBusy);
+        AddButton.IsEnabled=BatchQueueRules.CanAddWhileRunning(intakeActive,ExclusiveBusy);
+        ClearButton.IsEnabled=ProfileBox.IsEnabled=SharedPresetBox.IsEnabled=ParallelBox.IsEnabled=ThreadsBox.IsEnabled=RecommendationBox.IsEnabled=!settingsLocked;
+        FolderButton.IsEnabled=SourceFolderButton.IsEnabled=SaveDefaultsButton.IsEnabled=ResetDefaultsButton.IsEnabled=!settingsLocked;
         UpdateSummary();
     }
     private void OnQueueSelection(object sender,System.Windows.Controls.SelectionChangedEventArgs e)
@@ -441,7 +445,7 @@ public partial class BatchWindow:Window
     private void OnQueueDown(object sender,RoutedEventArgs e)=>MoveReady(1);
     private void MoveReady(int direction)
     {
-        if(current is not null||Queue.SelectedItem is not BatchWorkspaceRow row||row.State!="Ready")return;
+        if(Queue.SelectedItem is not BatchWorkspaceRow row||row.State!="Ready"||!RowFree(row))return;
         var ready=rows.Where(r=>r.State=="Ready").ToArray();
         int index=Array.IndexOf(ready,row),target=direction==-2?0:index+direction;
         if(index<0||target<0||target>=ready.Length||target==index)return;
@@ -453,9 +457,12 @@ public partial class BatchWindow:Window
     private void UpdateSelection()
     {
         var row=Queue.SelectedItem as BatchWorkspaceRow;
-        bool idle=current is null;
+        bool idle=!ExclusiveBusy&&!RunActive;
+        bool rowFree=row is not null&&RowFree(row);
+        EmptyDropZone.Visibility=rows.Count==0?Visibility.Visible:Visibility.Collapsed;
+        EmptyDropText.Text=T("Drop video files here, or use Add videos.","여기에 영상 파일을 끌어다 놓거나 '영상 추가'를 누르세요.");
         RefreshCancelAction();
-        ClearCompletedButton.IsEnabled = idle && rows.Any(row => row.State == "Complete");
+        ClearCompletedButton.IsEnabled=!ExclusiveBusy&&rows.Any(r=>BatchQueueRules.CanClearCompleted(r.State,InActiveRun(r),ExclusiveBusy));
         RetryAllButton.IsEnabled = idle && tools is not null && rows.Any(CanPrepareRetry);
         RefreshHardwareControls(idle);
         bool canFast=idle&&tools is not null&&rows.Any(r=>r.Media is not null&&(r.State is "Ready" or "Skipped"));
@@ -471,14 +478,14 @@ public partial class BatchWindow:Window
         StandardCpuButton.Visibility=primaryWorkspace?Visibility.Visible:Visibility.Collapsed;
         StandardCpuButton.IsEnabled=primaryWorkspace&&BatchVerificationPreviewButton.IsEnabled;
         RefreshPrimaryAction(readyCount);
-        QueueFirstButton.IsEnabled=QueueUpButton.IsEnabled=idle&&readyIndex>0;
-        QueueDownButton.IsEnabled=idle&&readyIndex>=0&&readyIndex<readyCount-1;
+        QueueFirstButton.IsEnabled=QueueUpButton.IsEnabled=rowFree&&readyIndex>0;
+        QueueDownButton.IsEnabled=rowFree&&readyIndex>=0&&readyIndex<readyCount-1;
         RefreshSelectedDetails(row);
-        EditPlanButton.IsEnabled=idle&&tools is not null&&row is not null&&BatchRecovery.CanEdit(row.State,row.Media is not null);
+        EditPlanButton.IsEnabled=rowFree&&tools is not null&&BatchRecovery.CanEdit(row!.State,row.Media is not null);
         ResetPlanButton.IsEnabled=EditPlanButton.IsEnabled&&row?.ManualPlan is not null;
         RetryButton.IsEnabled=idle&&tools is not null&&row is not null&&CanPrepareRetry(row);
         ReanalyzeButton.IsEnabled = idle && row is not null && CanReanalyze(row);
-        RemoveButton.IsEnabled=idle&&row is not null;
+        RemoveButton.IsEnabled=rowFree;
         PlayResultButton.IsEnabled=OpenResultButton.IsEnabled=row is not null&&row.State=="Complete"&&System.IO.File.Exists(row.Output);
         CopyButton.IsEnabled=row is not null;
         CancelSelectedButton.IsEnabled=current is not null&&!current.IsCancellationRequested&&row is not null&&activeRun?.Contains(row)==true&&row.JobCancellation is {IsCancellationRequested:false}&&!JobPhaseRules.IsSettled(row.Phase);
@@ -711,7 +718,7 @@ public partial class BatchWindow:Window
     private WorkspaceRoute PrimaryRoute(int readyCount)=>WorkspaceRoute.Select(primaryWorkspace,GuidedBackend(),readyCount);
     private void RefreshPrimaryAction(int readyCount)
     {
-        StartButton.IsEnabled=current is null&&tools is not null&&readyCount>0;
+        StartButton.IsEnabled=!RunActive&&!ExclusiveBusy&&tools is not null&&readyCount>0;
         if(StartButton.IsEnabled)
         {
             try{_=ThreadBudget.PerJob((ThreadsBox.SelectedItem as ThreadChoice)?.Count,(int)ParallelBox.SelectedItem);}
@@ -719,7 +726,7 @@ public partial class BatchWindow:Window
         }
         var route=PrimaryRoute(readyCount);
         displayedSelection = new WorkspaceStartSelection(route, readyCount);
-        StartButton.Content=current is not null?T("Processing…","작업 중…"):!primaryWorkspace
+        StartButton.Content=RunActive||ExclusiveBusy?T("Processing…","작업 중…"):!primaryWorkspace
             ?readyCount>0?T($"Start CPU compression · {readyCount} video(s)",$"CPU로 영상 {readyCount}개 압축 시작"):T("Start CPU batch compression","CPU 일괄 압축 시작")
             :readyCount==0?T("Add videos to start","영상을 추가하세요")
             :route.Backend is string backend?T($"{UiLanguage.DeviceName(backend)} + combined verification · {readyCount}",$"{UiLanguage.DeviceName(backend)} + 통합 검증 · {readyCount}개")
@@ -730,7 +737,7 @@ public partial class BatchWindow:Window
     }
     internal Task StartPrimaryAsync()
     {
-        if(!StartButton.IsEnabled||current is not null)return Task.CompletedTask;
+        if(!StartButton.IsEnabled||RunActive||ExclusiveBusy)return Task.CompletedTask;
         int readyCount = rows.Count(r => r.State == "Ready");
         var route = PrimaryRoute(readyCount);
         if (displayedSelection != new WorkspaceStartSelection(route, readyCount))
@@ -758,7 +765,7 @@ public partial class BatchWindow:Window
     internal async Task StartAsync(string? backend=null,bool resident=false,bool fast=false,bool overlap=false,bool autoResident=false,bool acceleratedVerification=false)
     {
         if(acceleratedVerification&&backend is null&&(resident||fast||overlap||autoResident))throw new ArgumentException("CPU verification preview cannot use device options.");
-        if(current is not null||tools is null)return;
+        if(current is not null||intakeActive||tools is null)return;
         // A destination that vanished after planning is refused here, before any
         // job is admitted, instead of failing every row at publication time.
         if(destinationDirectory is string destination&&!System.IO.Directory.Exists(destination))
