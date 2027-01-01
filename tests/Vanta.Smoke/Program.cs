@@ -461,5 +461,11 @@ Console.WriteLine("Smart Auto orchestrator checks passed.");
     Check(unknownTier,"Unknown quick tier is refused");
     Check(QuickStart.Resolve(clip,"Balanced",[])is null,"No codec means no quick plan");
 }
+// Dynamic queue: intake may append during a run only when no other intake or analysis is active.
+Check(BatchQueueRules.CanAddWhileRunning(false,false)&&!BatchQueueRules.CanAddWhileRunning(true,false)&&!BatchQueueRules.CanAddWhileRunning(false,true),"Intake during a run excludes a second intake or analysis");
+// Waiting rows reorder, remove and retry freely; rows owned by the active run stay locked.
+Check(BatchQueueRules.CanMutateRow("Ready",false,false)&&BatchQueueRules.CanMutateRow("Failed",false,false)&&!BatchQueueRules.CanMutateRow("Ready",true,false)&&!BatchQueueRules.CanMutateRow("Encoding",false,false)&&!BatchQueueRules.CanMutateRow("Ready",false,true),"Waiting rows are editable; active-run rows are locked");
+Check(BatchQueueRules.CanEditGlobalSettings(false,false)&&!BatchQueueRules.CanEditGlobalSettings(true,false)&&!BatchQueueRules.CanEditGlobalSettings(false,true),"Global settings lock while running or analyzing");
+Check(BatchQueueRules.CanClearCompleted("Complete",false,false)&&!BatchQueueRules.CanClearCompleted("Complete",true,false)&&!BatchQueueRules.CanClearCompleted("Ready",false,false),"Completed rows of the active run are kept until the run settles");
 Console.WriteLine("Smoke checks passed");
 sealed class ImmediateProgress(Action<EncodeProgress> report):IProgress<EncodeProgress>{public void Report(EncodeProgress value)=>report(value);}
