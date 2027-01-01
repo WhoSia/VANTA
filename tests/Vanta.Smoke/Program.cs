@@ -366,5 +366,63 @@ try
 }
 finally{Directory.Delete(probeRoot,true);}
 Console.WriteLine("Probe cache checks passed.");
+
+// Smart Auto: orchestrator
+var hostStamp=new SourceStamp(500_000_000,new DateTime(2027,1,1,0,0,0,DateTimeKind.Utc),DateTime.UnixEpoch);
+var hostMedia=new MediaInfo(500_000_000,600,1920,1080,30,"h264",1,128000,600,null,6_220_800);
+var hostContext=new SmartAutoContext(8,32*Gib,new[]{"libx264","libx265"});
+var hostPath=Path.Combine(Path.GetTempPath(),"vanta-smart-auto-host.mp4");
+var hostJob=new SmartAutoJobInput(hostPath,hostMedia,hostStamp);
+var hostTierPlan=BatchPlanSelection.Resolve(hostMedia,hostContext.AvailableCodecs,"Balanced",null,null);
+var hostPlan=SmartAutoOrchestrator.PlanJob(hostContext,hostJob,5);
+Check(hostPlan.Resources.ParallelJobs==2&&hostPlan.Resources.EncoderThreadsPerJob==4&&hostPlan.Probe==SmartAutoProbeOutcome.Required&&hostPlan.Plan==hostTierPlan&&hostPlan.RateBasis==SmartAutoRateBasis.PlannerPlan&&hostPlan.EncoderThreads==4&&hostPlan.ProbeWindowStarts.SequenceEqual(new[]{60.0,270.0,480.0}),"Smart Auto requires a probe and keeps the tier plan");
+Check(!hostPlan.Key.Contains("vanta-smart-auto-host")&&hostPlan.Key==ProbeCache.KeyFor(hostPath,hostStamp),"Smart Auto key is the hashed stamp key");
+var hostCache=new ProbeCache();
+var measuredPlan=SmartAutoOrchestrator.PlanJob(hostContext,hostJob with{ProbeWindowBitsPerSecond=new[]{3.0e6,3.1e6,3.05e6}},5,hostCache);
+Check(measuredPlan.Probe==SmartAutoProbeOutcome.Measured&&measuredPlan.Reliable&&measuredPlan.RateBasis==SmartAutoRateBasis.ProbeMedian&&measuredPlan.Plan!.VideoBitsPerSecond==3_050_000&&measuredPlan.Plan.Height==hostTierPlan!.Height&&hostCache.Count==1,"Reliable probe median replaces the tier bitrate");
+PlanRules.Validate(measuredPlan.Plan!,hostMedia);Check(measuredPlan.Plan!.Savings(hostMedia)>0,"Probed plan stays valid");
+var cachedPlan=SmartAutoOrchestrator.PlanJob(hostContext,hostJob,5,hostCache);
+Check(cachedPlan.Probe==SmartAutoProbeOutcome.Cached&&cachedPlan.FromCache&&cachedPlan.Plan==measuredPlan.Plan&&cachedPlan.Reliable,"Stamped cache removes the duplicate probe in a retry");
+var restampedPlan=SmartAutoOrchestrator.PlanJob(hostContext,hostJob with{Stamp=hostStamp with{LastWriteUtc=hostStamp.LastWriteUtc.AddMinutes(1)}},5,hostCache);
+Check(restampedPlan.Probe==SmartAutoProbeOutcome.Required&&!restampedPlan.FromCache&&restampedPlan.Plan==hostTierPlan,"Changed source invalidates the cached probe");
+var mixedCache=new ProbeCache();
+var mixedPlan=SmartAutoOrchestrator.PlanJob(hostContext,hostJob with{ProbeWindowBitsPerSecond=new[]{6.0e6,5.8e6,11.9e6}},5,mixedCache);
+Check(mixedPlan.Probe==SmartAutoProbeOutcome.Measured&&!mixedPlan.Reliable&&mixedPlan.RateBasis==SmartAutoRateBasis.PlannerPlan&&mixedPlan.Plan==hostTierPlan&&mixedPlan.Estimate!.SpreadRatio>ThreePointProbe.MaxReliableSpread,"Spread above the limit falls back to the planner plan");
+var mixedCached=SmartAutoOrchestrator.PlanJob(hostContext,hostJob,5,mixedCache);
+Check(mixedCached.Probe==SmartAutoProbeOutcome.Cached&&!mixedCached.Reliable&&mixedCached.Plan==hostTierPlan,"Unreliable probe result is reused without changing the fallback");
+var clipShortMedia=hostMedia with{Seconds=179.9,VideoDurationSeconds=179.9};
+var shortCache=new ProbeCache();
+var shortPlan=SmartAutoOrchestrator.PlanJob(hostContext,new(hostPath,clipShortMedia,new SourceStamp(clipShortMedia.Bytes,hostStamp.LastWriteUtc,DateTime.UnixEpoch),new[]{3.0e6,3.1e6,3.05e6}),5,shortCache);
+Check(shortPlan.Probe==SmartAutoProbeOutcome.SkippedShort&&shortPlan.ProbeWindowStarts.Count==0&&shortPlan.Plan==BatchPlanSelection.Resolve(clipShortMedia,hostContext.AvailableCodecs,"Balanced",null,null)&&shortCache.Count==0,"Short clip skips probing and keeps the planner plan");
+var leanMedia=new MediaInfo(90_000_000,600,1920,1080,30,"h264",1,128000,600,null,1_000_000);
+var leanCache=new ProbeCache();
+var leanPlan=SmartAutoOrchestrator.PlanJob(hostContext,new(hostPath,leanMedia,new SourceStamp(90_000_000,hostStamp.LastWriteUtc,DateTime.UnixEpoch),new[]{3.0e6,3.1e6,3.05e6}),5,leanCache);
+Check(leanPlan.AlreadyOptimal&&leanPlan.Probe==SmartAutoProbeOutcome.SkippedAlreadyOptimal&&leanPlan.Resources.LowSavingsWarning&&leanPlan.RateBasis==SmartAutoRateBasis.PlannerPlan&&leanPlan.Plan is not null&&leanCache.Count==0,"Already-lean source takes the shortcut and skips probing");
+var unknownFpsPlan=SmartAutoOrchestrator.PlanJob(hostContext,hostJob with{Media=hostMedia with{Fps=double.NaN}},5);
+Check(!unknownFpsPlan.AlreadyOptimal&&unknownFpsPlan.Probe==SmartAutoProbeOutcome.Required,"Unknown frame rate never triggers the already-optimal shortcut");
+var noPlan=SmartAutoOrchestrator.PlanJob(hostContext with{AvailableCodecs=Array.Empty<string>()},hostJob,5);
+Check(noPlan.Probe==SmartAutoProbeOutcome.SkippedNoPlan&&noPlan.Plan is null&&noPlan.RateBasis is null&&noPlan.Resources.ParallelJobs==2,"Unavailable codec yields no plan instead of a probe");
+var hevcContext=hostContext with{HardwareBackend="hevc_nvenc"};
+var hevcPlan=SmartAutoOrchestrator.PlanJob(hevcContext,hostJob,5);
+Check(hevcPlan.Plan!.Codec=="libx265"&&hevcPlan.EncoderThreads is null&&hevcPlan.Resources.ParallelJobs==2,"Hardware path keeps the matching codec family and automatic threads");
+Check(Rejects(()=>SmartAutoOrchestrator.PlanJob(hostContext with{HardwareBackend="h264_nvenc"},hostJob,5))&&Rejects(()=>SmartAutoOrchestrator.PlanJob(hostContext with{HardwareBackend="bogus"},hostJob,5))&&Rejects(()=>SmartAutoOrchestrator.PlanJob(hostContext with{HardwareBackend="hevc_nvenc",SharedPreset="veryfast"},hostJob,5)),"Hardware policy rejects mismatched family, unknown backend and non-medium preset");
+Check(Rejects(()=>SmartAutoOrchestrator.PlanJob(hostContext,hostJob with{Path=" "},5))&&Rejects(()=>SmartAutoOrchestrator.PlanJob(hostContext,hostJob with{Stamp=hostStamp with{Bytes=1}},5))&&Rejects(()=>SmartAutoOrchestrator.PlanJob(hostContext with{Tier="Turbo"},hostJob,5))&&Rejects(()=>SmartAutoOrchestrator.PlanJob(hostContext with{SharedPreset="ultrafast"},hostJob,5))&&Rejects(()=>SmartAutoOrchestrator.PlanJob(hostContext with{PreferredCodec="libvpx"},hostJob,5))&&Rejects(()=>SmartAutoOrchestrator.PlanJob(hostContext with{ProbeVersion=99},hostJob,5)),"Smart Auto rejects invalid requests at the boundary");
+Check(Rejects(()=>SmartAutoOrchestrator.PlanJob(hostContext,hostJob with{ProbeWindowBitsPerSecond=new[]{1.0,2.0}},5))&&Rejects(()=>SmartAutoOrchestrator.PlanJob(hostContext,hostJob with{ProbeWindowBitsPerSecond=new[]{1.0,0.0,2.0}},5))&&Rejects(()=>SmartAutoOrchestrator.PlanJob(hostContext,hostJob,0)),"Smart Auto rejects malformed probe windows and zero pending jobs");
+Check(SmartAutoOrchestrator.PlanJob(hostContext,hostJob with{ProbeWindowBitsPerSecond=new[]{100.0,101.0,102.0}},5) is {Reliable:true} lowClamp&&lowClamp.Plan!.VideoBitsPerSecond==PlanRules.MinimumVideoRate&&SmartAutoOrchestrator.PlanJob(hostContext,hostJob with{ProbeWindowBitsPerSecond=new[]{5e9,5.1e9,5.2e9}},5).Plan!.VideoBitsPerSecond==PlanRules.MaximumVideoRate,"Probe bitrate clamps to the supported range");
+var calibratedPlan=SmartAutoOrchestrator.PlanJob(hostContext with{AvailableMemoryBytes=2*Gib,MemoryModel=new MemoryModel(81L*1024*1024,400,50)},hostJob,5);
+Check(calibratedPlan.Resources.ParallelJobs==1&&calibratedPlan.Resources.EncoderThreadsPerJob==7&&calibratedPlan.Resources.Reason==SmartResourceReason.MemoryLimitedThreads&&calibratedPlan.EncoderThreads==7,"Calibrated memory model is injected into admission");
+var batchCache=new ProbeCache();
+var otherPath=Path.Combine(Path.GetTempPath(),"vanta-smart-batch-other.mp4");
+var hostBatch=SmartAutoOrchestrator.PlanBatch(new(hostContext,[hostJob with{ProbeWindowBitsPerSecond=new[]{3.0e6,3.1e6,3.05e6}},hostJob,new(otherPath,hostMedia,hostStamp)],batchCache));
+Check(hostBatch.Parallelism==2&&hostBatch.TotalEncoderThreads==8&&ThreadBudget.PerJob(hostBatch.TotalEncoderThreads!.Value,hostBatch.Parallelism)==4&&hostBatch.HardwareBackend is null,"Batch carries parallelism and a shared thread budget");
+Check(hostBatch.Jobs[0].Probe==SmartAutoProbeOutcome.Measured&&hostBatch.Jobs[1].Probe==SmartAutoProbeOutcome.Cached&&hostBatch.Jobs[2].Probe==SmartAutoProbeOutcome.Required,"Batch reuses the probe only for a repeated source");
+var limitedContext=new SmartAutoContext(8,2*Gib,new[]{"libx264","libx265"});
+var big4k=new MediaInfo(2_000_000_000,600,3840,2160,30,"h264",1,128000,600,null,24_883_200);
+var mixedBatch=SmartAutoOrchestrator.PlanBatch(new(limitedContext,[hostJob,new(otherPath,big4k,new SourceStamp(big4k.Bytes,hostStamp.LastWriteUtc,DateTime.UnixEpoch))]));
+Check(mixedBatch.Parallelism==1&&mixedBatch.Jobs[0].Resources.ParallelJobs==2&&mixedBatch.Jobs[1].Resources.ParallelJobs==1&&mixedBatch.TotalEncoderThreads==mixedBatch.Jobs.Min(j=>j.EncoderThreads)&&ThreadBudget.PerJob(mixedBatch.TotalEncoderThreads!.Value,mixedBatch.Parallelism)==mixedBatch.Jobs.Min(j=>j.EncoderThreads)!.Value,"Memory-limited job serializes the batch and keeps the smallest thread advice");
+var hardwareBatch=SmartAutoOrchestrator.PlanBatch(new(hevcContext,[hostJob],new ProbeCache()));
+Check(hardwareBatch.TotalEncoderThreads is null&&hardwareBatch.Jobs[0].EncoderThreads is null&&hardwareBatch.Parallelism==1,"Hardware batch leaves encoder threads automatic");
+Check(Rejects(()=>SmartAutoOrchestrator.PlanBatch(new(hostContext,Array.Empty<SmartAutoJobInput>()))),"Empty Smart Auto batch rejected");
+Console.WriteLine("Smart Auto orchestrator checks passed.");
 Console.WriteLine("Smoke checks passed");
 sealed class ImmediateProgress(Action<EncodeProgress> report):IProgress<EncodeProgress>{public void Report(EncodeProgress value)=>report(value);}
