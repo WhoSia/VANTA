@@ -32,6 +32,12 @@ public partial class BatchWindow:Window
     private bool InActiveRun(BatchWorkspaceRow row) => activeRun?.Contains(row) == true;
     private bool RowFree(BatchWorkspaceRow row) =>
         BatchQueueRules.CanMutateRow(row.State, InActiveRun(row), ExclusiveBusy);
+    // Saved defaults are kept whole; fields without a control here survive a save unchanged.
+    private BatchPreferences savedPrefs = new();
+    // Fast needs the ordinary route to opt in: the launch flag or the batch checkbox.
+    private VerificationTier EffectiveTier() =>
+        VerificationTierOptIn.Tier == VerificationTier.Fast || FastVerifyBox.IsChecked == true
+            ? VerificationTier.Fast : VerificationTier.Full;
     private int? activeThreads;
     private string activeToolKey="";
     private string? destinationDirectory;
@@ -77,6 +83,7 @@ public partial class BatchWindow:Window
         try
         {
             var saved=BatchPreferences.Load(PreferencesPath);
+            savedPrefs=saved;FastVerifyBox.IsChecked=saved.FastVerification;SmartResourcesBox.IsChecked=saved.SmartResources;
             ProfileBox.SelectedItem=ProfileBox.Items.Cast<ProfileChoice>().First(p=>p.Key==saved.Tier);
             // Bind to existing item instances rather than relying on record equality in WPF.
             RecommendationBox.SelectedItem=RecommendationBox.Items.Cast<RecommendationChoice>().First(c=>c.Codec==saved.Codec);
@@ -96,6 +103,8 @@ public partial class BatchWindow:Window
         UiLanguage.Apply(this,korean);
         // DataGridColumn is not in the window's visual tree; assign translated headers explicitly.
         for(int i=0;i<Queue.Columns.Count;i++)Queue.Columns[i].Header=Resources[$"Ui{46+i:000}"];
+        FastVerifyBox.Content=T("Fast verification (experimental)","빠른 검증(실험)");SmartResourcesBox.Content=T("Smart resources","스마트 자원");OverlapBox.Content=T("Overlap validation (experimental, CPU)","검증 겹치기(실험, CPU)");
+        FastVerifyBox.ToolTip=T("Ordinary CPU route only; research routes always use Full.","일반 CPU 경로에서만 사용합니다. 연구 경로는 항상 전체 검증을 사용합니다.");OverlapBox.ToolTip=T("Encodes the next video while the previous one validates. One encode and one validation at a time.","다음 영상을 인코딩하는 동안 이전 영상을 검증합니다. 인코딩과 검증은 각각 한 번에 하나만 실행됩니다.");
         if(primaryWorkspace){Title=T("VANTA · Video compression","VANTA · 영상 압축");WorkspaceHeading.Text=T("Video compression","영상 압축");}
     }
     private void OnLanguage(object sender,System.Windows.Controls.SelectionChangedEventArgs e)
@@ -306,7 +315,8 @@ public partial class BatchWindow:Window
         if(current is not null)return;
         try
         {
-            new BatchPreferences(((ProfileChoice)ProfileBox.SelectedItem).Key,(RecommendationBox.SelectedItem as RecommendationChoice)?.Codec,(int)ParallelBox.SelectedItem,(ThreadsBox.SelectedItem as ThreadChoice)?.Count,(string)SharedPresetBox.SelectedValue).Save(PreferencesPath);
+            var next=savedPrefs with{Tier=((ProfileChoice)ProfileBox.SelectedItem).Key,Codec=(RecommendationBox.SelectedItem as RecommendationChoice)?.Codec,ParallelJobs=(int)ParallelBox.SelectedItem,EncoderThreads=(ThreadsBox.SelectedItem as ThreadChoice)?.Count,Preset=(string)SharedPresetBox.SelectedValue,FastVerification=FastVerifyBox.IsChecked==true,SmartResources=SmartResourcesBox.IsChecked==true};
+            next.Save(PreferencesPath);savedPrefs=next;
             Summary.Text=T("Batch defaults saved locally. No video paths or individual overrides were stored.","공통 기본값을 저장했습니다. 영상 경로와 개별 설정은 저장하지 않았습니다.");
         }
         catch(Exception ex){Summary.Text="Could not save defaults: "+ex.Message;}
@@ -316,7 +326,7 @@ public partial class BatchWindow:Window
         if(current is not null)return;
         try
         {
-            new BatchPreferences().Save(PreferencesPath);
+            savedPrefs=new BatchPreferences();savedPrefs.Save(PreferencesPath);FastVerifyBox.IsChecked=false;SmartResourcesBox.IsChecked=false;
             initialized=false;
             try{ProfileBox.SelectedIndex=1;RecommendationBox.SelectedIndex=0;ParallelBox.SelectedItem=2;ThreadsBox.SelectedIndex=0;SharedPresetBox.SelectedValue="medium";}
             finally{initialized=true;}
@@ -783,8 +793,9 @@ public partial class BatchWindow:Window
         }
         if(backend is not null&&HardwareProblem(backend,resident,fast,ready) is string problem){BatchHardwareStatus.Text=problem;return;}
         int parallel=backend is null?(int)ParallelBox.SelectedItem:overlap?2:1;
+        bool overlapCpu=OverlapBox.IsChecked==true&&backend is null&&!acceleratedVerification;
         var totalThreads=(ThreadsBox.SelectedItem as ThreadChoice)?.Count;
-        if(SmartAutoOptIn.Enabled&&backend is null&&!acceleratedVerification)
+        if((SmartAutoOptIn.Enabled||SmartResourcesBox.IsChecked==true)&&backend is null&&!acceleratedVerification)
         {
             try
             {
@@ -865,7 +876,7 @@ public partial class BatchWindow:Window
             var terminal=acceleratedVerification
                 ?backend is null?await BatchEncoder.RunAcceleratedVerificationPreviewAsync(tools,jobs,parallel,progress,cts.Token,totalThreads)
                 :await BatchEncoder.RunHardwareVerificationPreviewAsync(tools,jobs,backend,progress,cts.Token,overlap,resident,fast,autoResident)
-                :backend is null?await BatchEncoder.RunAsync(tools,jobs,parallel,progress,cts.Token,totalEncoderThreads:totalThreads,verificationTier:VerificationTierOptIn.Tier)
+                :backend is null?(overlapCpu?await BatchEncoder.RunOverlappedAsync(tools,jobs,progress,cts.Token,totalEncoderThreads:totalThreads,verificationTier:EffectiveTier()):await BatchEncoder.RunAsync(tools,jobs,parallel,progress,cts.Token,totalEncoderThreads:totalThreads,verificationTier:EffectiveTier()))
                 :await BatchEncoder.RunHardwareTrialAsync(tools,jobs,backend,progress,cts.Token,overlap,resident,fast,autoResident);
             foreach(var result in terminal)ApplyUpdate(result, authoritativeTerminal: true);
         }
