@@ -3,8 +3,8 @@ namespace Vanta.Core;
 internal enum MotionSearchMode { Default, Diamond, DiamondSubme1 }
 public static class Encoder
 {
-    public static Task<EncodeReport> EncodeAsync(string ffmpeg,string ffprobe,string input,string output,Plan plan,CancellationToken ct=default,IProgress<EncodeProgress>? progress=null,bool experimentalSplit=false,int? encoderThreads=null,SourceStamp? expectedSource=null)
-        =>EncodeResearchAsync(ffmpeg,ffprobe,input,output,plan,ct,progress,experimentalSplit,encoderThreads,expectedSource);
+    public static Task<EncodeReport> EncodeAsync(string ffmpeg,string ffprobe,string input,string output,Plan plan,CancellationToken ct=default,IProgress<EncodeProgress>? progress=null,bool experimentalSplit=false,int? encoderThreads=null,SourceStamp? expectedSource=null,VerificationTier verificationTier=VerificationTier.Full)
+        =>EncodeResearchAsync(ffmpeg,ffprobe,input,output,plan,ct,progress,experimentalSplit,encoderThreads,expectedSource,verificationTier:verificationTier);
     // Explicit single-job device trial. No automatic backend selection or CPU fallback.
     // A successful tiny diagnostic is necessary, not sufficient; full validation still applies.
     public static Task<EncodeReport> EncodeHardwareTrialAsync(Toolchain tools,string input,string output,Plan plan,string backend,CancellationToken ct=default,IProgress<EncodeProgress>? progress=null,SourceStamp? expectedSource=null,bool gpuResident=false,bool fastHardware=false,int? qsvAsyncDepth=null,bool autoResident=false)
@@ -42,7 +42,7 @@ public static class Encoder
         return report with {HardwareQualification=qualification+report.HardwareQualification,Preparation=report.Preparation+qualification,Total=report.Total+qualification};
     }
     // Internal test entrypoint; public callers retain the existing two-part and serial-hash defaults.
-    internal static async Task<EncodeReport> EncodeResearchAsync(string ffmpeg,string ffprobe,string input,string output,Plan plan,CancellationToken ct=default,IProgress<EncodeProgress>? progress=null,bool experimentalSplit=false,int? encoderThreads=null,SourceStamp? expectedSource=null,int splitSegments=2,int splitWorkers=2,bool parallelAudioHash=false,bool keyframeAligned=false,int? researchCrf=null,bool longestFirst=false,bool fusedAudioValidation=false,string? researchHardwareEncoder=null,bool parallelDecodeValidation=false,bool singleDecodeValidation=false,bool interleavedAudioValidation=false,SemaphoreSlim? validationGate=null,SourceClockSnapshot? sourceClockSnapshot=null,bool tenBitSdr=false,bool extendedAudioResearch=false,MotionSearchMode motionSearch=MotionSearchMode.Default,bool interleavedFallback=false,bool gpuResident=false,bool fastHardware=false,int? qsvAsyncDepth=null,ValidationLease? encodeLease=null,bool autoResident=false,bool autoCombinedValidation=false,VerificationRequest? qualifiedHardwareVerification=null)
+    internal static async Task<EncodeReport> EncodeResearchAsync(string ffmpeg,string ffprobe,string input,string output,Plan plan,CancellationToken ct=default,IProgress<EncodeProgress>? progress=null,bool experimentalSplit=false,int? encoderThreads=null,SourceStamp? expectedSource=null,int splitSegments=2,int splitWorkers=2,bool parallelAudioHash=false,bool keyframeAligned=false,int? researchCrf=null,bool longestFirst=false,bool fusedAudioValidation=false,string? researchHardwareEncoder=null,bool parallelDecodeValidation=false,bool singleDecodeValidation=false,bool interleavedAudioValidation=false,SemaphoreSlim? validationGate=null,SourceClockSnapshot? sourceClockSnapshot=null,bool tenBitSdr=false,bool extendedAudioResearch=false,MotionSearchMode motionSearch=MotionSearchMode.Default,bool interleavedFallback=false,bool gpuResident=false,bool fastHardware=false,int? qsvAsyncDepth=null,ValidationLease? encodeLease=null,bool autoResident=false,bool autoCombinedValidation=false,VerificationRequest? qualifiedHardwareVerification=null,VerificationTier verificationTier=VerificationTier.Full)
     {
         var clock=Stopwatch.StartNew();
         ct.ThrowIfCancellationRequested();
@@ -55,6 +55,7 @@ public static class Encoder
         if(motionSearch!=MotionSearchMode.Default&&(plan.Codec!="libx264"||plan.Preset!="veryfast"||experimentalSplit||researchCrf.HasValue||researchHardwareEncoder is not null||tenBitSdr||parallelDecodeValidation||singleDecodeValidation||fusedAudioValidation||parallelAudioHash||interleavedAudioValidation||extendedAudioResearch))
             throw new ArgumentException("Motion search research requires ordinary continuous H.264 veryfast ABR and baseline validation.");
         var verificationRequest=qualifiedHardwareVerification??VerificationRequest.FromLegacy(autoCombinedValidation,singleDecodeValidation,parallelDecodeValidation,interleavedAudioValidation,interleavedFallback,fusedAudioValidation,parallelAudioHash,experimentalSplit||researchHardwareEncoder is not null,sourceClockSnapshot is not null);
+        verificationRequest=verificationRequest.WithTier(verificationTier);
         var executionRequest = EncodeExecutionRequest.FromLegacy(plan, split: experimentalSplit,
             threads: encoderThreads, crf: researchCrf, segments: splitSegments, workers: splitWorkers,
             keyframeAligned: keyframeAligned, longestFirst: longestFirst, motionSearch: motionSearch,
