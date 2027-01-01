@@ -299,5 +299,14 @@ var manyCores=SmartResourcePlanner.Plan(new(200,64*Gib,1280,720,1,0.1));
 Check(manyCores.EncoderThreadsPerJob==ThreadBudget.Maximum&&manyCores.ParallelJobs==1,"Smart planner caps encoder threads at 64");
 Check(Rejects(()=>SmartResourcePlanner.Plan(fullHost with {LogicalCores=0}))&&Rejects(()=>SmartResourcePlanner.Plan(fullHost with {AvailableMemoryBytes=-1}))&&Rejects(()=>SmartResourcePlanner.Plan(fullHost with {Width=1921}))&&Rejects(()=>SmartResourcePlanner.Plan(fullHost with {PendingJobs=0}))&&Rejects(()=>SmartResourcePlanner.Plan(fullHost with {BitsPerPixelPerFrame=double.NaN})),"Smart planner rejects invalid inputs before advice");
 Check(Rejects(()=>MemoryModel.MeasuredLinuxX264.PeakBytes(1920,1080,0)),"Memory model rejects zero threads");
+Check(ThreePointProbe.WindowStarts(179.9).Count==0&&ThreePointProbe.WindowStarts(180).SequenceEqual(new[]{18.0,81.0,144.0}),"Three-point probe starts at 10/45/80% above the duration threshold");
+Check(ThreePointProbe.WindowStarts(200).Last()==160&&ThreePointProbe.WindowStarts(200).All(s=>s>=0&&s+ThreePointProbe.SampleSeconds<=200),"Three-point probe windows stay inside the file");
+Check(Rejects(()=>ThreePointProbe.WindowStarts(0))&&Rejects(()=>ThreePointProbe.WindowStarts(double.NaN))&&Rejects(()=>ThreePointProbe.WindowStarts(-1)),"Three-point probe rejects invalid durations");
+var stationary=ThreePointProbe.Estimate(new[]{3.0e6,3.1e6,3.05e6});
+Check(stationary.Reliable&&stationary.MedianBitsPerSecond==3.05e6&&stationary.SpreadRatio<1.05,"Stationary windows give a reliable median");
+var mixed=ThreePointProbe.Estimate(new[]{6.0e6,5.8e6,11.9e6});
+Check(!mixed.Reliable&&mixed.SpreadRatio>ThreePointProbe.MaxReliableSpread,"Mixed-detail windows are flagged unreliable, not silently averaged");
+Check(ThreePointProbe.Estimate(new[]{2.0e6,3.0e6,2.0e6}) is {Reliable:true,SpreadRatio:1.5},"Spread exactly at the limit is reliable");
+Check(Rejects(()=>ThreePointProbe.Estimate(new[]{1.0,2.0}))&&Rejects(()=>ThreePointProbe.Estimate(new[]{1.0,0.0,2.0}))&&Rejects(()=>ThreePointProbe.Estimate(new[]{1.0,double.NaN,2.0})),"Three-point estimate rejects malformed windows");
 Console.WriteLine("Smoke checks passed");
 sealed class ImmediateProgress(Action<EncodeProgress> report):IProgress<EncodeProgress>{public void Report(EncodeProgress value)=>report(value);}
