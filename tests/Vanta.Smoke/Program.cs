@@ -283,5 +283,21 @@ try
     Check(!boundaryRejected&&BatchPreferences.Load(prefsPath+".missing")==new BatchPreferences(),"Missing saved settings use defaults");
 }
 finally{Directory.Delete(prefsRoot,true);}
+const long Gib=1L<<30;
+static bool Rejects(Action action){try{action();return false;}catch(ArgumentException){return true;}}
+var fullHost=new SmartResourceInput(8,32*Gib,1920,1080,5,0.1);
+var fullPlan=SmartResourcePlanner.Plan(fullHost);
+Check(fullPlan.ParallelJobs==2&&fullPlan.EncoderThreadsPerJob==4&&fullPlan.Reason==SmartResourceReason.TwoJobsFit&&!fullPlan.LowSavingsWarning,"Smart planner admits two jobs when memory fits");
+var oneJob=SmartResourcePlanner.Plan(fullHost with {PendingJobs=1});
+Check(oneJob.ParallelJobs==1&&oneJob.EncoderThreadsPerJob==8&&oneJob.Reason==SmartResourceReason.SingleJob,"Smart planner uses all cores for one pending job");
+var tight=SmartResourcePlanner.Plan(new(2,2*Gib,3840,2160,3,0.1));
+Check(tight.ParallelJobs==1&&tight.EncoderThreadsPerJob==2&&tight.Reason==SmartResourceReason.MemoryLimitedParallelism,"Smart planner falls back to one job under memory pressure");
+var short4k=SmartResourcePlanner.Plan(new(4,Gib,3840,2160,3,0.1));
+Check(short4k.EncoderThreadsPerJob==1&&short4k.Reason==SmartResourceReason.InsufficientMemory&&short4k.EstimatedPeakBytesPerJob>SmartResourcePlanner.MemoryHeadroom*Gib,"Insufficient memory is reported, not hidden");
+Check(SmartResourcePlanner.Plan(fullHost with {BitsPerPixelPerFrame=0.01}).LowSavingsWarning&&!SmartResourcePlanner.Plan(fullHost with {BitsPerPixelPerFrame=0.03}).LowSavingsWarning,"Lean-source warning uses strict threshold");
+var manyCores=SmartResourcePlanner.Plan(new(200,64*Gib,1280,720,1,0.1));
+Check(manyCores.EncoderThreadsPerJob==ThreadBudget.Maximum&&manyCores.ParallelJobs==1,"Smart planner caps encoder threads at 64");
+Check(Rejects(()=>SmartResourcePlanner.Plan(fullHost with {LogicalCores=0}))&&Rejects(()=>SmartResourcePlanner.Plan(fullHost with {AvailableMemoryBytes=-1}))&&Rejects(()=>SmartResourcePlanner.Plan(fullHost with {Width=1921}))&&Rejects(()=>SmartResourcePlanner.Plan(fullHost with {PendingJobs=0}))&&Rejects(()=>SmartResourcePlanner.Plan(fullHost with {BitsPerPixelPerFrame=double.NaN})),"Smart planner rejects invalid inputs before advice");
+Check(Rejects(()=>MemoryModel.MeasuredLinuxX264.PeakBytes(1920,1080,0)),"Memory model rejects zero threads");
 Console.WriteLine("Smoke checks passed");
 sealed class ImmediateProgress(Action<EncodeProgress> report):IProgress<EncodeProgress>{public void Report(EncodeProgress value)=>report(value);}
