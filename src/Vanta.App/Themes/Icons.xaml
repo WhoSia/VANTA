@@ -5,4 +5,7 @@
   <Geometry x:Key="IconCheck">M3,8.5 L6.5,12 L13,4.5</Geometry>
   <Geometry x:Key="IconPlus">M8,3 L8,13 M3,8 L13,8</Geometry>
   <Geometry x:Key="IconWarning">M8,2 L14.5,13.5 L1.5,13.5 Z M8,6.5 L8,9.5 M8,11 L8,11.2</Geometry>
+  <Geometry x:Key="IconRetry">M13,8 A5,5 0 1 1 11.5,4.5 M11.5,1.5 L11.5,4.5 L8.5,4.5</Geometry>
+  <Geometry x:Key="IconCopy">M5,5 L12.5,5 L12.5,13.5 L5,13.5 Z M3,11 L3,2.5 L10.5,2.5</Geometry>
+  <Geometry x:Key="IconTrash">M2.5,4.5 L13.5,4.5 M6,4.5 L6,2.5 L10,2.5 L10,4.5 M4,4.5 L4.8,13.5 L11.2,13.5 L12,4.5</Geometry>
 </ResourceDictionary>
