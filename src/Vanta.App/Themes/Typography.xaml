@@ -14,4 +14,10 @@
   <Style x:Key="Caption" TargetType="TextBlock"><Setter Property="FontSize" Value="12"/><Setter Property="Foreground" Value="{DynamicResource TextMuted}"/></Style>
   <!-- Live numbers use tabular figures so changing values do not shift the layout. -->
   <Style x:Key="LiveNumber" TargetType="TextBlock"><Setter Property="Typography.NumeralAlignment" Value="Tabular"/><Setter Property="FontFamily" Value="{DynamicResource NumeralFont}"/></Style>
+  <!-- Spacing scale: 4 / 8 / 12 / 16 / 24. Use these instead of one-off margins. -->
+  <Thickness x:Key="SpaceXs">4</Thickness>
+  <Thickness x:Key="SpaceSm">8</Thickness>
+  <Thickness x:Key="SpaceMd">12</Thickness>
+  <Thickness x:Key="SpaceLg">16</Thickness>
+  <Thickness x:Key="SpaceXl">24</Thickness>
 </ResourceDictionary>
