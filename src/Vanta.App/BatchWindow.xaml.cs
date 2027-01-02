@@ -153,6 +153,7 @@ public partial class BatchWindow:Window
         FixedFolderText.Text=destinationDirectory is null
             ? T("No fixed folder: outputs are saved beside each source.","고정 폴더 없음: 결과는 각 원본 옆에 저장됩니다.")
             : T("Fixed folder: ","고정 폴더: ")+destinationDirectory+T(". Save defaults stores this folder.",". '기본값 저장'을 누르면 이 폴더가 저장됩니다.");
+        FixedFolderClearButton.IsEnabled=destinationDirectory is not null&&BatchQueueRules.CanEditGlobalSettings(RunActive,ExclusiveBusy);
     }
     // Three visual states: accepting, hovered by a drag, and closed while a run holds the queue.
     private void UpdateDropZone()
