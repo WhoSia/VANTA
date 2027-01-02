@@ -5,8 +5,9 @@ using System.IO;
 using Vanta.App;
 using Vanta.Core;
 
-internal static class DesktopSmoke
+    static class DesktopSmoke
 {
+        static string ButtonLabel(Button b)=>b.Content is string text?text:(b.Content as StackPanel)?.Children.OfType<TextBlock>().FirstOrDefault()?.Text??"";
     private static void CheckBatchPresentationRefresh()
     {
         Check(BatchPresentationRefresh.RequiresImmediate(JobPhase.Queued, null,
@@ -332,15 +333,15 @@ internal static class DesktopSmoke
         var language=Get<ComboBox>(main,"LanguageBox");
         var beforeThreads=Get<ComboBox>(main,"ThreadsBox").SelectedIndex;
         language.SelectedIndex=1;
-        Check((string)Get<Button>(main,"OpenButton").Content=="영상 열기… (여러 개 가능)","Korean main captions");
+        Check(ButtonLabel(Get<Button>(main,"OpenButton"))=="영상 열기… (여러 개 가능)","Korean main captions");
         Check(Get<ComboBox>(main,"ThreadsBox").SelectedIndex==beforeThreads&&!Get<Button>(main,"EncodeButton").IsEnabled,"Language switch preserves idle state and thread choice");
         language.SelectedIndex=0;
-        Check((string)Get<Button>(main,"OpenButton").Content=="Open videos… (one or many)","English main captions restored");
+        Check(ButtonLabel(Get<Button>(main,"OpenButton"))=="Open videos… (one or many)","English main captions restored");
         var koreanBatch=new BatchWindow(korean:true);
         Check(Get<TextBlock>(koreanBatch,"Summary").Text.Contains("영상 0개 · 준비 0"),"Korean queue summary");
         Check((string)Get<Button>(koreanBatch,"StartButton").Content=="CPU 일괄 압축 시작","Batch has distinct primary action");
         Check((string)Get<ComboBox>(koreanBatch,"SharedPresetBox").SelectedValue=="medium"||PlanRules.Presets.Contains((string)Get<ComboBox>(koreanBatch,"SharedPresetBox").SelectedValue),"Shared speed is valid");
-        Check((string)Get<Button>(koreanBatch,"AddButton").Content=="영상 추가…"&&!Get<Button>(koreanBatch,"StartButton").IsEnabled,"Korean batch labels and idle gate");
+        Check(ButtonLabel(Get<Button>(koreanBatch,"AddButton"))=="영상 추가…"&&!Get<Button>(koreanBatch,"StartButton").IsEnabled,"Korean batch labels and idle gate");
         Check((string)Get<DataGrid>(koreanBatch,"Queue").Columns[0].Header=="원본","Korean grid header");
         Get<ComboBox>(koreanBatch,"LanguageBox").SelectedIndex=0;
         Check((string)Get<DataGrid>(koreanBatch,"Queue").Columns[0].Header=="Source","Grid header follows live language");
