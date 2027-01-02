@@ -50,4 +50,38 @@
     <Setter Property="BorderThickness" Value="0"/>
     <Setter Property="Foreground" Value="{DynamicResource Focus}"/>
   </Style>
+  <!-- Field and check controls share the surface tokens. Implicit styles set only properties (no template), so Windows defaults still draw the parts. -->
+  <Style TargetType="TextBox">
+    <Setter Property="Background" Value="{DynamicResource SurfaceElevated}"/>
+    <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource BorderStrong}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="Padding" Value="8,6"/>
+    <Setter Property="MinHeight" Value="32"/>
+    <Setter Property="CaretBrush" Value="{DynamicResource TextPrimary}"/>
+    <Setter Property="SelectionBrush" Value="{DynamicResource Focus}"/>
+  </Style>
+  <Style TargetType="ComboBox">
+    <Setter Property="Background" Value="{DynamicResource SurfaceElevated}"/>
+    <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource BorderStrong}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="MinHeight" Value="32"/>
+  </Style>
+  <!-- Focus ring for check controls: a rounded outline, visible on keyboard focus only. -->
+  <Style x:Key="VantaFocusRing">
+    <Setter Property="Control.Template">
+      <Setter.Value>
+        <ControlTemplate>
+          <Rectangle Stroke="{DynamicResource Focus}" StrokeThickness="2" RadiusX="6" RadiusY="6" Margin="-4"/>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style TargetType="CheckBox">
+    <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+    <Setter Property="Margin" Value="0,2,0,2"/>
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="FocusVisualStyle" Value="{StaticResource VantaFocusRing}"/>
+  </Style>
 </ResourceDictionary>
