@@ -432,15 +432,15 @@ Console.WriteLine("Smart Auto orchestrator checks passed.");
     string legacy=Path.Combine(Path.GetTempPath(),"vanta-legacy-prefs-"+Guid.NewGuid().ToString("N")+".json");
     File.WriteAllText(legacy,"{\"Tier\":\"Compact\",\"Codec\":\"libx264\",\"ParallelJobs\":1,\"EncoderThreads\":2,\"Preset\":\"veryfast\"}");
     var old=BatchPreferences.Load(legacy);
-    Check(old.OutputFolderPolicy=="SameAsSource"&&old.FixedOutputFolder is null&&!old.HardwareAcceleration&&!old.FastVerification&&!old.SmartResources,"Legacy settings keep defaults");
+    Check(old.OutputFolderPolicy=="SameAsSource"&&old.FixedOutputFolder is null&&!old.HardwareAcceleration&&!old.FastVerification&&!old.SmartResources&&!old.VerifyOverlap,"Legacy settings keep defaults");
     Check(old.VerificationTierFor()==VerificationTier.Full,"Legacy settings keep Full verification");
     File.Delete(legacy);
     string fixedPath=Path.Combine(Path.GetTempPath(),"vanta-out");
-    var fixedPrefs=new BatchPreferences(OutputFolderPolicy:"FixedFolder",FixedOutputFolder:fixedPath,FastVerification:true,HardwareAcceleration:true,SmartResources:true);
+    var fixedPrefs=new BatchPreferences(OutputFolderPolicy:"FixedFolder",FixedOutputFolder:fixedPath,FastVerification:true,HardwareAcceleration:true,SmartResources:true,VerifyOverlap:true);
     string saved=Path.Combine(Path.GetTempPath(),"vanta-prefs-"+Guid.NewGuid().ToString("N")+".json");
     fixedPrefs.Save(saved);
     var loaded=BatchPreferences.Load(saved);
-    Check(loaded==fixedPrefs&&loaded.VerificationTierFor()==VerificationTier.Fast,"New settings round-trip");
+    Check(loaded==fixedPrefs&&loaded.VerificationTierFor()==VerificationTier.Fast&&loaded.VerifyOverlap&&loaded.HardwareAcceleration,"New settings round-trip");
     File.Delete(saved);
     bool refused=false;try{new BatchPreferences(OutputFolderPolicy:"FixedFolder").Validate();}catch(ArgumentException){refused=true;}
     Check(refused,"Fixed folder without a path is refused");
