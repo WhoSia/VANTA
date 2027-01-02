@@ -343,6 +343,21 @@ using Vanta.Core;
         Check((string)Get<ComboBox>(koreanBatch,"SharedPresetBox").SelectedValue=="medium"||PlanRules.Presets.Contains((string)Get<ComboBox>(koreanBatch,"SharedPresetBox").SelectedValue),"Shared speed is valid");
         Check(ButtonLabel(Get<Button>(koreanBatch,"AddButton"))=="영상 추가…"&&!Get<Button>(koreanBatch,"StartButton").IsEnabled,"Korean batch labels and idle gate");
         Check((string)Get<DataGrid>(koreanBatch,"Queue").Columns[0].Header=="원본","Korean grid header");
+        // Settings panel: labelled, default-off, and its hardware default is not auto-selected.
+        Check((string)Get<Expander>(koreanBatch,"SettingsExpander").Header=="설정","Korean settings panel header");
+        Check(Get<CheckBox>(koreanBatch,"OverlapBox").IsChecked==false&&Get<CheckBox>(koreanBatch,"HardwareDefaultBox").IsChecked==false,"Settings default off");
+        Check(Get<CheckBox>(koreanBatch,"HardwareDefaultBox").Content is string hw&&hw.Contains("GPU"),"Hardware default states GPU is never auto-chosen");
+        Check(Get<Button>(koreanBatch,"FixedFolderClearButton").IsEnabled==false,"Fixed folder clear is off without a fixed folder");
+        Check(Get<TextBlock>(koreanBatch,"FixedFolderText").Text.Contains("고정 폴더 없음"),"Korean fixed folder state");
+        // Shared tokens resolve through the merged theme dictionaries (no App.xaml in this host).
+        Check(koreanBatch.TryFindResource("IconRetry") is System.Windows.Media.Geometry&&koreanBatch.TryFindResource("IconTrash") is System.Windows.Media.Geometry,"Icon geometries resolve");
+        Check(koreanBatch.TryFindResource("SpaceLg") is Thickness&&koreanBatch.TryFindResource("VantaFocusRing") is Style,"Spacing and focus ring tokens resolve");
+        Check(koreanBatch.TryFindResource(typeof(CheckBox)) is Style&&koreanBatch.TryFindResource(typeof(TextBox)) is Style&&koreanBatch.TryFindResource(typeof(ComboBox)) is Style,"Field and check control styles resolve");
+        Check(Get<Button>(koreanBatch,"StartButton").Style is Style,"Primary action style applied");
+        // Icon-bearing buttons keep their Korean labels.
+        Check(ButtonLabel(Get<Button>(koreanBatch,"RetryAllButton")).Length>0&&ButtonLabel(Get<Button>(koreanBatch,"ClearButton")).Length>0,"Icon buttons keep visible labels");
+        // Drop zone: accepting by default, with the empty-state hint.
+        Check(Get<Border>(koreanBatch,"EmptyDropZone").Visibility==Visibility.Visible&&Get<TextBlock>(koreanBatch,"EmptyDropText").Text.Contains("끌어다"),"Empty drop zone shows the accepting state");
         Get<ComboBox>(koreanBatch,"LanguageBox").SelectedIndex=0;
         Check((string)Get<DataGrid>(koreanBatch,"Queue").Columns[0].Header=="Source","Grid header follows live language");
         Get<ComboBox>(koreanBatch,"LanguageBox").SelectedIndex=1;
