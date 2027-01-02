@@ -5,7 +5,7 @@ namespace Vanta.Core;
 // New fields are appended with defaults, so older saved JSON keeps loading unchanged.
 // Defaults keep today's behavior: output beside the source, Full verification, no hardware, no Smart Auto.
 public sealed record BatchPreferences(string Tier="Balanced",string? Codec=null,int ParallelJobs=2,int? EncoderThreads=null,string Preset="medium",
-    string OutputFolderPolicy="SameAsSource",string? FixedOutputFolder=null,bool HardwareAcceleration=false,bool FastVerification=false,bool SmartResources=false)
+    string OutputFolderPolicy="SameAsSource",string? FixedOutputFolder=null,bool HardwareAcceleration=false,bool FastVerification=false,bool SmartResources=false,bool VerifyOverlap=false)
 {
     public void Validate()
     {
