@@ -10,6 +10,12 @@ A lightweight, FFmpeg-powered video compressor with adaptive compression plannin
 
 **[Download the verified 0.6.0 Windows x64 preview (4f854b6)](https://github.com/WhoSia/VANTA/actions/runs/52962086914/artifacts/18328652659).** Actions reports 379288 bytes and SHA-256 `aa38110b19765a2598ba985222f7459dd18e1b83227f081996a2d87d5f7a5e74`; the artifact expires 2027-01-07 12:16:52 UTC. The archive bytes are not independently downloaded here. After expiry, use the artifact of a newer successful [Windows CI](https://github.com/WhoSia/VANTA/actions/workflows/windows-ci.yml) run if available, or build from source below. [Distribution](docs/DISTRIBUTION.md) · [Actions](https://github.com/WhoSia/VANTA/actions).
 
+## Current state — 2027-01-02 (HEAD `b153b042`)
+
+- **CI on main:** [Windows CI 53143601128](https://github.com/WhoSia/VANTA/actions/runs/53143601128) **SUCCESS** at `b153b04` (2027-01-01); the earlier main run 53138685254 at `5a314d0` also succeeded. The 4f854b6 artifact above is the last linked download; take a newer artifact from the latest successful Windows CI run.
+- **On main since the 4f854b6 preview:** one-click quick-tier buttons with a recommended badge; waiting rows stay editable during a run and intake can append to the queue beside an active run; opt-in overlapped CPU batch runner; theme tokens consolidated into shared resource dictionaries; empty-state drop zone and opt-in batch checkboxes.
+- **Research only (no default change):** Smart Auto advice — `SmartResourcePlanner`, `ThreePointProbe`, `ProbeCache`, `SmartAutoOrchestrator`, `GopKeyframeScanner` — with Linux x264 measurements (`81 MiB + 157 B/px + 20 B/px·thread`) and a Windows calibration checklist still pending ([smart-auto](docs/research/smart-auto/WINDOWS_FINISH_20270101.md)); fast verification tier — 4.8–22.7× wall speedup but corruption detection 4–5/20 against full decode's 17–19/20, so **Fast is not a substitute for Full** ([verify-fast](docs/research/verify-fast/VERIFY_FAST_20270101.md)).
+
 ## Install, run and verify
 
 1. **Download the artifact** above (GitHub sign-in required; Actions artifacts expire after 7 days). Verify it in PowerShell:
