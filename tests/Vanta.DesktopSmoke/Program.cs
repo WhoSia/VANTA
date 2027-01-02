@@ -537,7 +537,7 @@ using Vanta.Core;
             language.SelectedIndex=1;
             Check(Get<TextBlock>(main,"ResultPath").Text==output&&Get<Button>(main,"ResultFolderButton").IsEnabled,"Completed result survives localization");
             Check((string)encode.Content=="CPU로 압축 및 저장…","Single action is a save command");
-            Check(Get<TextBlock>(main,"ResultSummary").Text.Contains("실제 절감률")&&(string)Get<Button>(main,"PlayResultButton").Content=="결과 재생","Persistent result localizes after unrelated status changes");
+            Check(Get<TextBlock>(main,"ResultSummary").Text.Contains("실제 절감률")&&ButtonLabel(Get<Button>(main,"PlayResultButton"))=="결과 재생","Persistent result localizes after unrelated status changes");
             var second=Path.Combine(root,"second source.mp4");File.Copy(source,second);
             var batchHistory=new TimingHistory();
             var gpuResult=new TaskCompletionSource<IReadOnlyList<EncoderDiagnostic>>(TaskCreationOptions.RunContinuationsAsynchronously);
