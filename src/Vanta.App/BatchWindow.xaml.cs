@@ -92,9 +92,17 @@ public partial class BatchWindow:Window
             var choice=ThreadsBox.Items.Cast<ThreadChoice>().FirstOrDefault(c=>c.Count==saved.EncoderThreads);
             ThreadsBox.SelectedItem=choice??ThreadsBox.Items.Cast<ThreadChoice>().First(c=>c.Count is null);
             if(choice is null)settingsError=T("Saved encoder thread budget is unavailable on this PC; using Auto.","저장된 스레드 예산을 사용할 수 없어 자동으로 설정했습니다.");
+            OverlapBox.IsChecked=saved.VerifyOverlap;
+            HardwareDefaultBox.IsChecked=saved.HardwareAcceleration;
+            BatchHardwareOptions.IsExpanded=saved.HardwareAcceleration;
+            if(saved.OutputFolderPolicy=="FixedFolder")
+            {
+                if(System.IO.Directory.Exists(saved.FixedOutputFolder))destinationDirectory=saved.FixedOutputFolder;
+                else settingsError=T("The saved fixed folder is missing, so outputs go beside each source.","저장된 고정 폴더가 없어 결과는 각 원본 옆에 저장합니다.");
+            }
         }
         catch(Exception ex){settingsError="Saved defaults could not be loaded: "+ex.Message;}
-        LanguageBox.SelectedIndex=korean?1:0;initialized=true;UpdateSummary();
+        LanguageBox.SelectedIndex=korean?1:0;initialized=true;UpdateSummary();RefreshFixedFolderText();
         if(settingsError is not null)Summary.Text=settingsError;
         Loaded+=async (_,_)=>{if(initial.Length>0)await AddAsync(initial);};
     }
@@ -103,6 +111,7 @@ public partial class BatchWindow:Window
         UiLanguage.Apply(this,korean);
         // DataGridColumn is not in the window's visual tree; assign translated headers explicitly.
         for(int i=0;i<Queue.Columns.Count;i++)Queue.Columns[i].Header=Resources[$"Ui{46+i:000}"];
+        SettingsExpander.Header=T("Settings","설정");HardwareDefaultBox.Content=T("Open hardware options on start (GPU is never chosen automatically)","시작할 때 하드웨어 옵션 펼치기(GPU는 자동으로 고르지 않음)");FixedFolderButton.Content=T("Choose fixed folder…","고정 폴더 선택…");FixedFolderClearButton.Content=T("Use beside each source","원본 옆에 저장");RefreshFixedFolderText();
         FastVerifyBox.Content=T("Fast verification (experimental)","빠른 검증(실험)");SmartResourcesBox.Content=T("Smart resources","스마트 자원");OverlapBox.Content=T("Overlap validation (experimental, CPU)","검증 겹치기(실험, CPU)");
         FastVerifyBox.ToolTip=T("Ordinary CPU route only; research routes always use Full.","일반 CPU 경로에서만 사용합니다. 연구 경로는 항상 전체 검증을 사용합니다.");OverlapBox.ToolTip=T("Encodes the next video while the previous one validates. One encode and one validation at a time.","다음 영상을 인코딩하는 동안 이전 영상을 검증합니다. 인코딩과 검증은 각각 한 번에 하나만 실행됩니다.");
         if(primaryWorkspace){Title=T("VANTA · Video compression","VANTA · 영상 압축");WorkspaceHeading.Text=T("Video compression","영상 압축");}
@@ -138,8 +147,36 @@ public partial class BatchWindow:Window
         var d=new OpenFileDialog{Multiselect=true,Filter="Video files|*.mp4;*.mkv;*.mov;*.webm;*.avi|All files|*.*"};
         if(d.ShowDialog()==true)await AddAsync(d.FileNames);
     }
+    private bool dropHover;
+    private void RefreshFixedFolderText()
+    {
+        FixedFolderText.Text=destinationDirectory is null
+            ? T("No fixed folder: outputs are saved beside each source.","고정 폴더 없음: 결과는 각 원본 옆에 저장됩니다.")
+            : T("Fixed folder: ","고정 폴더: ")+destinationDirectory+T(". Save defaults stores this folder.",". '기본값 저장'을 누르면 이 폴더가 저장됩니다.");
+    }
+    // Three visual states: accepting, hovered by a drag, and closed while a run holds the queue.
+    private void UpdateDropZone()
+    {
+        bool accepting=BatchQueueRules.CanAddWhileRunning(intakeActive,ExclusiveBusy);
+        if(!accepting)
+        {
+            EmptyDropZone.Background=(System.Windows.Media.Brush)FindResource("SurfaceMuted");
+            EmptyDropZone.BorderBrush=(System.Windows.Media.Brush)FindResource("ProgressTrack");
+            EmptyDropZone.BorderThickness=new Thickness(1.5);
+            EmptyDropText.Foreground=(System.Windows.Media.Brush)FindResource("TextMuted");
+            EmptyDropText.Text=T("Videos can be added again when the current run finishes.","현재 작업이 끝나면 다시 영상을 추가할 수 있습니다.");
+            return;
+        }
+        EmptyDropText.Foreground=(System.Windows.Media.Brush)FindResource("TextInfo");
+        EmptyDropZone.Background=(System.Windows.Media.Brush)FindResource(dropHover?"Tint":"TintSoft");
+        EmptyDropZone.BorderBrush=(System.Windows.Media.Brush)FindResource(dropHover?"Focus":"BorderStrong");
+        EmptyDropZone.BorderThickness=new Thickness(dropHover?2:1.5);
+    }
+    private void OnDropHover(object sender,DragEventArgs e){if(e.Data.GetDataPresent(DataFormats.FileDrop)){dropHover=true;UpdateDropZone();}}
+    private void OnDropLeave(object sender,DragEventArgs e){dropHover=false;UpdateDropZone();}
     private async void OnDrop(object sender,DragEventArgs e)
     {
+        dropHover=false;UpdateDropZone();
         if(e.Data.GetData(DataFormats.FileDrop) is not string[] paths)return;
         if(!BatchQueueRules.CanAddWhileRunning(intakeActive,ExclusiveBusy)){Summary.Text=T("Wait for the current analysis or intake to finish before adding videos.","현재 분석 또는 추가 작업이 끝난 후에 영상을 추가하세요.");return;}
         await AddAsync(paths);
@@ -181,12 +218,12 @@ public partial class BatchWindow:Window
         if(current is not null)return;
         var dialog=new OpenFolderDialog{Title="Choose output folder",Multiselect=false};
         if(dialog.ShowDialog(this)!=true)return;
-        destinationDirectory=dialog.FolderName;DestinationText.Text=T("Output: ","저장 위치: ")+destinationDirectory;Replan();
+        destinationDirectory=dialog.FolderName;DestinationText.Text=T("Output: ","저장 위치: ")+destinationDirectory;RefreshFixedFolderText();Replan();
     }
     private void OnSourceFolder(object sender,RoutedEventArgs e)
     {
         if(current is not null)return;
-        destinationDirectory=null;DestinationText.Text=T("Output: beside each source","저장 위치: 각 원본 옆");Replan();
+        destinationDirectory=null;DestinationText.Text=T("Output: beside each source","저장 위치: 각 원본 옆");RefreshFixedFolderText();Replan();
     }
     private void OnEditPlan(object sender,RoutedEventArgs e)
     {
@@ -315,7 +352,7 @@ public partial class BatchWindow:Window
         if(current is not null)return;
         try
         {
-            var next=savedPrefs with{Tier=((ProfileChoice)ProfileBox.SelectedItem).Key,Codec=(RecommendationBox.SelectedItem as RecommendationChoice)?.Codec,ParallelJobs=(int)ParallelBox.SelectedItem,EncoderThreads=(ThreadsBox.SelectedItem as ThreadChoice)?.Count,Preset=(string)SharedPresetBox.SelectedValue,FastVerification=FastVerifyBox.IsChecked==true,SmartResources=SmartResourcesBox.IsChecked==true};
+            var next=savedPrefs with{Tier=((ProfileChoice)ProfileBox.SelectedItem).Key,Codec=(RecommendationBox.SelectedItem as RecommendationChoice)?.Codec,ParallelJobs=(int)ParallelBox.SelectedItem,EncoderThreads=(ThreadsBox.SelectedItem as ThreadChoice)?.Count,Preset=(string)SharedPresetBox.SelectedValue,FastVerification=FastVerifyBox.IsChecked==true,SmartResources=SmartResourcesBox.IsChecked==true,VerifyOverlap=OverlapBox.IsChecked==true,HardwareAcceleration=HardwareDefaultBox.IsChecked==true,OutputFolderPolicy=destinationDirectory is null?"SameAsSource":"FixedFolder",FixedOutputFolder=destinationDirectory};
             next.Save(PreferencesPath);savedPrefs=next;
             Summary.Text=T("Batch defaults saved locally. No video paths or individual overrides were stored.","공통 기본값을 저장했습니다. 영상 경로와 개별 설정은 저장하지 않았습니다.");
         }
@@ -326,7 +363,7 @@ public partial class BatchWindow:Window
         if(current is not null)return;
         try
         {
-            savedPrefs=new BatchPreferences();savedPrefs.Save(PreferencesPath);FastVerifyBox.IsChecked=false;SmartResourcesBox.IsChecked=false;
+            savedPrefs=new BatchPreferences();savedPrefs.Save(PreferencesPath);FastVerifyBox.IsChecked=false;SmartResourcesBox.IsChecked=false;OverlapBox.IsChecked=false;HardwareDefaultBox.IsChecked=false;BatchHardwareOptions.IsExpanded=false;destinationDirectory=null;DestinationText.Text=T("Output: beside each source","저장 위치: 각 원본 옆");RefreshFixedFolderText();
             initialized=false;
             try{ProfileBox.SelectedIndex=1;RecommendationBox.SelectedIndex=0;ParallelBox.SelectedItem=2;ThreadsBox.SelectedIndex=0;SharedPresetBox.SelectedValue="medium";}
             finally{initialized=true;}
@@ -444,6 +481,8 @@ public partial class BatchWindow:Window
         AddButton.IsEnabled=BatchQueueRules.CanAddWhileRunning(intakeActive,ExclusiveBusy);
         ClearButton.IsEnabled=ProfileBox.IsEnabled=SharedPresetBox.IsEnabled=ParallelBox.IsEnabled=ThreadsBox.IsEnabled=RecommendationBox.IsEnabled=!settingsLocked;
         FolderButton.IsEnabled=SourceFolderButton.IsEnabled=SaveDefaultsButton.IsEnabled=ResetDefaultsButton.IsEnabled=!settingsLocked;
+        FixedFolderButton.IsEnabled=FixedFolderClearButton.IsEnabled=FastVerifyBox.IsEnabled=SmartResourcesBox.IsEnabled=OverlapBox.IsEnabled=HardwareDefaultBox.IsEnabled=!settingsLocked;
+        FixedFolderClearButton.IsEnabled=!settingsLocked&&destinationDirectory is not null;
         UpdateSummary();
     }
     private void OnQueueSelection(object sender,System.Windows.Controls.SelectionChangedEventArgs e)
@@ -471,6 +510,7 @@ public partial class BatchWindow:Window
         bool rowFree=row is not null&&RowFree(row);
         EmptyDropZone.Visibility=rows.Count==0?Visibility.Visible:Visibility.Collapsed;
         EmptyDropText.Text=T("Drop video files here, or use Add videos.","여기에 영상 파일을 끌어다 놓거나 '영상 추가'를 누르세요.");
+        UpdateDropZone();
         RefreshCancelAction();
         ClearCompletedButton.IsEnabled=!ExclusiveBusy&&rows.Any(r=>BatchQueueRules.CanClearCompleted(r.State,InActiveRun(r),ExclusiveBusy));
         RetryAllButton.IsEnabled = idle && tools is not null && rows.Any(CanPrepareRetry);
